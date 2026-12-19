@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Favicon ideas v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro+Titling&family=Raleway:wght@400;600&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --Pink2: #ffbbde;
+        --LogoTypeYellow: #fff4d6;
+        --WaterTeal1: #004d81;
+        --petals: url("favicon-v2-crops/lotus-leaves.png");
+    }
+
+    html, body { height: auto; overflow: auto; }
+    body { margin: 0; padding: 32px; background: #f6f1f4; font-family: Raleway, Helvetica, sans-serif; color: #333; }
+    h1 { font-family: "Castoro Titling", Georgia, serif; color: var(--WaterTeal1); margin: 0 0 6px; }
+    .note { max-width: 70ch; color: #555; }
+    .label { font-weight: 600; margin: 28px 0 8px; }
+    .label span { font-weight: 400; color: #777; }
+
+    .tabs { display: flex; gap: 2px; padding: 8px 8px 0; border-radius: 8px 8px 0 0; width: max-content; }
+    .tabs.light { background: #dee1e6; }
+    .tabs.dark { background: #202124; }
+    .tab { display: flex; align-items: center; gap: 8px; width: 190px; padding: 8px 12px; border-radius: 8px 8px 0 0; font: 12px "Segoe UI", sans-serif; }
+    .light .tab { background: #fff; color: #222; }
+    .dark .tab { background: #35363a; color: #e8eaed; }
+
+    .ico { width: 16px; height: 16px; flex: none; box-sizing: border-box; }
+    .s32 { width: 32px; height: 32px; }
+    .s64 { width: 64px; height: 64px; }
+    .zoom { display: flex; gap: 24px; align-items: end; margin-top: 12px; }
+    .zoom div { text-align: center; font-size: 12px; color: #777; }
+    .zoom .ico { margin-bottom: 4px; }
+
+    .p1 { background: var(--petals) center / contain no-repeat; }
+    .p2 { background: var(--petals) center / 86% no-repeat, var(--LogoTypeYellow); border-radius: 22%; }
+    .p3 { background: var(--petals) center / 86% no-repeat, #fff; border-radius: 22%; box-shadow: inset 0 0 0 1px #f3c6dc; }
+    .p4 { background: var(--petals) center / 86% no-repeat, var(--WaterTeal1); border-radius: 22%; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 8px 40px; }
+</style>
+</head>
+<body>
+<h1>Favicon ideas v2: just the lotus</h1>
+<p class="note">The lotus and its leaves, lifted out of the logo (no sun or water), straightened upright and centered in a square. Shown at the real 16px size in light and dark browser tabs, then larger. The nav already uses option B.</p>
+
+<div class="grid">
+    <div>
+        <p class="label">1. Petals only <span>(no background)</span></p>
+        <div class="tabs light"><div class="tab"><div class="ico p1"></div>Lotus Pond Creative</div></div>
+        <div class="tabs dark"><div class="tab"><div class="ico p1"></div>Lotus Pond Creative</div></div>
+        <div class="zoom"><div><div class="ico p1 s32"></div>32px</div><div><div class="ico p1 s64"></div>64px</div></div>
+    </div>
+    <div>
+        <p class="label">2. On a cream rounded square</p>
+        <div class="tabs light"><div class="tab"><div class="ico p2"></div>Lotus Pond Creative</div></div>
+        <div class="tabs dark"><div class="tab"><div class="ico p2"></div>Lotus Pond Creative</div></div>
+        <div class="zoom"><div><div class="ico p2 s32"></div>32px</div><div><div class="ico p2 s64"></div>64px</div></div>
+    </div>
+    <div>
+        <p class="label">3. On a white rounded square <span>(thin pink edge)</span></p>
+        <div class="tabs light"><div class="tab"><div class="ico p3"></div>Lotus Pond Creative</div></div>
+        <div class="tabs dark"><div class="tab"><div class="ico p3"></div>Lotus Pond Creative</div></div>
+        <div class="zoom"><div><div class="ico p3 s32"></div>32px</div><div><div class="ico p3 s64"></div>64px</div></div>
+    </div>
+    <div>
+        <p class="label">4. On a deep teal rounded square <span>(your header teal)</span></p>
+        <div class="tabs light"><div class="tab"><div class="ico p4"></div>Lotus Pond Creative</div></div>
+        <div class="tabs dark"><div class="tab"><div class="ico p4"></div>Lotus Pond Creative</div></div>
+        <div class="zoom"><div><div class="ico p4 s32"></div>32px</div><div><div class="ico p4 s64"></div>64px</div></div>
+    </div>
+</div>
+</body>
+</html>

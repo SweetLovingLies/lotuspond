@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Service patterns v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro+Titling&family=Raleway:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --Teal2: #227FAB;
+        --Pink2: #ffbbde;
+        --Green: #88b088;
+        --Yellow: #ffe18d;
+        --LogoTypeYellow: #fff4d6;
+        --WaterTeal1: #004d81;
+    }
+
+    html, body { overflow: auto; height: auto; }
+
+    body {
+        margin: 0;
+        background: var(--LogoTypeYellow);
+        font-family: "Raleway", Helvetica, sans-serif;
+        color: #202020;
+    }
+
+    h1, h2, h3 {
+        font-family: "Castoro Titling", Georgia, serif;
+        color: var(--WaterTeal1);
+        text-align: center;
+        margin: 0 0 10px;
+    }
+
+    h1 { padding-top: 30px; }
+
+    .center { text-align: center; margin: 0 0 30px; }
+
+    .panels { display: flex; flex-wrap: wrap; border-top: 1px solid black; }
+
+    .servicePanel {
+        position: relative;
+        flex: 1 1 300px;
+        min-height: 460px;
+        padding: 30px 20px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        border: 1px solid black;
+        overflow: hidden;
+    }
+
+    svg.bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .service-green { background-color: var(--Green); }
+    .service-tealBlue { background-color: var(--Teal2); }
+    .service-yellow { background-color: var(--Yellow); }
+
+    .servicePanelBox {
+        position: relative;
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        max-width: 90%;
+        text-align: center;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+        font-size: 0.9rem;
+    }
+
+    .servicePanelBox h3 { font-size: 1.3rem; }
+
+    .reuse {
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 1000px;
+        margin: 30px auto 0;
+        border: 1px solid black;
+    }
+
+    .reuse .copy { flex: 6 1 300px; padding: 30px; background: var(--LogoTypeYellow); }
+    .reuse .pic { flex: 5 1 300px; min-height: 340px; position: relative; overflow: hidden; }
+
+    footer { height: 80px; }
+</style>
+</head>
+<body>
+    <h1>Service patterns, round 3</h1>
+    <p class="center">Web and Brand redone with plant and pond motifs, scattered at random. 3D is unchanged from round 2.</p>
+
+    <div class="panels" id="panels"></div>
+
+    <h3 style="margin-top:50px">Reused on the services page</h3>
+    <div class="reuse">
+        <div class="copy"><h3>Peaceful Beginnings Branding Package</h3>The Peaceful Beginnings Branding Package is intended for start-ups... (stand-in)</div>
+        <div class="pic service-tealBlue" id="reusePic"></div>
+    </div>
+
+    <footer></footer>
+
+<script>
+    const C = {
+        pink: '#ff96cc', pink2: '#ffbbde', yellow: '#ffe18d', orange: '#ffb12b', red: '#ff6767',
+        teal: '#32a5a5', teal2: '#227FAB', green: '#88b088', darkGreen: '#5e8f5e', cream: '#fff4d6', lead: '#1D1C45',
+    };
+    const S = `stroke="${C.lead}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+
+    /* ---------- Nature motifs (centered at 0,0) ---------- */
+    const leaf = (fill = C.green) => `<g ${S}>
+        <path d="M0 -24 C16 -12 16 12 0 24 C-16 12 -16 -12 0 -24 Z" fill="${fill}"/>
+        <path d="M0 -18 V20 M0 -2 L7 -9 M0 8 L-7 1" fill="none"/>
+    </g>`;
+
+    const lotus = (outer = C.pink2, inner = C.pink) => `<g ${S}>
+        <path d="M-30 6 Q0 18 30 6 Q0 26 -30 6 Z" fill="${C.green}"/>
+        <path d="M0 8 C-24 6 -32 -10 -30 -18 C-14 -16 -4 -6 0 8 Z" fill="${outer}"/>
+        <path d="M0 8 C24 6 32 -10 30 -18 C14 -16 4 -6 0 8 Z" fill="${outer}"/>
+        <path d="M0 8 C-14 -4 -14 -22 0 -32 C14 -22 14 -4 0 8 Z" fill="${inner}"/>
+    </g>`;
+
+    const lilyPad = (fill = C.green) => `<g ${S}>
+        <path d="M0 0 L22 -10 A26 22 0 1 1 6 -21 Z" fill="${fill}"/>
+        <path d="M0 0 L-14 10 M0 0 L4 18 M0 0 L-18 -8" fill="none"/>
+    </g>`;
+
+    const bud = (fill = C.pink) => `<g ${S}>
+        <path d="M0 18 V30" fill="none"/>
+        <path d="M0 -20 C12 -8 12 8 0 18 C-12 8 -12 -8 0 -20 Z" fill="${fill}"/>
+        <path d="M-9 8 Q0 22 9 8 Q0 14 -9 8 Z" fill="${C.green}"/>
+    </g>`;
+
+    const sprig = (fill = C.green) => `<g ${S}>
+        <path d="M0 30 Q4 0 0 -30" fill="none"/>
+        <path d="M1 -8 C14 -18 22 -12 22 -6 C14 -2 6 -4 1 -8 Z" fill="${fill}"/>
+        <path d="M2 10 C-12 0 -20 6 -20 12 C-12 16 -4 14 2 10 Z" fill="${fill}"/>
+        <path d="M0 -30 C-8 -40 -2 -46 2 -44 C6 -40 4 -34 0 -30 Z" fill="${fill}"/>
+    </g>`;
+
+    /* ---------- Web motifs ---------- */
+    const browserSprout = (bar = C.pink, body = C.cream) => `<g ${S}>
+        <path d="M-4 -24 Q-2 -34 0 -38" fill="none"/>
+        <path d="M0 -36 C10 -46 18 -42 18 -38 C12 -32 4 -32 0 -36 Z" fill="${C.green}"/>
+        <path d="M-1 -32 C-12 -40 -18 -36 -18 -32 C-12 -27 -5 -28 -1 -32 Z" fill="${C.green}"/>
+        <rect x="-34" y="-24" width="68" height="50" rx="7" fill="${body}"/>
+        <path d="M-34 -11 V-17 a7 7 0 0 1 7 -7 H27 a7 7 0 0 1 7 7 V-11 Z" fill="${bar}"/>
+        <circle cx="-25" cy="-17.5" r="2.5" fill="${C.red}"/><circle cx="-17" cy="-17.5" r="2.5" fill="${C.yellow}"/><circle cx="-9" cy="-17.5" r="2.5" fill="${C.green}"/>
+        <rect x="-26" y="-3" width="30" height="7" rx="3.5" fill="${C.teal}"/>
+        <rect x="-26" y="10" width="52" height="6" rx="3" fill="${C.pink2}"/>
+        <rect x="10" y="-3" width="16" height="7" rx="3.5" fill="${C.orange}"/>
+    </g>`;
+
+    const cursor = (fill = C.yellow) => `<path d="M-10 -18 L-10 12 L-2 5 L4 18 L10 15 L4 3 L14 2 Z" fill="${fill}" ${S}/>`;
+
+    const codeLeaf = (fill = C.pink2) => `<g ${S}>
+        <rect x="-26" y="-14" width="52" height="28" rx="14" fill="${fill}"/>
+        <text x="0" y="5.5" text-anchor="middle" font-family="Raleway, sans-serif" font-weight="900" font-size="15" fill="${C.lead}" stroke="none">&lt;/&gt;</text>
+        <path d="M20 -12 C30 -24 38 -18 36 -12 C30 -8 24 -8 20 -12 Z" fill="${C.green}"/>
+    </g>`;
+
+    /* ---------- Brand motifs ---------- */
+    const swatchFan = (cols = [C.red, C.yellow, C.pink, C.green]) => `<g ${S}>
+        ${cols.map((c, i) => `<rect x="-9" y="-44" width="18" height="44" rx="4" fill="${c}" transform="translate(0 20) rotate(${-28 + i * 19})"/>`).join('')}
+        <circle cy="20" r="4" fill="${C.cream}"/>
+    </g>`;
+
+    const paletteDots = (cols = [C.pink, C.yellow, C.teal]) => `<g ${S}>
+        <circle cx="-10" cy="6" r="13" fill="${cols[0]}"/>
+        <circle cx="10" cy="6" r="13" fill="${cols[1]}"/>
+        <circle cx="0" cy="-10" r="13" fill="${cols[2]}"/>
+    </g>`;
+
+    const leafSwatch = (fill = C.orange) => `<g ${S}>
+        <rect x="-16" y="-22" width="32" height="44" rx="4" fill="white"/>
+        <rect x="-11" y="-17" width="22" height="22" rx="2" fill="${fill}"/>
+        <path d="M0 10 C6 6 10 10 10 13 C6 16 2 14 0 10 Z M0 10 C-6 6 -10 10 -10 13 C-6 16 -2 14 0 10 Z" fill="${C.green}" stroke-width="1.8"/>
+    </g>`;
+
+    /* ---------- 3D (unchanged from round 2) ---------- */
+    const sp = (x, y, r, f) => `<path d="M${x} ${y - r} Q${x} ${y} ${x + r} ${y} Q${x} ${y} ${x} ${y + r} Q${x} ${y} ${x - r} ${y} Q${x} ${y} ${x} ${y - r} Z" fill="${f}" ${S}/>`;
+    const cube = (x, y, top, left, right) => `<g transform="translate(${x} ${y})" ${S}>
+        <path d="M0 -24 L24 -12 L0 0 L-24 -12 Z" fill="${top}"/>
+        <path d="M-24 -12 L0 0 V28 L-24 16 Z" fill="${left}"/>
+        <path d="M24 -12 L0 0 V28 L24 16 Z" fill="${right}"/>
+    </g>`;
+    const sphere = (x, y, fill) => `<g transform="translate(${x} ${y})" ${S}>
+        <circle r="20" fill="${fill}"/>
+        <ellipse cx="-7" cy="-8" rx="6" ry="4" fill="${C.cream}" stroke="none" transform="rotate(-30 -7 -8)"/>
+    </g>`;
+    const ring = (x, y, fill) => `<g transform="translate(${x} ${y}) rotate(-20)">
+        <ellipse rx="26" ry="11" fill="none" stroke-width="11" stroke="${C.lead}"/>
+        <ellipse rx="26" ry="11" fill="none" stroke-width="6" stroke="${fill}"/>
+    </g>`;
+    const threeTile = `${cube(42, 44, C.pink2, C.pink, C.red)}${sphere(140, 46, C.teal)}${ring(96, 118, C.orange)}
+        ${cube(168, 136, C.cream, C.teal, C.teal2)}${sphere(34, 150, C.pink)}
+        ${sp(98, 30, 10, C.cream)}${sp(184, 82, 9, C.red)}${sp(130, 178, 8, C.cream)}`;
+
+    /* ---------- Random scatter that tiles seamlessly ---------- */
+    function rng(seed) {
+        return () => {
+            seed = (seed * 1664525 + 1013904223) % 4294967296;
+            return seed / 4294967296;
+        };
+    }
+
+    function scatter(items, T, minDist, seed) {
+        const rand = rng(seed);
+        const placed = [];
+        const wrapDist = (a, b) => {
+            let dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y);
+            dx = Math.min(dx, T - dx); dy = Math.min(dy, T - dy);
+            return Math.hypot(dx, dy);
+        };
+        for (const item of items) {
+            for (let tries = 0; tries < 400; tries++) {
+                const p = { x: rand() * T, y: rand() * T, rot: rand() * 70 - 35, s: 0.85 + rand() * 0.4, item };
+                if (placed.every(q => wrapDist(p, q) >= minDist)) { placed.push(p); break; }
+            }
+        }
+        let out = '';
+        for (const p of placed) {
+            for (const ox of [-T, 0, T]) for (const oy of [-T, 0, T]) {
+                const x = p.x + ox, y = p.y + oy;
+                if (x < -60 || x > T + 60 || y < -60 || y > T + 60) continue;
+                out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${p.rot.toFixed(1)}) scale(${p.s.toFixed(2)})">${p.item}</g>`;
+            }
+        }
+        return out;
+    }
+
+    const webItems = [
+        browserSprout(C.pink), browserSprout(C.yellow, 'white'), browserSprout(C.teal),
+        cursor(C.yellow), cursor(C.pink2), cursor(C.orange),
+        codeLeaf(C.pink2), codeLeaf(C.yellow),
+        leaf(C.darkGreen), leaf(C.teal), leaf(C.yellow), leaf(C.cream),
+        lilyPad(C.darkGreen), lilyPad(C.teal),
+        bud(C.pink), bud(C.red),
+        sprig(C.cream), sprig(C.yellow),
+    ];
+
+    const brandItems = [
+        swatchFan([C.red, C.yellow, C.pink, C.green]), swatchFan([C.pink2, C.orange, C.teal, C.cream]), swatchFan([C.yellow, C.pink, C.green, C.red]),
+        paletteDots([C.pink, C.yellow, C.teal]), paletteDots([C.orange, C.pink2, C.green]),
+        leafSwatch(C.orange), leafSwatch(C.pink),
+        lotus(C.pink2, C.pink), lotus(C.cream, C.pink2), lotus(C.pink, C.red),
+        leaf(C.green), leaf(C.yellow), leaf(C.pink2), leaf(C.teal),
+        lilyPad(C.green), sprig(C.green), sprig(C.cream), bud(C.orange),
+    ];
+
+    const tiles = {
+        web: { T: 500, body: scatter(webItems, 500, 88, 11) },
+        brand: { T: 500, body: scatter(brandItems, 500, 86, 29) },
+        three: { T: 200, H: 190, body: threeTile, rot: -6 },
+    };
+
+    function patternBg(key, gridLine) {
+        const id = 'p' + key + (patternBg.n = (patternBg.n || 0) + 1);
+        const t = tiles[key];
+        return `<svg class="bg" aria-hidden="true">
+            <defs>
+                <pattern id="${id}g" width="28" height="28" patternUnits="userSpaceOnUse">
+                    <path d="M28 0 H0 V28" fill="none" stroke="${gridLine}" stroke-width="1.5"/>
+                </pattern>
+                <pattern id="${id}" width="${t.T}" height="${t.H || t.T}" patternUnits="userSpaceOnUse" ${t.rot ? `patternTransform="rotate(${t.rot})"` : ''}>${t.body}</pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#${id}g)"/>
+            <rect width="100%" height="100%" fill="url(#${id})"/>
+        </svg>`;
+    }
+
+    const panelData = [
+        ['service-green', 'web', 'rgba(255,255,255,0.35)', 'Website Development', 'In the age of tech, one of the best ways to find your audience is through a website...'],
+        ['service-tealBlue', 'brand', 'rgba(255,255,255,0.25)', 'Brand Design', 'If you\'re looking for a web designer that can do it all...'],
+        ['service-yellow', 'three', 'rgba(29,28,69,0.12)', '3D Art', 'Or... Maybe you\'re interested in having a 3D model or art piece made?'],
+    ];
+
+    document.getElementById('panels').innerHTML = panelData.map(([cls, key, line, title, text]) =>
+        `<div class="servicePanel ${cls}">${patternBg(key, line)}
+            <div class="servicePanelBox"><h3>${title}</h3>${text}</div>
+        </div>`).join('');
+
+    document.getElementById('reusePic').innerHTML = patternBg('brand', 'rgba(255,255,255,0.25)');
+</script>
+</body>
+</html>

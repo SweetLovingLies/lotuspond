@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>App badges v1</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro+Titling&family=Raleway:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --Teal2: #227FAB;
+        --Pink: #ff96cc;
+        --Yellow: #ffe18d;
+        --LogoTypeYellow: #fff4d6;
+        --WaterBlue2: #0b2a44;
+        --WaterTeal1: #004d81;
+        --sectionTextColor: #202020;
+    }
+
+    html, body { overflow: auto; height: auto; }
+
+    body {
+        margin: 0;
+        padding: 30px 20px 60px;
+        background: var(--LogoTypeYellow);
+        font-family: "Raleway", Helvetica, sans-serif;
+        color: var(--sectionTextColor);
+    }
+
+    h1, h2 {
+        font-family: "Castoro Titling", Georgia, serif;
+        color: var(--WaterTeal1);
+        text-align: center;
+    }
+
+    .note {
+        max-width: 760px;
+        margin: 0 auto 20px;
+        text-align: center;
+    }
+
+    .grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 50px;
+    }
+
+    .app-card {
+        position: relative;
+        width: 250px;
+        height: 330px;
+        border-radius: 12px;
+        padding: 16px;
+        box-sizing: border-box;
+        text-align: center;
+        background: white;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .app-icon {
+        width: 150px;
+        height: 150px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+        background: #ddd;
+        flex-shrink: 0;
+    }
+
+    .app-title {
+        font-family: "Castoro Titling", Georgia, serif;
+        color: var(--WaterTeal1);
+        font-size: 1.6rem;
+        margin: 0;
+    }
+
+    .game-app { border: 3px solid var(--Pink); }
+    .business-app { border: 3px solid var(--Teal2); }
+    .tool-app { border: 3px solid var(--Yellow); }
+
+    .app-badge, .platform-badge {
+        font-size: 0.7rem;
+        font-weight: bold;
+        color: white;
+        padding: 2px 10px;
+        border-radius: 999px;
+        filter: drop-shadow(1px 1px 0px black);
+        white-space: nowrap;
+    }
+
+    .game-app .app-badge { background-color: var(--Pink); }
+    .business-app .app-badge { background-color: var(--Teal2); }
+    .tool-app .app-badge { background-color: var(--Yellow); color: var(--sectionTextColor); }
+
+    .platform-badge { background-color: var(--WaterBlue2); }
+
+    /* A: opposite corners */
+    .layoutA .app-badge { position: absolute; top: 8px; left: 8px; }
+    .layoutA .platform-badge { position: absolute; top: 8px; right: 8px; }
+
+    /* B: stacked in one row, top left */
+    .layoutB .badges {
+        position: absolute;
+        top: 8px;
+        left: 8px;
+        display: flex;
+        gap: 4px;
+    }
+
+    .guess {
+        margin-top: 6px;
+        font-size: 0.8rem;
+        color: #a33;
+    }
+</style>
+</head>
+<body>
+    <h1>App badges</h1>
+    <p class="note">Type badge keeps its color and still sets the border. The platform badge is a navy pill in the same style. <span style="color:#a33">Red text</span> marks platforms I guessed: please correct any that are wrong.</p>
+
+    <h2>A: opposite corners</h2>
+    <div class="grid layoutA" id="gridA"></div>
+
+    <h2>B: side by side, top left</h2>
+    <div class="grid layoutB" id="gridB"></div>
+
+<script>
+    const apps = [
+        ['Lock In!', 'business', 'Business', 'iPhone', true],
+        ["Aether's Edge", 'game', 'Game', 'Mac', true],
+        ['Mob Punks', 'game', 'Game', 'iPhone', true],
+        ['Angler Corner', 'business', 'Business', 'iPad', true],
+        ['Hanasato', 'business', 'Business', 'iPhone', true],
+        ['Somori', 'business', 'Business', 'iPhone', true],
+        ['AGAIN!', 'business', 'Business', 'iPhone', true],
+        ['AED App', 'business', 'Business', 'iPhone', true],
+        ['Kotonoha', 'business', 'Business', 'Windows', false],
+        ['KYC!', 'business', 'Business', 'Windows', false],
+        ['Stream Tools!', 'business', 'Business', 'OBS', false],
+        ['Mini Helper Tools', 'tool', 'Tools', 'Web', false],
+    ];
+
+    function card(app, layout) {
+        const [title, kind, type, platform, guessed] = app;
+        const badges = layout === 'A'
+            ? `<span class="app-badge">${type}</span><span class="platform-badge">${platform}</span>`
+            : `<div class="badges"><span class="app-badge">${type}</span><span class="platform-badge">${platform}</span></div>`;
+        return `<div class="app-card ${kind}-app">${badges}
+            <div class="app-icon"></div>
+            <h3 class="app-title">${title}</h3>
+            ${guessed ? '<div class="guess">platform guessed</div>' : ''}
+        </div>`;
+    }
+
+    document.getElementById('gridA').innerHTML = apps.map(a => card(a, 'A')).join('');
+    document.getElementById('gridB').innerHTML = apps.map(a => card(a, 'B')).join('');
+</script>
+</body>
+</html>

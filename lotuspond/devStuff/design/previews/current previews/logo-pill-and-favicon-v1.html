@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Nav logo + favicon ideas v1</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro+Titling&family=Raleway:wght@400;600&family=Fleur+De+Leah&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --Pink: #ff96cc;
+        --Pink2: #ffbbde;
+        --Green: #88b088;
+        --LogoTypeYellow: #fff4d6;
+        --WaterTeal1: #004d81;
+        --WaterBlue1: #003481;
+        --sectionTextColor: #202020;
+        --logo: url("../../../../assets/Branding/LogoSideways.png");
+    }
+
+    html, body { height: auto; overflow: auto; }
+    body { margin: 0; padding: 32px; background: #f6f1f4; font-family: Raleway, Helvetica, sans-serif; color: #333; }
+    h1 { font-family: "Castoro Titling", Georgia, serif; color: var(--WaterTeal1); margin: 0 0 6px; }
+    h2 { font-family: "Castoro Titling", Georgia, serif; color: var(--WaterTeal1); margin: 48px 0 16px; }
+    .label { font-weight: 600; margin: 28px 0 8px; }
+    .label span { font-weight: 400; color: #777; }
+
+    .nav {
+        display: flex; align-items: center; gap: 28px;
+        background: var(--Pink2); padding: 14px 24px; height: 64px; position: relative;
+    }
+    .nav .links { display: flex; gap: 32px; margin-left: 24px; }
+    .nav .links a { font-family: "Castoro Titling", Georgia, serif; font-size: 1.5em; font-weight: bold; color: var(--sectionTextColor); text-decoration: none; }
+    .nav .links a.active { color: var(--WaterBlue1); }
+    .brand { display: inline-flex; align-items: center; text-decoration: none; }
+    .brand img { width: 60px; height: auto; display: block; }
+
+    .a .brand { padding: 6px 14px; background: var(--LogoTypeYellow); border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+
+    .b .brand img { width: 76px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.18)); }
+
+    .c .brand { width: 64px; height: 64px; border-radius: 50%; justify-content: center; background: var(--LogoTypeYellow); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    .c .brand img { width: 50px; }
+
+    .d .brand { gap: 10px; }
+    .d .brand img { width: 64px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+    .d .brand span { font-family: "Fleur De Leah", cursive; font-size: 2.1em; color: var(--WaterTeal1); white-space: nowrap; }
+
+    .e .brand { align-self: flex-start; margin-top: -14px; padding: 18px 14px 12px; background: var(--LogoTypeYellow); border-radius: 0 0 22px 22px; box-shadow: 0 4px 8px rgba(0,0,0,.18); position: relative; z-index: 1; }
+    .e .brand img { width: 64px; }
+    .e { margin-bottom: 22px; }
+
+    .tabs { display: flex; gap: 2px; padding: 8px 8px 0; border-radius: 8px 8px 0 0; width: max-content; }
+    .tabs.light { background: #dee1e6; }
+    .tabs.dark { background: #202124; }
+    .tab { display: flex; align-items: center; gap: 8px; width: 190px; padding: 8px 12px; border-radius: 8px 8px 0 0; font: 12px "Segoe UI", sans-serif; }
+    .light .tab { background: #fff; color: #222; }
+    .dark .tab { background: #35363a; color: #e8eaed; }
+    .tab .ico { width: 16px; height: 16px; flex: none; }
+
+    .zoom { display: flex; gap: 24px; align-items: end; margin-top: 12px; }
+    .zoom div { text-align: center; font-size: 12px; color: #777; }
+    .zoom .ico { margin-bottom: 4px; }
+    .s32 { width: 32px; height: 32px; }
+    .s64 { width: 64px; height: 64px; }
+
+    .ico { box-sizing: border-box; background-repeat: no-repeat; }
+    .f1 { background: var(--logo) center / contain no-repeat; }
+    .f2 { background: var(--logo) center / 84% auto no-repeat, var(--LogoTypeYellow); border-radius: 50%; }
+    .f3 { background: var(--logo) center / 84% auto no-repeat, var(--Pink2); border-radius: 22%; }
+    .f4 { background: var(--logo) 50% 30% / 168% auto no-repeat; }
+    .f5 { background: var(--logo) 50% 30% / 168% auto no-repeat, var(--LogoTypeYellow); border-radius: 50%; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 8px 40px; }
+    .note { max-width: 70ch; color: #555; }
+</style>
+</head>
+<body>
+<h1>Nav logo + favicon ideas</h1>
+<p class="note">Right now the nav logo and the favicon are the same file, <code>LogoSideways.png</code>. The pill is CSS on <code>.navbar-brand</code>. Anything you pick here only needs that CSS changed, or a new small icon file for the tab.</p>
+
+<h2>Nav logo</h2>
+
+<p class="label">A. Current <span>(cream pill, for comparison)</span></p>
+<div class="nav a"><a class="brand"><img src="../../../../assets/Branding/LogoSideways.png" alt=""></a><div class="links"><a>Home</a><a>About</a><a>Portfolio</a><a>Services</a><a class="active">Contact</a></div></div>
+
+<p class="label">B. No pill <span>(logo sits right on the pink, a little bigger, soft shadow)</span></p>
+<div class="nav b"><a class="brand"><img src="../../../../assets/Branding/LogoSideways.png" alt=""></a><div class="links"><a>Home</a><a>About</a><a>Portfolio</a><a>Services</a><a class="active">Contact</a></div></div>
+
+<p class="label">C. Round badge <span>(cream circle instead of a pill; matches the round favicons below)</span></p>
+<div class="nav c"><a class="brand"><img src="../../../../assets/Branding/LogoSideways.png" alt=""></a><div class="links"><a>Home</a><a>About</a><a>Portfolio</a><a>Services</a><a class="active">Contact</a></div></div>
+
+<p class="label">D. Logo + name <span>(no pill, studio name in your script font, Fleur De Leah)</span></p>
+<div class="nav d"><a class="brand"><img src="../../../../assets/Branding/LogoSideways.png" alt=""><span>Lotus Pond Creative</span></a><div class="links"><a>Home</a><a>About</a><a>Portfolio</a><a>Services</a><a class="active">Contact</a></div></div>
+
+<p class="label">E. Hanging tab <span>(cream tab that drops from the top of the bar, like a bookmark)</span></p>
+<div class="nav e"><a class="brand"><img src="../../../../assets/Branding/LogoSideways.png" alt=""></a><div class="links"><a>Home</a><a>About</a><a>Portfolio</a><a>Services</a><a class="active">Contact</a></div></div>
+
+<h2>Favicon</h2>
+<p class="note">Shown at the real 16px size in light and dark browser tabs, then larger. 4 and 5 crop in on the flower so it reads at tiny sizes. The final icon would be exported as its own small file.</p>
+
+<div class="grid">
+    <div>
+        <p class="label">1. Current <span>(whole logo)</span></p>
+        <div class="tabs light"><div class="tab"><div class="ico f1"></div>Lotus Pond Creative</div></div>
+        <div class="tabs dark"><div class="tab"><div class="ico f1"></div>Lotus Pond Creative</div></div>
+        <div class="zoom"><div><div class="ico f1 s32"></div>32px</div><div><div class="ico f1 s64"></div>64px</div></div>
+    </div>
+    <div>
+        <p class="label">2. Whole logo on a cream circle</p>
+        <div class="tabs light"><div class="tab"><div class="ico f2"></div>Lotus Pond Creative</div></div>
+        <div class="tabs dark"><div class="tab"><div class="ico f2"></div>Lotus Pond Creative</div></div>
+        <div class="zoom"><div><div class="ico f2 s32"></div>32px</div><div><div class="ico f2 s64"></div>64px</div></div>
+    </div>
+    <div>
+        <p class="label">3. Whole logo on a pink rounded square</p>
+        <div class="tabs light"><div class="tab"><div class="ico f3"></div>Lotus Pond Creative</div></div>
+        <div class="tabs dark"><div class="tab"><div class="ico f3"></div>Lotus Pond Creative</div></div>
+        <div class="zoom"><div><div class="ico f3 s32"></div>32px</div><div><div class="ico f3 s64"></div>64px</div></div>
+    </div>
+    <div>
+        <p class="label">4. Flower only <span>(no background)</span></p>
+        <div class="tabs light"><div class="tab"><div class="ico f4"></div>Lotus Pond Creative</div></div>
+        <div class="tabs dark"><div class="tab"><div class="ico f4"></div>Lotus Pond Creative</div></div>
+        <div class="zoom"><div><div class="ico f4 s32"></div>32px</div><div><div class="ico f4 s64"></div>64px</div></div>
+    </div>
+    <div>
+        <p class="label">5. Flower on a cream circle</p>
+        <div class="tabs light"><div class="tab"><div class="ico f5"></div>Lotus Pond Creative</div></div>
+        <div class="tabs dark"><div class="tab"><div class="ico f5"></div>Lotus Pond Creative</div></div>
+        <div class="zoom"><div><div class="ico f5 s32"></div>32px</div><div><div class="ico f5 s64"></div>64px</div></div>
+    </div>
+</div>
+</body>
+</html>

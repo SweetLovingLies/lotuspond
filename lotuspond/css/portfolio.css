@@ -342,10 +342,16 @@ h1 {
     color: var(--sectionTextColor);
 }
 
-.app-badge {
+.app-badges {
     position: absolute;
     top: 8px;
     left: 8px;
+    display: flex;
+    gap: 4px;
+}
+
+.app-badge,
+.platform-badge {
     font-size: 0.7rem;
     font-weight: bold;
     color: white;
@@ -366,6 +372,10 @@ h1 {
 .tool-app .app-badge {
     background-color: var(--Yellow);
     color: var(--sectionTextColor);
+}
+
+.platform-badge {
+    background-color: var(--WaterBlue2);
 }
 
 /* 3D Modelling Portfolio */
@@ -429,7 +439,7 @@ h1 {
 /* * Specifics */
 
 #aiadoru .project-feature-media {
-    background: url(/assets/3DPortfolio/aiadoru/other/NothingReal.png) center/cover;
+    background: url(/assets/3DPortfolio/aiadoru/other/NothingReal.webp) center/cover;
 }
 
 #aiadoru .project-feature-media img {

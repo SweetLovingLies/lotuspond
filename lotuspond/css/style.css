@@ -95,10 +95,12 @@ body {
 .navbar-brand {
     display: inline-flex;
     align-items: center;
-    padding: 6px 14px;
-    background-color: var(--LogoTypeYellow);
-    border-radius: 999px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.navbar-brand img {
+    width: 76px;
+    height: auto;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.18));
 }
 
 .navbar-nav {

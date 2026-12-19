@@ -9,46 +9,10 @@ h1 {
 
 h2{
     font-size: 3em;
-}
-
-h3{
-    margin: 10px 0;
-}
-
-section img {
-    display: block;
-    margin: 0 auto;
-    border-radius: 20px;
-
-    max-width: 700px;
-    height: auto;
-}
-
-.caption {
-    display: block;
-    width: 90%;
     text-align: center;
-    margin: 0 auto;
 }
 
-section li {
-    display: block;
-    text-align: center;
-    margin: 0 auto;
-    list-style-type: none;
-    font-weight: bold;
-} 
-
-.emphasis {
-    gap: 10px;
-}
-
-.emphasis h3{
-    flex: 1 1 50%;
-    background: var(--Pink2);
-    border-radius: 10px;
-    padding: 10px 20px;
-}
+/* ~ The Design Process */
 
 section ol{
     width: 62%;
@@ -68,6 +32,164 @@ ol li p{
 
 #welcome {
     text-align: center;
+}
+
+/* ~ Packages scrollbox */
+
+#packages {
+    background: var(--Green);
+    padding: 40px 0 50px;
+}
+
+#packages h2 {
+    margin-bottom: 10px;
+    color: var(--Pink)
+}
+
+
+#packages > .intro {
+    max-width: 700px;
+    margin: 0 auto 30px;
+    padding: 0 20px;
+    text-align: center;
+}
+
+.pkgScroll {
+    display: flex;
+    gap: 24px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding: 10px max(24px, calc((100% - 1150px) / 2)) 24px;
+}
+
+.pkgScroll::-webkit-scrollbar {
+    height: 12px;
+}
+
+.pkgScroll::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+}
+
+.pkgScroll::-webkit-scrollbar-thumb {
+    background: var(--Pink);
+    border-radius: 999px;
+    border: 2px solid var(--DecorBG);
+}
+
+.pkgCard {
+    flex: 0 0 min(360px, 84vw);
+    scroll-snap-align: center;
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 2px solid var(--DecorBG);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 5px 5px 0 rgba(29, 28, 69, 0.35);
+}
+
+.pkgTop {
+    height: 180px;
+    border-bottom: 2px solid var(--DecorBG);
+}
+
+.pkgTop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+}
+
+.pkgBody {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 22px 22px;
+    color: var(--sectionTextColor);
+}
+
+.pkgBody h3 {
+    font-size: 1.45rem;
+    text-align: center;
+    line-height: 1.15;
+}
+
+.pkgBody .caption {
+    font-size: 0.9rem;
+    text-align: center;
+    margin: 10px 0 14px;
+}
+
+.pkgBody h4 {
+    font-size: 1rem;
+    color: var(--Teal2);
+    margin-bottom: 6px;
+}
+
+.pkgBody ul {
+    margin: 0 0 16px;
+    padding-left: 20px;
+    font-size: 0.9rem;
+    line-height: 1.55;
+}
+
+.pkgBody li::marker {
+    color: var(--Pink);
+}
+
+.pkgFacts {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+}
+
+.pkgFacts div {
+    flex: 1;
+    background: var(--Pink2);
+    border-radius: 10px;
+    padding: 8px 10px;
+    text-align: center;
+    font-size: 0.8rem;
+}
+
+.pkgFacts strong {
+    display: block;
+    font-family: var(--boldHeaderFonts);
+    font-size: 1.05rem;
+    color: var(--headerColor);
+}
+
+.pkgBody .bt-pink {
+    margin-top: 14px;
+    width: 100%;
+}
+
+.notQuite {
+    max-width: 620px;
+    margin: 0 20px;
+    background: var(--Pink);
+    border: 2px solid var(--DecorBG);
+    border-radius: 16px;
+    padding: 20px 26px;
+    text-align: center;
+    color: var(--sectionTextColor);
+    box-shadow: 5px 5px 0 rgba(29, 28, 69, 0.35);
+}
+
+@media screen and (min-width: 660px) {
+    .notQuite {
+        margin: 0 auto;
+    }
+}
+
+.notQuite h3 {
+    margin-bottom: 8px;
+}
+
+.notQuite p {
+    margin: 0;
 }
 
 #RUReady {

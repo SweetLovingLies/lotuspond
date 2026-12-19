@@ -36,7 +36,7 @@
     transform: translateX(-50%);
     z-index: 3;
 
-    width: 100%;
+    width: max-content;
     text-align: center;
     white-space: nowrap;
 
@@ -169,7 +169,30 @@
     background-color: var(--Teal2);
 }
 
+[class*="pattern-"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-size: 1400px 1000px;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.pattern-web::before {
+    background-image: url("../assets/decor/patterns/service-web.svg");
+}
+
+.pattern-brand::before {
+    background-image: url("../assets/decor/patterns/service-brand.svg");
+}
+
+.pattern-3d::before {
+    background-image: url("../assets/decor/patterns/service-3d.svg");
+}
+
 .servicePanelBox {
+    position: relative;
     background-color: white;
     color: var(--sectionTextColor);
     border-radius: 12px;

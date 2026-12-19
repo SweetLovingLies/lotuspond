@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Services scrollbox v1</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro+Titling&family=Raleway:ital,wght@0,400;0,700;0,900;1,400&family=Sacramento&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --Teal: #32a5a5;
+        --Teal2: #227FAB;
+        --Pink: #ff96cc;
+        --Pink2: #ffbbde;
+        --PinkActive: #ff84c3;
+        --Green: #88b088;
+        --Yellow: #ffe18d;
+        --LogoTypeYellow: #fff4d6;
+        --SunsetGradient: linear-gradient(0deg, #ff6767 0%, #ffb12b 50%, #ffe18d 100%);
+        --WaterTeal1: #004d81;
+        --lead: #1D1C45;
+        --sectionTextColor: #202020;
+    }
+
+    html, body { overflow: auto; height: auto; }
+
+    body {
+        margin: 0;
+        background: var(--LogoTypeYellow);
+        font-family: "Raleway", Helvetica, sans-serif;
+        color: var(--sectionTextColor);
+    }
+
+    h1, h2, h3, h4 {
+        font-family: "Castoro Titling", Georgia, serif;
+        color: var(--WaterTeal1);
+        margin: 0;
+    }
+
+    .previewNote {
+        background: var(--lead);
+        color: white;
+        text-align: center;
+        padding: 10px;
+        font-size: 0.85rem;
+    }
+
+    .variantTitle {
+        text-align: center;
+        padding: 30px 10px 0;
+        background: var(--Green);
+        color: white;
+        font-weight: bold;
+        letter-spacing: 0.05em;
+    }
+
+    .fakeHero {
+        background: var(--SunsetGradient);
+        padding: 60px 20px;
+        text-align: center;
+    }
+
+    .fakeHero h1 { color: var(--Pink2); font-size: 3rem; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); }
+
+    /* ---------- Packages section ---------- */
+    .packages {
+        background: var(--Green);
+        padding: 30px 0 50px;
+        border-top: 1px solid black;
+    }
+
+    .packages > h2 {
+        text-align: center;
+        font-size: clamp(2rem, 5vw, 3rem);
+        color: white;
+        text-shadow: 2px 2px 0 var(--lead);
+        margin-bottom: 10px;
+    }
+
+    .packages > .intro {
+        max-width: 700px;
+        margin: 0 auto 30px;
+        padding: 0 20px;
+        text-align: center;
+        color: white;
+    }
+
+    .scrollbox {
+        display: flex;
+        gap: 24px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        padding: 10px max(24px, calc((100% - 1150px) / 2)) 24px;
+        scrollbar-color: var(--Pink) rgba(255, 255, 255, 0.35);
+    }
+
+    .scrollbox::-webkit-scrollbar { height: 12px; }
+    .scrollbox::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.35); border-radius: 999px; }
+    .scrollbox::-webkit-scrollbar-thumb { background: var(--Pink); border-radius: 999px; border: 2px solid var(--lead); }
+
+    .pkgCard {
+        flex: 0 0 min(360px, 84vw);
+        scroll-snap-align: center;
+        display: flex;
+        flex-direction: column;
+        background: white;
+        border: 2px solid var(--lead);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 5px 5px 0 rgba(29, 28, 69, 0.35);
+    }
+
+    .pkgTop {
+        position: relative;
+        height: 150px;
+        border-bottom: 2px solid var(--lead);
+        overflow: hidden;
+    }
+
+    /* Variant A: pattern band */
+    .pkgTop.pattern::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-position: center;
+        background-size: 1400px 1000px;
+        opacity: 0.55;
+    }
+
+    .bg-brand { background-color: var(--Teal2); }
+    .bg-brand::before { background-image: url("../../../../assets/decor/patterns/service-brand.svg"); }
+    .bg-web { background-color: var(--Green); }
+    .bg-web::before { background-image: url("../../../../assets/decor/patterns/service-web.svg"); }
+    .bg-pink { background-color: var(--Pink2); }
+
+    .pkgTop .tier {
+        position: absolute;
+        left: 14px;
+        bottom: 12px;
+        background: var(--Yellow);
+        border: 2px solid var(--lead);
+        border-radius: 999px;
+        padding: 3px 14px;
+        font-weight: 900;
+        font-size: 0.8rem;
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    /* Variant B: picture band */
+    .pkgTop img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .pkgBody {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 20px 22px 22px;
+    }
+
+    .pkgBody h3 { font-size: 1.45rem; text-align: center; line-height: 1.15; }
+
+    .pkgBody .caption { font-size: 0.9rem; text-align: center; margin: 10px 0 14px; }
+
+    .pkgBody h4 { font-size: 1rem; color: var(--Teal2); margin-bottom: 6px; }
+
+    .pkgBody ul {
+        margin: 0 0 16px;
+        padding-left: 20px;
+        font-size: 0.9rem;
+        line-height: 1.55;
+    }
+
+    .pkgBody ul li::marker { color: var(--Pink); }
+
+    .facts {
+        margin-top: auto;
+        display: flex;
+        gap: 8px;
+    }
+
+    .facts div {
+        flex: 1;
+        background: var(--Pink2);
+        border-radius: 10px;
+        padding: 8px 10px;
+        text-align: center;
+        font-size: 0.8rem;
+    }
+
+    .facts strong {
+        display: block;
+        font-family: "Castoro Titling", Georgia, serif;
+        font-size: 1.05rem;
+        color: var(--WaterTeal1);
+    }
+
+    .bt-pink {
+        margin-top: 14px;
+        width: 100%;
+        padding: 10px;
+        border: 2px solid var(--lead);
+        border-radius: 999px;
+        background: var(--Pink);
+        font-family: "Raleway", sans-serif;
+        font-weight: 900;
+        font-size: 1rem;
+        color: var(--lead);
+        cursor: pointer;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    .bt-pink:hover { background: var(--PinkActive); }
+
+    .scrollHint {
+        text-align: center;
+        font-family: "Sacramento", cursive;
+        font-size: 2rem;
+        color: white;
+        text-shadow: 1px 1px 0 var(--lead);
+        margin: 4px 0 24px;
+    }
+
+    .scrollHint span { font-family: "Raleway", sans-serif; font-size: 1.4rem; margin-left: 6px; }
+
+    .notQuite {
+        max-width: 620px;
+        margin: 0 auto;
+        background: var(--Pink);
+        border: 2px solid var(--lead);
+        border-radius: 16px;
+        padding: 20px 26px;
+        text-align: center;
+        box-shadow: 5px 5px 0 rgba(29, 28, 69, 0.35);
+    }
+
+    .notQuite h3 { color: white; text-shadow: 1px 1px 0 var(--lead); margin-bottom: 8px; }
+    .notQuite p { margin: 0; font-size: 0.95rem; }
+
+    .gap { height: 60px; background: var(--LogoTypeYellow); }
+</style>
+</head>
+<body>
+    <div class="previewNote">Preview: only the packages section is new. The hero stand-in sits above for context; the Design Process and Enquire sections below stay as they are.</div>
+
+    <div class="fakeHero"><h1>Services</h1></div>
+
+    <!-- ================= Variant A ================= -->
+    <div class="variantTitle">A: pattern band on each card</div>
+    <section class="packages">
+        <h2>Pick your package!</h2>
+        <p class="intro">Here are some guidelines as to what I provide! Each package builds on the one before it.</p>
+
+        <div class="scrollbox" id="boxA"></div>
+        <p class="scrollHint">Scroll for more<span>&rarr;</span></p>
+
+        <div class="notQuite">
+            <h3>Not quite the right fit?</h3>
+            <p>Guidelines are meant to be deviated from! If you have any special inquiries or plans, bring them to the table up front so we can discuss them!</p>
+        </div>
+    </section>
+
+    <div class="gap"></div>
+
+    <!-- ================= Variant B ================= -->
+    <div class="variantTitle">B: picture band on each card</div>
+    <section class="packages">
+        <h2>Pick your package!</h2>
+        <p class="intro">Here are some guidelines as to what I provide! Each package builds on the one before it.</p>
+
+        <div class="scrollbox" id="boxB"></div>
+        <p class="scrollHint">Scroll for more<span>&rarr;</span></p>
+
+        <div class="notQuite">
+            <h3>Not quite the right fit?</h3>
+            <p>Guidelines are meant to be deviated from! If you have any special inquiries or plans, bring them to the table up front so we can discuss them!</p>
+        </div>
+    </section>
+
+    <div class="gap"></div>
+
+<script>
+    const packages = [
+        {
+            name: 'Peaceful Beginnings Branding Package',
+            tier: 'Branding',
+            pattern: 'bg-brand',
+            img: '../../../../assets/BrandIdentities/DolcetTechBrandStyleGuide-02.png',
+            caption: 'For start-ups and small businesses who need the basics to get off the ground! Everything you need at an accessible price.',
+            items: ['Mood Board', '1 Brand Concept', 'Color Palette', 'Main Logo + 1 Variation', 'Watermark', 'Mini Style Guide', 'Typography'],
+            time: '2-3 Weeks',
+            price: '$1300',
+        },
+        {
+            name: 'Rippled Pond Branding Package',
+            tier: 'Branding',
+            pattern: 'bg-brand',
+            img: '../../../../assets/decor/mockups/Card.webp',
+            caption: 'It\'s time to take your business to the next level! For businesses ready to establish themselves online.',
+            items: ['Full Logo Suite', 'Sub-marks', 'Watermarks', 'Color Palette', 'Brand Patterns and Textures', 'Typography', 'Complete Style Guide', '1 Business Card Design', 'Social Media Profile Graphics Bundle'],
+            time: '4-5 Weeks',
+            price: '$2500',
+        },
+        {
+            name: 'Lotus Pond Website Package',
+            tier: 'Branding + Web',
+            pattern: 'bg-web',
+            img: 'pictures-img/IWYR-16x9.webp',
+            caption: 'Everything in Rippled Pond, plus a custom 1-3 page website.',
+            items: ['Everything in Rippled Pond', '1-3 Page Custom Website', 'Wix or another builder on request (from $3000)'],
+            time: '5-6 Weeks',
+            price: '$3500',
+        },
+    ];
+
+    function cards(variant) {
+        return packages.map(p => `
+            <article class="pkgCard">
+                ${variant === 'A'
+                    ? `<div class="pkgTop pattern ${p.pattern}"><span class="tier">${p.tier}</span></div>`
+                    : `<div class="pkgTop"><img src="${p.img}" alt=""></div>`}
+                <div class="pkgBody">
+                    <h3>${p.name}</h3>
+                    <p class="caption">${p.caption}</p>
+                    <h4>What's Included?</h4>
+                    <ul>${p.items.map(i => `<li>${i}</li>`).join('')}</ul>
+                    <div class="facts">
+                        <div>Timeframe<strong>${p.time}</strong></div>
+                        <div>Investment from<strong>${p.price}</strong></div>
+                    </div>
+                    <button type="button" class="bt-pink">Let's Go!</button>
+                </div>
+            </article>`).join('');
+    }
+
+    document.getElementById('boxA').innerHTML = cards('A');
+    document.getElementById('boxB').innerHTML = cards('B');
+</script>
+</body>
+</html>
