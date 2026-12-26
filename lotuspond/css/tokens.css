@@ -1,0 +1,115 @@
+/* Design tokens from devStuff/design/DESIGN_SYSTEM.md.
+   Load order: tokens, base, layout, components, then page CSS.
+   Fonts load from Google Fonts in the shared head:
+   Bricolage Grotesque 800 and Space Grotesk 400, 500, 700. */
+
+:root {
+    --paper: #FFF6E5;
+    --ink: #111111;
+    --pink: #FF6FB1;
+    --green: #3FCB82;
+    --sun: #FFD84D;
+    --pond: #5CC8E8;
+    --white: #FFFFFF;
+    --ground: #14181A;
+    --panel: #1E2528;
+    --cream: #FFF6E5;
+
+    --c-page: var(--paper);
+    --c-surface: var(--white);
+    --c-text: var(--ink);
+    --c-line: var(--ink);
+    --c-shadow: var(--ink);
+    --c-focus: var(--ink);
+    --c-link: var(--ink);
+    --c-accent-text: var(--ink);
+    /* Text that sits on a palette fill stays ink in both modes. */
+    --c-on-fill: var(--ink);
+
+    --font-head: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
+    --font-body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --fs-display: clamp(2.75rem, 1.6rem + 5vw, 4.5rem);
+    --fs-h1: clamp(2.25rem, 1.6rem + 2.8vw, 3rem);
+    --fs-h2: 2rem;
+    --fs-h3: 1.375rem;
+    --fs-body: 1.125rem;
+    --fs-small: 0.875rem;
+    --fs-label: 0.75rem;
+
+    --lh-display: 0.98;
+    --lh-h1: 1;
+    --lh-h2: 1.1;
+    --lh-h3: 1.15;
+    --lh-body: 1.55;
+    --lh-small: 1.45;
+
+    --ls-display: -0.035em;
+    --ls-h1: -0.03em;
+    --ls-h2: -0.025em;
+    --ls-h3: -0.02em;
+    --ls-label: 0.1em;
+
+    --line: 3px;
+    --shadow: 6px;
+    --shadow-lift: 8px;
+    --radius: 8px;
+    --radius-pill: 999px;
+    --radius-sticker: 6px;
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+    --space-9: 6rem;
+
+    --measure: 65ch;
+    --page-max: 85rem;
+    --page-gutter: clamp(1rem, 4vw, 2.5rem);
+    --tap: 48px;
+
+    --t-fast: 0.12s;
+    --t-base: 0.2s;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    color-scheme: light;
+}
+
+/* Dark: the system setting applies until the visitor picks a theme,
+   then js/site.js sets data-theme on <html>. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --c-page: var(--ground);
+        --c-surface: var(--panel);
+        --c-text: var(--cream);
+        --c-line: var(--cream);
+        --c-shadow: var(--cream);
+        --c-focus: var(--sun);
+        --c-link: var(--cream);
+        --c-accent-text: var(--pink);
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme="dark"] {
+    --c-page: var(--ground);
+    --c-surface: var(--panel);
+    --c-text: var(--cream);
+    --c-line: var(--cream);
+    --c-shadow: var(--cream);
+    --c-focus: var(--sun);
+    --c-link: var(--cream);
+    --c-accent-text: var(--pink);
+    color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        --t-fast: 0s;
+        --t-base: 0s;
+    }
+}

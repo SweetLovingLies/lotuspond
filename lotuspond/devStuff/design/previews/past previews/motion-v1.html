@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Motion v1: smooth animations site-wide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="../../../../css/tokens.css" rel="stylesheet">
+<link href="../../../../css/base.css" rel="stylesheet">
+<link href="../../../../css/layout.css" rel="stylesheet">
+<link href="../../../../css/components.css" rel="stylesheet">
+<style>
+    html, body { overflow: auto; height: auto; }
+
+    /* ~ Preview frame */
+    .pv-bar {
+        position: sticky;
+        top: 0;
+        z-index: 500;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+        padding: var(--space-3) var(--page-gutter);
+        background: var(--ink);
+        color: var(--cream);
+        font-size: var(--fs-small);
+    }
+    .pv-bar .segmented { box-shadow: none; border-color: var(--cream); }
+    .pv-bar .segmented button { min-height: 36px; padding-block: 0; }
+    .pv-bar label { display: inline-flex; align-items: center; gap: var(--space-1); }
+    .pv-sec { padding: var(--space-8) var(--page-gutter); border-bottom: var(--line) solid var(--c-line); }
+    .pv-inner { max-width: var(--page-max); margin-inline: auto; }
+    .pv-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-5); }
+    .pv-head h2 { margin: 0; }
+    .pv-note {
+        max-width: 60rem;
+        margin: 0 0 var(--space-6);
+        padding: var(--space-3) var(--space-4);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) dashed var(--c-line);
+        border-radius: var(--radius);
+        font-size: var(--fs-small);
+    }
+    .pv-note p { margin: 0 0 var(--space-2); max-width: none; }
+    .pv-note p:last-child { margin: 0; }
+    .replay { min-height: 40px; }
+
+    /* ======== Motion tokens (would live in tokens.css) ======== */
+    :root {
+        --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+        --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --t-pop: 0.45s;
+        --stagger: 70ms;
+    }
+
+    /* 1. Reveal: cards cascade in as they scroll into view */
+    [data-m-reveal] .reveal > * { opacity: 0; transform: scale(0.85) translateY(12px); }
+    [data-m-reveal] .reveal.is-in > * {
+        animation: m-card-in var(--t-pop) var(--ease-bounce) both;
+        animation-delay: calc(var(--i, 0) * var(--stagger));
+    }
+    [data-m-reveal] .reveal-up { opacity: 0; transform: translateY(16px); }
+    [data-m-reveal] .reveal-up.is-in { animation: m-rise 0.5s var(--ease-out) both; }
+    @keyframes m-card-in {
+        from { opacity: 0; transform: scale(0.85) translateY(12px); }
+        to { opacity: 1; transform: none; }
+    }
+    @keyframes m-rise {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: none; }
+    }
+
+    /* 2. Springy lift and drop on everything pressable */
+    .lift {
+        transition: transform 0.12s var(--ease), box-shadow 0.12s var(--ease);
+    }
+    [data-m-spring] .lift {
+        transition: transform 0.22s var(--ease-bounce), box-shadow 0.22s var(--ease-bounce);
+    }
+    .lift:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--c-shadow); }
+    .lift:active { transform: translate(var(--shadow), var(--shadow)); box-shadow: 0 0 0 var(--c-shadow); transition-duration: 0.08s; }
+    [data-m-spring] .lift-icon img, [data-m-spring] .lift-icon .app-icon { transition: transform 0.35s var(--ease-bounce); }
+
+    /* 3. Pops: a tab or toggle squishes and bounces when picked */
+    [data-m-pop] .pop-pick[aria-selected="true"],
+    [data-m-pop] .pop-pick[aria-pressed="true"] { animation: m-pick 0.4s ease-in-out; }
+    @keyframes m-pick {
+        0% { scale: 1; }
+        40% { scale: 0.94; }
+        75% { scale: 1.03; }
+        100% { scale: 1; }
+    }
+    [data-m-pop] .panel-in > * { animation: m-card-in 0.4s var(--ease-bounce) both; animation-delay: calc(var(--i, 0) * 50ms); }
+
+    /* 4. Opening: disclosure groups grow smoothly, their contents pop in */
+    [data-m-open] .pkg-group > summary::after { transition: transform 0.3s var(--ease-bounce); }
+    .pkg-group-body.is-moving { overflow: clip; box-sizing: border-box; }
+
+    /* 5. Theme: colors fade over instead of snapping */
+    [data-m-theme].theme-fading,
+    [data-m-theme].theme-fading *,
+    [data-m-theme].theme-fading *::before,
+    [data-m-theme].theme-fading *::after {
+        transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, fill 0.35s ease, stroke 0.35s ease !important;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition-duration: 0s !important; }
+        [data-m-reveal] .reveal > *, [data-m-reveal] .reveal-up { opacity: 1; transform: none; }
+    }
+
+    /* ======== Demo pieces (same look as the approved drafts) ======== */
+    .kicon { width: var(--size, 40px); height: var(--size, 40px); flex: none; overflow: visible; }
+    .kicon, .kicon use { stroke: var(--ink); stroke-width: 6; stroke-linejoin: round; paint-order: stroke fill; vector-effect: non-scaling-stroke; }
+    :root[data-theme="dark"] .kicon, :root[data-theme="dark"] .kicon use { stroke: var(--cream); }
+    .k-pink { color: var(--pink); } .k-sun { color: var(--sun); } .k-pond { color: var(--pond); } .k-white { color: var(--white); }
+
+    .demo-grid { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+    .demo-grid > :nth-child(2) { --i: 1; } .demo-grid > :nth-child(3) { --i: 2; } .demo-grid > :nth-child(4) { --i: 3; }
+    .demo-grid > :nth-child(5) { --i: 4; } .demo-grid > :nth-child(6) { --i: 5; } .demo-grid > :nth-child(7) { --i: 6; } .demo-grid > :nth-child(8) { --i: 7; }
+    .demo-grid .card h3 { margin: 0; }
+    .demo-grid .card p { margin: 0; font-size: 1rem; }
+
+    .row { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: center; }
+
+    .app-card { padding: 0; gap: 0; overflow: hidden; text-align: center; text-decoration: none; color: var(--c-text); }
+    .app-card:hover { color: var(--c-text); }
+    .app-stage { position: relative; display: grid; place-items: center; padding: var(--space-7) var(--space-4) var(--space-5); border-bottom: var(--line) solid var(--c-line); }
+    .app-business .app-stage { background: var(--pond); }
+    .app-game .app-stage { background: var(--pink); }
+    .app-tool .app-stage { background: var(--sun); }
+    .app-icon {
+        display: grid; place-items: center; width: 96px; height: 96px;
+        background: var(--white); color: var(--ink);
+        border: var(--line) solid var(--ink); border-radius: 22px;
+        box-shadow: 5px 5px 0 var(--ink); transform: rotate(-4deg);
+        font-family: var(--font-head); font-weight: 800; font-size: 2.5rem;
+    }
+    .app-card:hover .app-icon { transform: rotate(4deg) scale(1.06); }
+    .app-text { padding: var(--space-4) var(--space-5) var(--space-5); }
+    .app-text h3 { margin: 0; }
+
+    .tabs { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+    .tabs button {
+        min-height: var(--tap); padding: 0 var(--space-5);
+        background: var(--c-surface); color: var(--c-text);
+        border: var(--line) solid var(--c-line); border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow); font-weight: 700;
+    }
+    .tabs button[aria-selected="true"] { background: var(--sun); color: var(--ink); transform: translate(var(--shadow), var(--shadow)); box-shadow: none; }
+    .tab-panel { margin-top: var(--space-6); }
+    .tab-panel > :nth-child(2) { --i: 1; } .tab-panel > :nth-child(3) { --i: 2; } .tab-panel > :nth-child(4) { --i: 3; }
+    .swatch { height: 7rem; border: var(--line) solid var(--c-line); border-radius: var(--radius); box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow); }
+
+    .pkg-card { max-width: 22rem; padding: 0; gap: 0; overflow: hidden; }
+    .pkg-card h3 { margin: 0; padding: var(--space-5) var(--space-5) var(--space-4); }
+    .pkg-group { border-top: var(--line) solid var(--c-line); }
+    .pkg-group > summary {
+        display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+        min-height: var(--tap); padding: 0 var(--space-5); list-style: none; cursor: pointer; font-weight: 700;
+    }
+    .pkg-group > summary::-webkit-details-marker { display: none; }
+    .pkg-group > summary::after {
+        content: "+"; display: grid; place-items: center; width: 28px; height: 28px;
+        border: 2px solid currentColor; border-radius: 50%; font-size: 1.1rem; line-height: 1;
+    }
+    .pkg-group[open] > summary { background: var(--sun); color: var(--ink); border-bottom: var(--line) dashed var(--ink); }
+    .pkg-group[open] > summary::after { content: "\2212"; transform: rotate(180deg); }
+    .pkg-group-body { padding: var(--space-4) var(--space-5) var(--space-5); }
+    .pkg-group-body p { margin: 0; font-size: 1rem; }
+    .pkg-group-body .list-sun { margin: 0; font-size: 1rem; }
+
+    .theme-demo { display: flex; flex-wrap: wrap; gap: var(--space-5); align-items: center; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol overflow="visible" id="k-sparkle" viewBox="0 0 24 24"><path fill="currentColor" vector-effect="non-scaling-stroke" d="m21.45 11.11l-3-1.5l-2.68-1.34l-.03-.03l-1.34-2.68l-1.5-3c-.34-.68-1.45-.68-1.79 0l-1.5 3l-1.34 2.68l-.03.03l-2.68 1.34l-3 1.5c-.34.17-.55.52-.55.89s.21.72.55.89l3 1.5l2.68 1.34l.03.03l1.34 2.68l1.5 3c.17.34.52.55.89.55s.72-.21.89-.55l1.5-3l1.34-2.68l.03-.03l2.68-1.34l3-1.5c.34-.17.55-.52.55-.89s-.21-.72-.55-.89Z"/></symbol>
+</svg>
+
+<div class="pv-bar">
+    <strong>Motion v1</strong>
+    <div class="segmented" role="group" aria-label="Preview theme">
+        <button type="button" data-pv-theme="light" aria-pressed="true">Light</button>
+        <button type="button" data-pv-theme="dark" aria-pressed="false">Dark</button>
+    </div>
+    <span>Turn each motion on or off to compare:</span>
+    <label><input type="checkbox" data-m="reveal" checked> 1 Reveal</label>
+    <label><input type="checkbox" data-m="spring" checked> 2 Spring</label>
+    <label><input type="checkbox" data-m="pop" checked> 3 Pop</label>
+    <label><input type="checkbox" data-m="open" checked> 4 Open</label>
+    <label><input type="checkbox" data-m="theme" checked> 5 Theme fade</label>
+</div>
+
+<section class="pv-sec">
+    <div class="pv-inner">
+        <div class="pv-note">
+            <p>Five kinds of motion, borrowed from Kotonoha and rebuilt in LPC's tokens. Each one can be switched off in the bar above so you can feel the difference. Theme fade is in for sure.</p>
+            <p>All of it stops for visitors with reduced motion turned on, and anything that loops gets a pause button (guidelines rule). The home hero tiles and word marquee keep the motion they already have.</p>
+        </div>
+    </div>
+</section>
+
+<!-- 1 -->
+<section class="pv-sec">
+    <div class="pv-inner">
+        <div class="pv-head reveal-up"><h2>1. Reveal: cards cascade in</h2><button class="btn btn-secondary replay" type="button" data-replay="r1">Replay</button></div>
+        <p class="pv-note">Kotonoha's card pop-in: as a grid scrolls into view, its cards grow from 85% and rise 12px, one after another (70ms apart) with a small overshoot. Headings slide up softly. Each grid plays once per visit. Used on: featured cards, service panels, bento, skills, portfolio grids, app cards, package cards, process steps.</p>
+        <div class="demo-grid reveal" id="r1">
+            <div class="card fill-pink lift"><h3>Featured</h3><p>Cascades in first.</p></div>
+            <div class="card lift"><h3>Bento</h3><p>Then this one.</p></div>
+            <div class="card fill-pond lift"><h3>Skills</h3><p>And so on.</p></div>
+            <div class="card fill-sun lift"><h3>Packages</h3><p>70ms apart.</p></div>
+            <div class="card fill-green lift"><h3>Steps</h3><p>Small overshoot.</p></div>
+            <div class="card lift"><h3>Gallery</h3><p>Plays once.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- 2 -->
+<section class="pv-sec">
+    <div class="pv-inner">
+        <div class="pv-head reveal-up"><h2>2. Spring: lift and drop with a bounce</h2></div>
+        <p class="pv-note">Same lift-on-hover and drop-on-press as now, but the lift springs a little (0.22s with overshoot) instead of snapping in 0.12s. The press stays quick so clicks feel solid. App icons wiggle with the same spring. Hover and click these.</p>
+        <div class="row" style="margin-bottom: var(--space-6)">
+            <a class="btn lift" href="#" onclick="return false">Primary button</a>
+            <a class="btn btn-secondary lift" href="#" onclick="return false">Secondary</a>
+            <a class="btn btn-highlight lift" href="#" onclick="return false">Highlight</a>
+        </div>
+        <div class="demo-grid">
+            <a class="card app-card app-business lift lift-icon" href="#" onclick="return false"><div class="app-stage"><span class="app-icon" aria-hidden="true">L</span></div><div class="app-text"><h3>Business app</h3></div></a>
+            <a class="card app-card app-game lift lift-icon" href="#" onclick="return false"><div class="app-stage"><span class="app-icon" aria-hidden="true">A</span></div><div class="app-text"><h3>Game</h3></div></a>
+            <a class="card app-card app-tool lift lift-icon" href="#" onclick="return false"><div class="app-stage"><span class="app-icon" aria-hidden="true">T</span></div><div class="app-text"><h3>Tool</h3></div></a>
+        </div>
+    </div>
+</section>
+
+<!-- 3 -->
+<section class="pv-sec">
+    <div class="pv-inner">
+        <div class="pv-head reveal-up"><h2>3. Pop: picking a tab</h2></div>
+        <p class="pv-note">The tab you pick dips to 94%, swells to 103%, then settles into its pressed spot: a soft nudge that stays clear of its neighbors. The new panel's items pop in after it. Used on: portfolio tabs, the light/dark switch, pause buttons.</p>
+        <div class="tabs" role="tablist" aria-label="Demo tabs">
+            <button class="pop-pick" type="button" role="tab" aria-selected="true" data-colors="pink,sun,pond">Web Design</button>
+            <button class="pop-pick" type="button" role="tab" aria-selected="false" data-colors="green,pink,sun">Digital Design</button>
+            <button class="pop-pick" type="button" role="tab" aria-selected="false" data-colors="pond,green,pink">App Development</button>
+        </div>
+        <div class="tab-panel demo-grid panel-in" id="tabPanel"></div>
+    </div>
+</section>
+
+<!-- 4 -->
+<section class="pv-sec">
+    <div class="pv-inner">
+        <div class="pv-head reveal-up"><h2>4. Open: disclosure groups grow</h2></div>
+        <p class="pv-note">Opening a group: its height grows smoothly while the text inside slides up and fades in. The group that closes shrinks at the same time, so the whole card eases to its new height instead of jumping. Still one group open at a time. Works in every browser.</p>
+        <article class="card pkg-card">
+            <h3>Rippled Pond Branding Package</h3>
+            <details class="pkg-group" name="demo" open>
+                <summary>Overview</summary>
+                <div class="pkg-group-body"><p>It's time to take your business to the next level! For businesses ready to establish themselves online.</p></div>
+            </details>
+            <details class="pkg-group" name="demo">
+                <summary>What's Included?</summary>
+                <div class="pkg-group-body"><ul class="list-sun"><li>Full Logo Suite</li><li>Sub-marks</li><li>Watermarks</li><li>Color Palette</li><li>Typography</li><li>Complete Style Guide</li></ul></div>
+            </details>
+            <details class="pkg-group" name="demo">
+                <summary>Timeframe</summary>
+                <div class="pkg-group-body"><p>4-5 Weeks, from $2500</p></div>
+            </details>
+        </article>
+    </div>
+</section>
+
+<!-- 5 -->
+<section class="pv-sec">
+    <div class="pv-inner">
+        <div class="pv-head reveal-up"><h2>5. Theme fade</h2></div>
+        <p class="pv-note">Switching light and dark fades every color over 0.35s instead of snapping. The fade only runs during the switch, so hovers stay snappy. Try the Light/Dark buttons in the bar, or this switch.</p>
+        <div class="theme-demo">
+            <div class="theme-toggle">
+                <button class="theme-switch pop-pick" type="button" role="switch" aria-checked="false" aria-label="Dark mode" id="demoSwitch">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+                    <span class="theme-switch-knob"></span>
+                </button>
+                <span>Dark mode</span>
+            </div>
+            <div class="card fill-pink" style="max-width: 18rem"><p style="margin: 0">A colored card stays colored.</p></div>
+            <div class="card" style="max-width: 18rem"><p style="margin: 0">A white card fades to Panel.</p></div>
+        </div>
+    </div>
+</section>
+
+<div style="height: 6rem"></div>
+
+<script>
+    const pvRoot = document.documentElement;
+    const motions = ['reveal', 'spring', 'pop', 'open', 'theme'];
+    const setMotion = (m, on) => pvRoot.toggleAttribute('data-m-' + m, on);
+    motions.forEach(m => setMotion(m, true));
+    document.querySelectorAll('[data-m]').forEach(box => box.addEventListener('change', () => {
+        setMotion(box.dataset.m, box.checked);
+        if (box.dataset.m === 'reveal') document.querySelectorAll('.reveal, .reveal-up').forEach(el => el.classList.add('is-in'));
+    }));
+
+    const demoSwitch = document.getElementById('demoSwitch');
+    const pvSet = mode => {
+        if (pvRoot.hasAttribute('data-m-theme')) {
+            pvRoot.classList.add('theme-fading');
+            clearTimeout(pvSet.t);
+            pvSet.t = setTimeout(() => pvRoot.classList.remove('theme-fading'), 400);
+        }
+        pvRoot.dataset.theme = mode;
+        document.querySelectorAll('[data-pv-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pvTheme === mode)));
+        demoSwitch.setAttribute('aria-checked', String(mode === 'dark'));
+    };
+    document.querySelectorAll('[data-pv-theme]').forEach(b => b.addEventListener('click', () => pvSet(b.dataset.pvTheme)));
+    demoSwitch.addEventListener('click', () => pvSet(pvRoot.dataset.theme === 'dark' ? 'light' : 'dark'));
+    pvRoot.dataset.theme = 'light';
+
+    const io = new IntersectionObserver(entries => entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), { threshold: 0.15 });
+    document.querySelectorAll('.reveal, .reveal-up').forEach(el => io.observe(el));
+
+    document.querySelectorAll('[data-replay]').forEach(btn => btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.replay);
+        el.classList.remove('is-in');
+        void el.offsetWidth;
+        el.classList.add('is-in');
+    }));
+
+    const SLIDE = { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' };
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const groups = document.querySelectorAll('.pkg-group');
+    groups.forEach(d => { d.dataset.group = d.getAttribute('name'); });
+    const setOpen = (d, open) => {
+        const body = d.querySelector('.pkg-group-body');
+        const animate = pvRoot.hasAttribute('data-m-open') && !reduced.matches;
+        if (!animate) { d.open = open; return; }
+        body.getAnimations().forEach(a => a.cancel());
+        body.classList.add('is-moving');
+        const cs = getComputedStyle(body);
+        const full = { paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom };
+        const none = { height: '0px', paddingTop: '0px', paddingBottom: '0px' };
+        if (open) {
+            d.open = true;
+            const h = body.getBoundingClientRect().height;
+            body.animate([none, { height: h + 'px', ...full }], SLIDE);
+            body.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { ...SLIDE, duration: 380 })
+                .finished.then(() => body.classList.remove('is-moving'), () => {});
+        } else {
+            const h = body.getBoundingClientRect().height;
+            body.animate([{ height: h + 'px', ...full, opacity: 1 }, { ...none, opacity: 0 }], SLIDE)
+                .finished.then(() => { if (d.dataset.state === 'closed') d.open = false; body.classList.remove('is-moving'); }, () => {});
+        }
+    };
+    groups.forEach(d => {
+        d.removeAttribute('name');
+        d.dataset.state = d.open ? 'open' : 'closed';
+        d.querySelector('summary').addEventListener('click', e => {
+            e.preventDefault();
+            if (d.dataset.state === 'open') { d.dataset.state = 'closed'; setOpen(d, false); return; }
+            groups.forEach(o => {
+                if (o !== d && o.dataset.group === d.dataset.group && o.dataset.state === 'open') { o.dataset.state = 'closed'; setOpen(o, false); }
+            });
+            d.dataset.state = 'open';
+            setOpen(d, true);
+        });
+    });
+
+    const panel = document.getElementById('tabPanel');
+    const fillPanel = colors => {
+        panel.innerHTML = colors.split(',').map(c => `<div class="swatch fill-${c}"></div>`).join('');
+        panel.classList.remove('panel-in');
+        void panel.offsetWidth;
+        panel.classList.add('panel-in');
+    };
+    const tabs = document.querySelectorAll('.tabs [role="tab"]');
+    tabs.forEach(t => t.addEventListener('click', () => {
+        tabs.forEach(o => o.setAttribute('aria-selected', String(o === t)));
+        fillPanel(t.dataset.colors);
+    }));
+    fillPanel(tabs[0].dataset.colors);
+
+    document.querySelectorAll('[data-pause]').forEach(btn => btn.addEventListener('click', () => {
+        const paused = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(paused));
+        document.getElementById(btn.dataset.pause).toggleAttribute('data-paused', paused);
+    }));
+</script>
+</body>
+</html>

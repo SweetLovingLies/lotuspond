@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rebrand pages v1: section layouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="../../../../css/tokens.css" rel="stylesheet">
+<link href="../../../../css/base.css" rel="stylesheet">
+<link href="../../../../css/layout.css" rel="stylesheet">
+<link href="../../../../css/components.css" rel="stylesheet">
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<style>
+    html, body { overflow: auto; height: auto; }
+
+    /* ~ Preview frame */
+    .pv-bar {
+        position: sticky;
+        top: 0;
+        z-index: 500;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+        padding: var(--space-3) var(--page-gutter);
+        background: var(--ink);
+        color: var(--cream);
+        font-size: var(--fs-small);
+    }
+    .pv-bar a { color: var(--cream); }
+    .pv-bar .segmented { box-shadow: none; border-color: var(--cream); }
+    .pv-bar .segmented button { min-height: 36px; padding-block: 0; }
+    .pv-page {
+        margin-top: var(--space-9);
+        padding: var(--space-3) var(--page-gutter);
+        background: var(--ink);
+        color: var(--cream);
+        font-weight: 700;
+        scroll-margin-top: 4rem;
+    }
+    .pv-page:first-of-type { margin-top: 0; }
+    .pv-note {
+        max-width: 60rem;
+        margin: var(--space-5) var(--page-gutter);
+        padding: var(--space-3) var(--space-4);
+        background: var(--c-surface);
+        border: var(--line) dashed var(--c-line);
+        border-radius: var(--radius);
+        font-size: var(--fs-small);
+    }
+
+    .card.fill-sun, .card.fill-pond, .card.fill-pink, .card.fill-green { color: var(--ink); }
+    .card.fill-sun { background: var(--sun); }
+    .card.fill-pond { background: var(--pond); }
+    .card.fill-pink { background: var(--pink); }
+    .card.fill-green { background: var(--green); }
+
+    /* ~ Page hero: one template, a different fill and pattern per page */
+    .page-hero {
+        padding: var(--space-8) var(--page-gutter);
+        border-bottom: var(--line) solid var(--c-line);
+    }
+    .page-hero-card {
+        position: relative;
+        width: fit-content;
+        max-width: 100%;
+        margin-inline: auto;
+        padding: var(--space-6) var(--space-7);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: 10px 10px 0 var(--c-shadow);
+        text-align: center;
+    }
+    .page-hero-card h1 { margin: 0; font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+    .page-hero-card p { margin: var(--space-3) auto 0; }
+    .page-hero-card .kicker { margin: 0 0 var(--space-2); font-weight: 700; }
+    .page-hero-card .hero-deco {
+        position: absolute;
+        width: 96px;
+        right: -40px;
+        bottom: -36px;
+    }
+
+    /* ~ About */
+    .about-hero {
+        padding: var(--space-8) var(--page-gutter);
+        border-bottom: var(--line) solid var(--c-line);
+    }
+    .about-hero .split { max-width: var(--page-max); margin-inline: auto; }
+    .about-hi {
+        margin: 0;
+        font-size: clamp(3.5rem, 1.5rem + 7vw, 7rem);
+        line-height: 0.95;
+        letter-spacing: var(--ls-display);
+    }
+    .about-hi .bang {
+        display: inline-block;
+        padding: 0 0.12em;
+        margin-left: 0.04em;
+        background: var(--pond);
+        color: var(--ink);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius-sticker);
+        transform: rotate(6deg);
+    }
+    .about-hi .line2 { display: block; }
+    .headshot { max-width: 24rem; margin-inline: auto; }
+    .headshot img { aspect-ratio: 1; object-fit: cover; }
+    .strike { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--pink); }
+    .defining {
+        padding: var(--space-4);
+        background: var(--white);
+    }
+
+    .skills { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); }
+    .skills .card h3 { margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-start; }
+    .chip, .chip-group > summary {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 40px;
+        padding: 0 var(--space-4);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius-pill);
+        font-weight: 700;
+        font-size: 1rem;
+    }
+    .chip-group > summary {
+        list-style: none;
+        cursor: pointer;
+        box-shadow: 4px 4px 0 var(--c-shadow);
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .chip-group > summary::-webkit-details-marker { display: none; }
+    .chip-group > summary::after { content: "+"; font-size: 1.2rem; line-height: 1; }
+    .chip-group > summary:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--c-shadow); }
+    .chip-group[open] > summary {
+        background: var(--sun);
+        color: var(--ink);
+        transform: translate(4px, 4px);
+        box-shadow: none;
+    }
+    .chip-group[open] > summary::after { content: "\2212"; }
+    .chip-group-body { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); padding-left: var(--space-3); border-left: var(--line) dashed var(--c-line); }
+    .chip-group-body .chip { min-height: 36px; font-size: var(--fs-small); }
+
+    /* ~ Portfolio */
+    .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-3);
+        margin-top: var(--space-6);
+    }
+    .tabs button {
+        min-height: var(--tap);
+        padding: 0 var(--space-5);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+        font-weight: 700;
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .tabs button:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--c-shadow); }
+    .tabs button[aria-selected="true"] {
+        background: var(--sun);
+        color: var(--ink);
+        transform: translate(var(--shadow), var(--shadow));
+        box-shadow: none;
+    }
+    .pf-sub { margin: var(--space-8) 0 var(--space-5); }
+
+    .window {
+        display: flex;
+        flex-direction: column;
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+        overflow: hidden;
+        text-decoration: none;
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .window:hover { color: var(--c-text); transform: translate(-2px, -2px); box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--c-shadow); }
+    .window-bar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        background: var(--pond);
+        border-bottom: var(--line) solid var(--c-line);
+    }
+    .window-bar span { width: 16px; height: 16px; border: var(--line) solid var(--ink); border-radius: 50%; }
+    .window-bar span:nth-child(1) { background: var(--pink); }
+    .window-bar span:nth-child(2) { background: var(--sun); }
+    .window-bar span:nth-child(3) { background: var(--green); }
+    .window-shot { height: 16rem; overflow: hidden; border-bottom: var(--line) solid var(--c-line); }
+    .window-shot img { width: 100%; transition: transform 3s linear; }
+    .window:hover .window-shot img { transform: translateY(calc(-100% + 16rem)); }
+    .window-text { padding: var(--space-4) var(--space-5); }
+    .window-text p { margin: 0 0 var(--space-2); }
+
+    .gallery { columns: 3 14rem; column-gap: var(--space-6); }
+    .gallery a {
+        display: block;
+        break-inside: avoid;
+        margin-bottom: var(--space-6);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+        overflow: hidden;
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .gallery a:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--c-shadow); }
+
+    .apps { --grid-min: 15rem; }
+    .app-card { align-items: center; text-align: center; }
+    .app-card .tags { justify-content: center; }
+    .app-card img {
+        width: 96px;
+        height: 96px;
+        border: var(--line) solid var(--c-line);
+        border-radius: 22px;
+    }
+    .app-card h3 { margin: 0; }
+    .app-card p { margin: 0; font-size: 1rem; }
+    .tag-white { background: var(--white); }
+
+    /* ~ Services */
+    .pkg-scroll {
+        display: flex;
+        gap: var(--space-6);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+    }
+    .pkg-scroll > .card { flex: 0 0 min(22rem, 85%); scroll-snap-align: start; }
+    .pkg-scroll .card-media img { --media-ratio: 16 / 10; }
+    .pkg-scroll h3 { margin: 0; }
+    .pkg-scroll h4 { margin: var(--space-2) 0 0; font-size: 1rem; font-family: var(--font-body); font-weight: 700; letter-spacing: 0; }
+    .pkg-scroll .list-petal { margin: 0; font-size: 1rem; }
+    .pkg-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+    .pkg-facts div {
+        display: flex;
+        flex-direction: column;
+        padding: var(--space-2) var(--space-3);
+        color: var(--ink);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        font-size: var(--fs-small);
+        font-weight: 500;
+    }
+    .pkg-facts div:nth-child(1) { background: var(--pond); }
+    .pkg-facts div:nth-child(2) { background: var(--sun); }
+    .pkg-facts strong { font-family: var(--font-head); font-weight: 800; font-size: var(--fs-h3); }
+
+    .steps { position: relative; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps::before {
+        content: "";
+        position: absolute;
+        top: 1.5rem;
+        bottom: 1.5rem;
+        left: 1.5rem;
+        border-left: var(--line) dashed var(--c-line);
+        translate: -50% 0;
+    }
+    .steps li {
+        position: relative;
+        display: flex;
+        gap: var(--space-5);
+        align-items: flex-start;
+        max-width: none;
+        margin-bottom: var(--space-5);
+        counter-increment: step;
+    }
+    .steps li::before {
+        content: counter(step);
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 3rem;
+        height: 3rem;
+        background: var(--sun);
+        color: var(--ink);
+        border: var(--line) solid var(--c-line);
+        border-radius: 50%;
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: var(--fs-h3);
+    }
+    .steps li:nth-child(3n + 2)::before { background: var(--pink); }
+    .steps li:nth-child(3n)::before { background: var(--pond); }
+    .steps .card { flex: 1; }
+    .steps .card p { margin: 0; }
+
+    /* ~ Contact */
+    .contact-form { gap: var(--space-5); }
+    .contact-form .btn { align-self: flex-start; }
+    mark { background: var(--sun); color: var(--ink); padding: 0 0.2em; border-radius: 4px; }
+
+    /* ~ Project page */
+    .proj-banner {
+        padding: var(--space-6) var(--page-gutter) 0;
+    }
+    .proj-banner .frame { max-width: var(--page-max); margin-inline: auto; }
+    .proj-banner img { aspect-ratio: 2000 / 535; object-fit: cover; }
+    .proj-title {
+        position: relative;
+        z-index: 2;
+        width: fit-content;
+        margin: -2.25rem auto 0;
+        padding: var(--space-3) var(--space-6);
+        background: var(--c-surface);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+    }
+    .proj-title h1 { margin: 0; }
+    .proj-facts { justify-content: center; margin-top: var(--space-4); }
+
+    /* ~ 404 */
+    .nf {
+        display: grid;
+        place-items: center;
+        min-height: 30rem;
+        padding: var(--space-8) var(--page-gutter);
+        border-block: var(--line) solid var(--c-line);
+    }
+    .nf .card { align-items: center; text-align: center; max-width: 30rem; }
+    .nf-num {
+        margin: 0;
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: clamp(5rem, 3rem + 10vw, 9rem);
+        line-height: 0.9;
+        letter-spacing: var(--ls-display);
+    }
+</style>
+</head>
+<body>
+
+<div class="pv-bar">
+    <strong>Rebrand pages v1</strong>
+    <div class="segmented" role="group" aria-label="Preview theme">
+        <button type="button" data-pv-theme="light" aria-pressed="true">Light</button>
+        <button type="button" data-pv-theme="dark" aria-pressed="false">Dark</button>
+    </div>
+    <a href="#about">About</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+    <a href="#project">Project page</a>
+    <a href="#nf">404</a>
+</div>
+
+<div class="pv-note">One layout proposal per page type, with the real copy. The shared idea: every page opens on a colored pattern band with its title on a white card, sections stay on the plain page color, and each page uses one divider style. Header and footer are left out here; they're in the chrome preview.</div>
+
+<!-- ================= ABOUT ================= -->
+<div class="pv-page" id="about">About</div>
+<div class="pv-note">The about page keeps its own hero: a giant "Hi! I'm Hana." with the punctuation on little pond stickers, and your headshot in a pink block frame. Skills become three cards; groups open in place like before (click CSS or Javascript).</div>
+
+<header class="about-hero fill-sun pattern-dots" style="background-color: var(--sun)">
+    <div class="split">
+        <div class="card" style="padding: var(--space-6)">
+            <h1 class="about-hi">Hi<span class="bang">!</span> <span class="line2">I'm Hana<span class="bang">.</span></span></h1>
+        </div>
+        <div class="frame frame-block frame-block-pink headshot">
+            <img src="../../../../assets/Me/myHeadshot2026.webp" alt="A headshot of Hana Harris">
+        </div>
+    </div>
+</header>
+
+<section class="section">
+    <div class="container split split-wide-right" style="align-items: start">
+        <div class="frame">
+            <img class="defining" src="../../../../assets/decor/Defining%20Me.png" alt="A visual representation of words that define me: Autism, ADHD, LGBTQ, Plural">
+        </div>
+        <div>
+            <h2>Let's get to know each other!</h2>
+            <p>Hana (Any Pronouns) is the sole owner and employee behind Lotus Pond Creative. She is a <span class="strike">web developer, graphic designer, app developer, 3D modeller, game designer,</span> techical designer as well as a heavy oversharer. She is also terrible at speaking in 3rd person, so she will stop now.</p>
+            <p>I've been deep into the tech world for the majority of my short life. I started my career making unique websites on <a href="#">Neocities</a> and creating animations in <a href="#">Miku Miku Dance</a>, soon after pivoting to making my own 3D models. Reasonably in 2024, I decided to begin my own design business. This is where I'm at at least 2 years later!</p>
+            <p>(The other two paragraphs follow the same way.)</p>
+        </div>
+    </div>
+</section>
+
+<hr class="divider-wave">
+
+<section class="section" style="padding-top: 0">
+    <div class="container stack stack-lg">
+        <h2 class="center">Skills List</h2>
+        <div class="skills">
+            <div class="card">
+                <ul class="tags"><li class="tag">Code</li></ul>
+                <h3>Languages</h3>
+                <div class="chips">
+                    <span class="chip"><iconify-icon icon="logos:html-5"></iconify-icon>HTML</span>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="logos:css-3"></iconify-icon>CSS</summary>
+                        <div class="chip-group-body"><span class="chip"><iconify-icon icon="logos:bootstrap"></iconify-icon>Bootstrap</span></div>
+                    </details>
+                    <details class="chip-group" open>
+                        <summary><iconify-icon icon="logos:javascript"></iconify-icon>Javascript</summary>
+                        <div class="chip-group-body">
+                            <span class="chip"><iconify-icon icon="logos:react"></iconify-icon>React</span>
+                            <span class="chip"><iconify-icon icon="logos:typescript-icon"></iconify-icon>TypeScript</span>
+                            <span class="chip"><iconify-icon icon="logos:threejs"></iconify-icon>Three.js</span>
+                        </div>
+                    </details>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="logos:swift"></iconify-icon>Swift</summary>
+                        <div class="chip-group-body"><span class="chip">SwiftUI</span><span class="chip">SpriteKit</span><span class="chip">HealthKit</span><span class="chip">RealityKit</span><span class="chip">ARKit</span></div>
+                    </details>
+                </div>
+            </div>
+            <div class="card">
+                <ul class="tags"><li class="tag tag-green">Make</li></ul>
+                <h3>Tools &amp; Software</h3>
+                <div class="chips">
+                    <span class="chip"><iconify-icon icon="logos:blender"></iconify-icon>Blender</span>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="mdi:application-brackets-outline"></iconify-icon>IDEs</summary>
+                        <div class="chip-group-body"><span class="chip"><iconify-icon icon="logos:visual-studio-code"></iconify-icon>VSCode</span><span class="chip"><iconify-icon icon="logos:xcode"></iconify-icon>XCode</span></div>
+                    </details>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="mdi:vector-square"></iconify-icon>Prototypers</summary>
+                        <div class="chip-group-body"><span class="chip"><iconify-icon icon="logos:sketch"></iconify-icon>Sketch</span><span class="chip"><iconify-icon icon="logos:figma"></iconify-icon>Figma</span></div>
+                    </details>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="logos:adobe-icon"></iconify-icon>Adobe Suite</summary>
+                        <div class="chip-group-body"><span class="chip">Illustrator</span><span class="chip">Photoshop</span><span class="chip">Premiere Pro</span><span class="chip">After Effects</span><span class="chip">Lightroom</span></div>
+                    </details>
+                </div>
+            </div>
+            <div class="card">
+                <ul class="tags"><li class="tag tag-pond">Ship</li></ul>
+                <h3>Platforms</h3>
+                <div class="chips">
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="logos:apple"></iconify-icon>Apple Platforms</summary>
+                        <div class="chip-group-body"><span class="chip">iOS</span><span class="chip">iPadOS</span><span class="chip">VisionOS</span></div>
+                    </details>
+                    <span class="chip"><iconify-icon icon="devicon-plain:tauri"></iconify-icon>Tauri-Compatible Platforms</span>
+                </div>
+            </div>
+        </div>
+        <p class="center">And many more are to come! I'm always learning something new!</p>
+        <p class="small center">The Code / Make / Ship tags are optional new labels.</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top: 0">
+    <div class="container container-narrow">
+        <div class="card fill-pink center" style="padding: var(--space-7)">
+            <h2>You've met me! Now I want to meet you!</h2>
+            <p>I'd love to bring this same energy to your next project! Take a look at what I can offer, or jump straight into starting a conversation by hitting contact above!</p>
+            <div><a class="btn btn-secondary" href="#" style="background: var(--white); color: var(--ink)">See my Services</a></div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= PORTFOLIO ================= -->
+<div class="pv-page" id="portfolio">Portfolio</div>
+<div class="pv-note">Pink dot hero. The category tabs are chunky buttons; the open one sits pressed in on sun yellow. On phones they wrap to a second line. All five tab panels are shown stacked here so you can see each layout; on the site only one shows at a time.</div>
+
+<header class="page-hero fill-pink pattern-dots">
+    <div class="page-hero-card">
+        <p class="kicker">Just some of...</p>
+        <h1>My Favorite Things</h1>
+        <p>Click the images to zoom in!</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Portfolio categories">
+        <button type="button" role="tab" aria-selected="true">Web Design</button>
+        <button type="button" role="tab" aria-selected="false">Digital Design</button>
+        <button type="button" role="tab" aria-selected="false">Brand Design</button>
+        <button type="button" role="tab" aria-selected="false">App Development</button>
+        <button type="button" role="tab" aria-selected="false">3D Modelling</button>
+    </div>
+</header>
+
+<section class="section">
+    <div class="container">
+        <h2 class="pf-sub label" style="margin-top: 0">Web Design panel</h2>
+        <div class="grid grid-2">
+            <a class="window" href="#">
+                <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="window-shot"><img src="../../../../assets/DisplayScreenshots/aiadoru.webp" alt="Aiadoru's Official Website"></div>
+                <div class="window-text">
+                    <p><b>Aiadoru's corner of the internet!</b></p>
+                    <p>Want to know more about her? Check out her page on the 3D Modelling portfolio too!</p>
+                </div>
+            </a>
+            <a class="window" href="#">
+                <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="window-shot"><img src="../../../../assets/DisplayScreenshots/IWYR.webp" alt="I Wish You Roses"></div>
+                <div class="window-text">
+                    <p><b>I Wish You Roses</b></p>
+                    <p>(Existing card text.) Hover a window and the screenshot scrolls, as now.</p>
+                </div>
+            </a>
+        </div>
+
+        <h2 class="pf-sub label">Digital Design panel</h2>
+        <div class="gallery">
+            <a href="#"><img src="../../../../assets/GDPortfolio/2026/aiadoruStreamSchedule-thumb.webp" alt="Stream schedule"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2026/DolcetTechAd-thumb.webp" alt="DolcetTech ad"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2024/ZephyrEmblem.webp" alt="The Zephyr"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2024/50slogoV2.webp" alt="Diner-style emblem"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2026/ParacosmsPageIWYR-thumb.webp" alt="Paracosms page"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2023/TravelHawk.webp" alt="Travel Hawk logo"></a>
+        </div>
+
+        <h2 class="pf-sub label">Brand Design panel</h2>
+        <div class="grid grid-2">
+            <a class="frame frame-block-sun frame-block" href="#"><img src="../../../../assets/BrandIdentities/HMSDisplayVer-thumb.webp" alt="Harris Mobility Solutions Logo Display!"></a>
+            <a class="frame frame-block" href="#"><img src="../../../../assets/BrandIdentities/DolcetTechBrandStyleGuide-02.png" alt="DolcetTech's mini brand style guide"></a>
+        </div>
+
+        <h2 class="pf-sub label">App Development panel</h2>
+        <h3>Web apps, phone apps, etc!</h3>
+        <p>These are ordered by when they were created! Thanks for visiting!</p>
+        <div class="grid apps pop-in">
+            <a class="card app-card" href="#">
+                <ul class="tags"><li class="tag tag-pond">Business</li><li class="tag tag-white">iPhone</li></ul>
+                <img src="../../../../assets/AppPortfolio/everyday/LockIn/LockInIcon.webp" alt="An open lock, the icon for the LockIn! app">
+                <h3>Lock In!</h3>
+                <p>A team-developed focus app tailored to our client's specific needs and interests.</p>
+            </a>
+            <a class="card app-card" href="#">
+                <ul class="tags"><li class="tag tag-pond">Business</li><li class="tag tag-white">iPad</li></ul>
+                <img src="../../../../assets/AppPortfolio/everyday/somori/AppIcon.webp" alt="The somori app icon">
+                <h3>Somori</h3>
+                <p>(Existing description.)</p>
+            </a>
+            <a class="card app-card" href="#">
+                <ul class="tags"><li class="tag">Game</li><li class="tag tag-white">iPhone</li></ul>
+                <img src="../../../../assets/AppPortfolio/games/aethersEdge/AethersEdgeIcon.webp" alt="The Aether's Edge app icon">
+                <h3>Aether's Edge</h3>
+                <p>(Existing description.) Game badges are pink, business pond, tools sun.</p>
+            </a>
+        </div>
+
+        <h2 class="pf-sub label">3D Modelling panel</h2>
+        <p class="small">Same gallery layout as Digital Design.</p>
+    </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<div class="pv-page" id="services">Services</div>
+<div class="pv-note">Green wave hero. The package scrollbox you approved keeps its behavior; the cards get petal bullets and two colored fact boxes. The design process becomes a numbered path with a dashed line joining the steps.</div>
+
+<header class="page-hero fill-green pattern-waves">
+    <div class="page-hero-card">
+        <h1>Service Packages</h1>
+        <p>Let's get you started, shall we?</p>
+    </div>
+</header>
+
+<section class="section">
+    <div class="container stack stack-lg">
+        <div>
+            <h2>Pick your package!</h2>
+            <p>Here are some guidelines as to what I provide! Each package builds on the one before it.</p>
+        </div>
+        <div class="pkg-scroll shadow-room">
+            <article class="card">
+                <div class="card-media"><img src="../../../../assets/BrandIdentities/DolcetTechBrandStyleGuide-02.png" alt="A mini brand style guide for DolcetTech!"></div>
+                <h3>Peaceful Beginnings Branding Package</h3>
+                <p class="small">For start-ups and small businesses who need the basics to get off the ground! Everything you need at an accessible price.</p>
+                <h4>What's Included?</h4>
+                <ul class="list-petal"><li>Mood Board</li><li>1 Brand Concept</li><li>Color Palette</li><li>Main Logo + 1 Variation</li><li>Watermark</li><li>Mini Style Guide</li><li>Typography</li></ul>
+                <div class="pkg-facts"><div>Timeframe<strong>2-3 Weeks</strong></div><div>Investment from<strong>$1300</strong></div></div>
+                <div class="card-action"><a class="btn" href="#">I want it!</a></div>
+            </article>
+            <article class="card">
+                <div class="card-media"><img src="../../../../assets/decor/mockups/Card.webp" alt="Lotus Pond Creative style business cards!"></div>
+                <h3>Rippled Pond Branding Package</h3>
+                <p class="small">It's time to take your business to the next level! For businesses ready to establish themselves online.</p>
+                <h4>What's Included?</h4>
+                <ul class="list-petal"><li>Full Logo Suite</li><li>Sub-marks</li><li>Watermarks</li><li>Color Palette</li><li>Brand Patterns and Textures (Starting at 1 Each)</li><li>Typography</li><li>Complete Style Guide</li><li>1 Business Card Design</li><li>Social Media Profile Graphics Bundle</li></ul>
+                <div class="pkg-facts"><div>Timeframe<strong>4-5 Weeks</strong></div><div>Investment from<strong>$2500</strong></div></div>
+                <div class="card-action"><a class="btn" href="#">I want it!</a></div>
+            </article>
+            <article class="card">
+                <div class="card-media"><img src="../../../../assets/DisplayScreenshots/IWYR-16x9.webp" alt="The home page of I Wish You Roses, a site Hana built"></div>
+                <h3>Lotus Pond Website Package</h3>
+                <p class="small">Everything in Rippled Pond, plus a custom 1-3 page website.</p>
+                <h4>What's Included?</h4>
+                <ul class="list-petal"><li>Everything in Rippled Pond</li><li>1-3 Page Custom Website</li><li>Wix or another builder on request (from $3000)</li></ul>
+                <div class="pkg-facts"><div>Timeframe<strong>5-6 Weeks</strong></div><div>Investment from<strong>$3500</strong></div></div>
+                <div class="card-action"><a class="btn" href="#">I want it!</a></div>
+            </article>
+        </div>
+        <div class="card fill-sun" style="max-width: 40rem">
+            <h3>Not quite the right fit?</h3>
+            <p>Guidelines are meant to be deviated from! If you have any special inquiries or plans, bring them to the table up front so we can discuss them!</p>
+        </div>
+    </div>
+</section>
+
+<hr class="divider-dash container" style="max-width: var(--page-max)">
+
+<section class="section" style="padding-top: 0">
+    <div class="container container-narrow">
+        <h2 class="center">The Design Process</h2>
+        <ol class="steps">
+            <li><div class="card"><p>Post inquiry, We will schedule a chat session to discuss if we would be a suitable match and when I can get you in! I am fine with email correspondance, a Zoom call, or just a normal phone call. I will then send a quote for you to approve! One that is approved, I will send you a contract to sign and an invoice for the 50% non-refundable deposit, and once that has been paid, you are all set!</p></div></li>
+            <li><div class="card"><p>To kick off the project, you will receive my brand questionnaire. This helps answer those pressing questions about your brand direction and inspiration for your brand identity!</p></div></li>
+            <li><div class="card"><p>From the information provided by the brand questionnaire, and my own research, I will develop strategy documents and a moodboard. After approval, I will then begin developing and prototyping ideas.</p></div></li>
+            <li><div class="card"><p>I design and present you with a number of brand concepts, based on your package of choice. Each concept will include all of the branding elements of your selected package.</p></div></li>
+            <li><div class="card"><p>(Steps 5 to 7 follow the same way.)</p></div></li>
+        </ol>
+    </div>
+</section>
+
+<section class="section" style="padding-top: 0">
+    <div class="container container-narrow">
+        <div class="card fill-pond center" style="padding: var(--space-7)">
+            <p>Now that you've seen my packages and pricing, I hope you are ready to enquire! I'm all for efficient operations, so I made the next step be just a click away!</p>
+            <div><a class="btn" href="#">Enquire Now!</a></div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<div class="pv-page" id="contact">Contact</div>
+<div class="pv-note">Pond wave hero with the duck peeking off the title card. The form is one white card with labels above every field; the email fallback gets a sun highlight.</div>
+
+<header class="page-hero fill-pond pattern-waves">
+    <div class="page-hero-card">
+        <h1>Shall We Talk?</h1>
+        <img class="hero-deco" src="../../../../assets/decor/Duck.svg" alt="" aria-hidden="true">
+    </div>
+</header>
+
+<section class="section">
+    <div class="container split" style="align-items: start">
+        <div class="stack">
+            <div><span class="tag tag-sun">Get in Touch!</span></div>
+            <h2>Our friendship begins here! <small>or by email...</small></h2>
+            <p>It's easy to reach me. Just send a friendly "hello" my way! I love making connections and I can't wake to make one with you.</p>
+        </div>
+        <form class="card contact-form" aria-labelledby="pv-form-h" onsubmit="return false">
+            <h3 id="pv-form-h">Contact Form</h3>
+            <div class="field"><label for="pv-name">Full Name</label><input class="input" id="pv-name" type="text"></div>
+            <div class="field"><label for="pv-email">Email Address</label><input class="input" id="pv-email" type="email"></div>
+            <div class="field"><label for="pv-msg">Message</label><textarea class="input" id="pv-msg"></textarea></div>
+            <button class="btn" type="submit">Submit</button>
+            <p class="small" style="margin: 0">Prefer email? Reach me directly at <a href="#"><mark>lotuspondcreative@gmail.com</mark></a></p>
+        </form>
+    </div>
+</section>
+
+<!-- ================= PROJECT PAGE ================= -->
+<div class="pv-page" id="project">Project page (somori shown)</div>
+<div class="pv-note">The banner image gets a frame, and the project name, hidden today, shows on a card that overlaps the banner (optional). Text and picture sections alternate sides; pictures get block frames that rotate through the colors. Wave dividers between sections.</div>
+
+<div class="proj-banner">
+    <div class="frame">
+        <img src="../../../../assets/AppPortfolio/everyday/somori/2000x535.webp" alt="">
+    </div>
+    <div class="proj-title"><h1>Somori</h1></div>
+</div>
+
+<section class="section">
+    <div class="container split">
+        <div>
+            <h2>Let's take a breather</h2>
+            <p><strong>somori</strong> is a unique application that provides a place to track tasks, but also to diffuse and distract yourself if you are in need of a break. It is designed with neurodivergent people in mind.</p>
+            <p>It started out as a Swift Student Challenge project back in 2024 but became something much bigger than that. It was also the project that lead to most of my growth as a Swift developer.</p>
+        </div>
+        <a class="frame frame-block frame-block-pink" href="#"><img src="../../../../assets/AppPortfolio/everyday/somori/PresentationBackgroudFULL-thumb.webp" alt="A serene background. Click for a caption."></a>
+    </div>
+</section>
+
+<hr class="divider-wave">
+
+<section class="section" style="padding-top: 0">
+    <div class="container split split-flip">
+        <div>
+            <h2>UI Design is always the best part</h2>
+            <p>As usual, I like doing the fun stuff first, which is always the UI design. As a frontend developer, this is almost always what I'm thinking about first.</p>
+            <p>I wanted the UI to be game-like and unique, but not too overwhelming. Since I was designing this for an iPad, I had a lot more flexibility and space to work with.</p>
+        </div>
+        <a class="frame frame-block" href="#"><img src="../../../../assets/AppPortfolio/everyday/somori/SketchSS-thumb.webp" alt="A screenshot of the UI elements. Click for a caption."></a>
+    </div>
+</section>
+
+<!-- ================= 404 ================= -->
+<div class="pv-page" id="nf">404</div>
+<div class="pv-note">Uses the site header and footer now (no pond, as set up in chunk 2). Sun dots behind one card.</div>
+
+<section class="nf fill-sun pattern-dots">
+    <div class="card">
+        <p class="nf-num">404</p>
+        <p>The requested content could not be found!</p>
+        <a class="btn" href="#">Go Back?</a>
+    </div>
+</section>
+
+<div style="height: 4rem"></div>
+
+<script>
+    const pvRoot = document.documentElement;
+    const pvSet = mode => {
+        pvRoot.dataset.theme = mode;
+        document.querySelectorAll('[data-pv-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pvTheme === mode)));
+    };
+    document.querySelectorAll('[data-pv-theme]').forEach(b => b.addEventListener('click', () => pvSet(b.dataset.pvTheme)));
+    pvSet('light');
+
+    document.querySelectorAll('.tabs [role="tab"]').forEach(t => t.addEventListener('click', () => {
+        t.parentElement.querySelectorAll('[role="tab"]').forEach(o => o.setAttribute('aria-selected', String(o === t)));
+    }));
+</script>
+</body>
+</html>

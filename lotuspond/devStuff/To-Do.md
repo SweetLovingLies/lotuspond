@@ -17,7 +17,7 @@
 
 - Brand Design Portfolio  ⟳
   - Figure out a better way of showcasing my brand design work in the Brand Design portfolio ✔
-    - Inspo is here: devStuff\inspiration\BrandDesignShowcase\ and assets\AppPortfolio\business\somori\BrandStyleGuide.png
+    - Inspo is here: devStuff\inspiration\BrandDesignShowcase\ and assets\AppPortfolio\everyday\somori\BrandStyleGuide.png
   - Update Brand Design for HMS
   - Add Brand Designs for: ⟳
     - IWYR 𐌗

@@ -1,0 +1,174 @@
+/* Layout primitives that replace Bootstrap's grid and flex utilities.
+   Rows that run out of room move pieces to the next line on purpose
+   (.split stacks, .grid drops columns); nothing squeezes. */
+
+.container {
+    width: 100%;
+    max-width: calc(var(--page-max) + 2 * var(--page-gutter));
+    margin-inline: auto;
+    padding-inline: var(--page-gutter);
+}
+
+.container-narrow {
+    --page-max: 48rem;
+}
+
+.section {
+    padding-block: var(--space-8);
+}
+
+.section-tight {
+    padding-block: var(--space-6);
+}
+
+.band {
+    background: var(--c-surface);
+    border-block: var(--line) solid var(--c-line);
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--stack-gap, var(--space-4));
+}
+
+.stack > * {
+    margin-block: 0;
+}
+
+.stack-lg {
+    --stack-gap: var(--space-6);
+}
+
+.cluster {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cluster-gap, var(--space-3));
+}
+
+.cluster-end {
+    justify-content: flex-end;
+}
+
+.cluster-center {
+    justify-content: center;
+}
+
+.cluster-between {
+    justify-content: space-between;
+}
+
+/* Cards never shrink below --grid-min; extra cards drop to a new row. */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--grid-min, 18rem), 100%), 1fr));
+    gap: var(--grid-gap, var(--space-6));
+}
+
+.grid-2 {
+    --grid-min: 24rem;
+}
+
+.grid-4 {
+    --grid-min: 13rem;
+}
+
+/* Like .grid, but a short last row sits centered instead of on the left. */
+.row-center {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--grid-gap, var(--space-6));
+}
+
+.row-center > * {
+    flex: 0 1 var(--row-item, 27rem);
+}
+
+/* Two columns side by side, stacked below 56rem. */
+.split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--split-gap, var(--space-7));
+    align-items: center;
+}
+
+@media (min-width: 56rem) {
+    .split {
+        grid-template-columns: var(--split-cols, 1fr 1fr);
+    }
+
+    .split-wide-left {
+        --split-cols: 3fr 2fr;
+    }
+
+    .split-wide-right {
+        --split-cols: 2fr 3fr;
+    }
+
+    .split-flip > :first-child {
+        order: 2;
+    }
+}
+
+.center {
+    margin-inline: auto;
+    text-align: center;
+}
+
+.center p,
+.center li {
+    margin-inline: auto;
+}
+
+.measure {
+    max-width: var(--measure);
+}
+
+/* Room so hard shadows aren't clipped inside scroll areas. */
+.shadow-room {
+    padding: var(--space-2) calc(var(--shadow-lift) + var(--space-2)) calc(var(--shadow-lift) + var(--space-2)) var(--space-2);
+}
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.skip-link {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 1000;
+    padding: var(--space-3) var(--space-4);
+    background: var(--sun);
+    color: var(--ink);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius);
+    font-weight: 700;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: none;
+}
+
+@media (max-width: 55.99rem) {
+    .hide-sm {
+        display: none !important;
+    }
+}
+
+@media (min-width: 56rem) {
+    .hide-lg {
+        display: none !important;
+    }
+}

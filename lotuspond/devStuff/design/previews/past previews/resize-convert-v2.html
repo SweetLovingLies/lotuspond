@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resize and convert, v2</title>
+<style>
+  :root[data-theme='dark'] {
+    --vscode-foreground: #cccccc;
+    --vscode-descriptionForeground: #9d9d9d;
+    --vscode-editor-background: #1f1f1f;
+    --vscode-editorWidget-background: #202020;
+    --vscode-widget-border: #313131;
+    --vscode-focusBorder: #0078d4;
+    --vscode-button-background: #0078d4;
+    --vscode-button-foreground: #ffffff;
+    --vscode-button-hoverBackground: #026ec1;
+    --vscode-button-secondaryBackground: #313131;
+    --vscode-button-secondaryForeground: #cccccc;
+    --vscode-button-secondaryHoverBackground: #3c3c3c;
+    --vscode-input-background: #313131;
+    --vscode-input-foreground: #cccccc;
+    --vscode-input-border: #3c3c3c;
+  }
+  :root[data-theme='light'] {
+    --vscode-foreground: #3b3b3b;
+    --vscode-descriptionForeground: #5f5f5f;
+    --vscode-editor-background: #ffffff;
+    --vscode-editorWidget-background: #f8f8f8;
+    --vscode-widget-border: #e5e5e5;
+    --vscode-focusBorder: #005fb8;
+    --vscode-button-background: #005fb8;
+    --vscode-button-foreground: #ffffff;
+    --vscode-button-hoverBackground: #0258a8;
+    --vscode-button-secondaryBackground: #e5e5e5;
+    --vscode-button-secondaryForeground: #3b3b3b;
+    --vscode-button-secondaryHoverBackground: #cccccc;
+    --vscode-input-background: #ffffff;
+    --vscode-input-foreground: #3b3b3b;
+    --vscode-input-border: #8a8a8a;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: auto; overflow: auto; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    font-size: 0.8125rem;
+    color: #e0e0e0;
+    background: #2b2b2b;
+    padding: 1.5rem;
+  }
+  :root[data-theme='light'] body { background: #dcdcdc; color: #3b3b3b; }
+
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--vscode-button-background); color: var(--vscode-button-foreground); padding: 0.5rem 1rem; }
+
+  .page-head { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .page-head h1 { font-size: 1.25rem; margin: 0; }
+  .note { max-width: 60rem; line-height: 1.5; }
+
+  .editor {
+    display: flex;
+    flex-direction: column;
+    height: 34rem;
+    max-width: 70rem;
+    color: var(--vscode-foreground);
+    background: var(--vscode-editor-background);
+    border: 1px solid var(--vscode-widget-border);
+    overflow: hidden;
+  }
+
+  :focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+
+  button, select, input { font: inherit; }
+  .btn {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    color: var(--vscode-button-secondaryForeground);
+    background: var(--vscode-button-secondaryBackground);
+    border: 1px solid transparent;
+    border-radius: 2px;
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--vscode-button-secondaryHoverBackground); }
+  .btn[aria-pressed='true'], .btn.primary {
+    color: var(--vscode-button-foreground);
+    background: var(--vscode-button-background);
+  }
+  .btn.primary:hover { background: var(--vscode-button-hoverBackground); }
+  .btn[aria-expanded='true']:not(.icon) {
+    color: var(--vscode-button-foreground);
+    background: var(--vscode-button-background);
+  }
+  .icon {
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    color: var(--vscode-foreground);
+    background: transparent;
+  }
+  .icon svg { width: 1rem; height: 1rem; }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    background: var(--vscode-editorWidget-background);
+    border-bottom: 1px solid var(--vscode-widget-border);
+  }
+  .bar[hidden], .tray[hidden], .show-bar[hidden] { display: none; }
+  .stats { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin: 0; }
+  .stats div { display: flex; gap: 0.5rem; align-items: baseline; }
+  .stats dt { color: var(--vscode-descriptionForeground); }
+  .stats dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .tools { display: flex; align-items: center; gap: 0.375rem; }
+  .tools output { min-width: 3.5rem; text-align: right; }
+  .sep { width: 1px; align-self: stretch; margin: 0.5rem 0.25rem; background: var(--vscode-widget-border); }
+
+  .body { position: relative; flex: 1; min-height: 0; display: flex; }
+  .stage { flex: 1; min-width: 0; display: grid; place-items: center; padding: 1rem; overflow: auto; }
+  .fake-img {
+    width: 22rem;
+    max-width: 100%;
+    aspect-ratio: 16 / 9;
+    background: linear-gradient(135deg, #ff8fb1, #ffd27f 45%, #7fd6c2);
+  }
+
+  .show-bar {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: var(--vscode-editorWidget-background);
+    border: 1px solid var(--vscode-widget-border);
+  }
+
+  .field { display: flex; flex-direction: column; gap: 0.25rem; }
+  .field label { color: var(--vscode-descriptionForeground); }
+  input[type='number'], input[type='text'], select {
+    min-height: 2.75rem;
+    padding: 0 0.5rem;
+    color: var(--vscode-input-foreground);
+    background: var(--vscode-input-background);
+    border: 1px solid var(--vscode-input-border);
+    border-radius: 2px;
+    width: 100%;
+  }
+  input:disabled { opacity: 0.6; }
+  input[type='color'] {
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.125rem;
+    background: var(--vscode-input-background);
+    border: 1px solid var(--vscode-input-border);
+    border-radius: 2px;
+  }
+  input[type='range'] { width: 100%; min-height: 2.75rem; accent-color: var(--vscode-button-background); }
+  .check { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
+  .check input { width: 1.125rem; height: 1.125rem; accent-color: var(--vscode-button-background); }
+  .result { margin: 0; min-height: 1.25rem; }
+
+  .tray {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.25rem 0.25rem 0.75rem 0.75rem;
+    background: var(--vscode-editorWidget-background);
+    border-bottom: 1px solid var(--vscode-widget-border);
+  }
+  .tray-head { display: flex; align-items: center; justify-content: space-between; }
+  .tray-head h2 { margin: 0; font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .tray-line { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem; padding-right: 0.5rem; }
+  .tray-line .field { width: 7rem; }
+  .tray-line .field.wide { width: 13rem; }
+  .tray-line .field.grow { flex: 1; min-width: 14rem; }
+  .tray-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+  [data-when-transparent][hidden], [data-when-lossy][hidden] { display: none; }
+</style>
+</head>
+<body>
+<a class="skip" href="#editor">Skip to the preview</a>
+
+<header class="page-head">
+  <h1>Resize and convert, v2</h1>
+  <button type="button" class="btn" id="theme" aria-pressed="false">Light theme</button>
+</header>
+<p class="note">Layout B, with both bars collapsible. The arrow at the right end of the stats bar hides it, and a small button in the top right corner of the image brings it back. The tools row opens and closes from "Resize &amp; convert". Both choices are remembered.</p>
+
+<main id="editor" class="editor" tabindex="-1">
+  <header class="bar" id="stats-bar">
+    <dl class="stats">
+      <div><dt>Dimensions</dt><dd>1920 × 1080 px</dd></div>
+      <div><dt>File size</dt><dd>412.6 KB (422,502 bytes)</dd></div>
+      <div><dt>Format</dt><dd>PNG</dd></div>
+    </dl>
+    <div class="tools">
+      <button type="button" class="btn" aria-pressed="true">Fit</button>
+      <button type="button" class="btn" aria-pressed="false">100%</button>
+      <output>38%</output>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="btn" id="tray-toggle" aria-expanded="true" aria-controls="tray">Resize &amp; convert</button>
+      <button type="button" class="btn icon" id="hide-bar" aria-label="Hide the image info bar">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3.146 9.854a.5.5 0 0 0 .707 0l4.146-4.146l4.146 4.146a.5.5 0 0 0 .707-.707l-4.5-4.5a.5.5 0 0 0-.707 0l-4.5 4.5a.5.5 0 0 0 .001.707"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <section class="tray" id="tray" aria-labelledby="tray-title">
+    <div class="tray-head">
+      <h2 id="tray-title">Resize &amp; convert</h2>
+    </div>
+    <div class="tray-line">
+      <div class="field"><label for="w">Width (px)</label><input id="w" type="number" min="1" value="1920"></div>
+      <div class="field"><label for="h">Height (px)</label><input id="h" type="number" min="1" value="1080"></div>
+      <label class="check"><input type="checkbox" id="lock" checked> Keep the ratio</label>
+      <div class="field"><label for="pct">Scale (%)</label><input id="pct" type="number" min="1" value="100"></div>
+      <span class="sep" aria-hidden="true"></span>
+      <div class="field"><label for="fmt">Save as</label>
+        <select id="fmt"><option>PNG</option><option>JPG</option><option selected>WebP</option></select>
+      </div>
+      <div class="field wide" data-when-lossy><label for="q">Quality: <span id="qv">85</span></label><input id="q" type="range" min="1" max="100" value="85"></div>
+      <div class="field" data-when-transparent hidden><label for="bg">Background</label><input id="bg" type="color" value="#ffffff"></div>
+    </div>
+    <div class="tray-line">
+      <div class="field grow"><label for="name">File name</label><input id="name" type="text" value="photo-1920w.webp"></div>
+      <div class="tray-actions">
+        <label class="check"><input type="checkbox" id="replace"> Replace the original</label>
+        <button type="button" class="btn primary" id="save">Save copy</button>
+      </div>
+    </div>
+    <p class="result" role="status" id="result"></p>
+  </section>
+
+  <div class="body">
+    <div class="stage"><div class="fake-img" role="img" aria-label="Sample image"></div></div>
+    <button type="button" class="btn icon show-bar" id="show-bar" aria-label="Show the image info bar" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="m3.146 5.854l4.5 4.5a.5.5 0 0 0 .707 0l4.5-4.5a.5.5 0 0 0-.707-.707L8 9.293L3.854 5.147a.5.5 0 0 0-.708.707"/></svg>
+    </button>
+  </div>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id)
+  const themeBtn = $('theme')
+  themeBtn.addEventListener('click', () => {
+    const light = document.documentElement.dataset.theme === 'dark'
+    document.documentElement.dataset.theme = light ? 'light' : 'dark'
+    themeBtn.setAttribute('aria-pressed', String(light))
+  })
+
+  const KEY = 'imageStatsPreview.bars.v2'
+  const state = Object.assign({ bar: true, tray: true }, JSON.parse(localStorage.getItem(KEY) || '{}'))
+  const statsBar = $('stats-bar'), tray = $('tray'), trayToggle = $('tray-toggle')
+  const showBar = $('show-bar'), hideBar = $('hide-bar')
+
+  function apply() {
+    statsBar.hidden = !state.bar
+    showBar.hidden = state.bar
+    tray.hidden = !state.bar || !state.tray
+    trayToggle.setAttribute('aria-expanded', String(state.tray))
+    localStorage.setItem(KEY, JSON.stringify(state))
+  }
+  hideBar.addEventListener('click', () => { state.bar = false; apply(); showBar.focus() })
+  showBar.addEventListener('click', () => { state.bar = true; apply(); hideBar.focus() })
+  trayToggle.addEventListener('click', () => { state.tray = !state.tray; apply() })
+  apply()
+
+  const W0 = 1920, H0 = 1080
+  const EXT = { PNG: 'png', JPG: 'jpg', WebP: 'webp' }
+  const w = $('w'), h = $('h'), pct = $('pct'), lock = $('lock')
+  const fmt = $('fmt'), q = $('q'), qv = $('qv')
+  const name = $('name'), replace = $('replace'), save = $('save'), result = $('result')
+  let nameEdited = false
+
+  function updateName() {
+    if (nameEdited || replace.checked) return
+    name.value = `photo-${w.value}w.${EXT[fmt.value]}`
+  }
+  w.addEventListener('input', () => {
+    if (lock.checked) h.value = Math.round((w.value * H0) / W0) || ''
+    pct.value = Math.round((w.value / W0) * 100) || ''
+    updateName()
+  })
+  h.addEventListener('input', () => {
+    if (lock.checked) w.value = Math.round((h.value * W0) / H0) || ''
+    pct.value = Math.round((w.value / W0) * 100) || ''
+    updateName()
+  })
+  pct.addEventListener('input', () => {
+    w.value = Math.round((W0 * pct.value) / 100) || ''
+    h.value = Math.round((H0 * pct.value) / 100) || ''
+    updateName()
+  })
+  fmt.addEventListener('change', () => {
+    document.querySelector('[data-when-lossy]').hidden = fmt.value === 'PNG'
+    document.querySelector('[data-when-transparent]').hidden = fmt.value !== 'JPG'
+    updateName()
+  })
+  q.addEventListener('input', () => { qv.textContent = q.value })
+  name.addEventListener('input', () => { nameEdited = true })
+  replace.addEventListener('change', () => {
+    name.disabled = replace.checked
+    save.textContent = replace.checked ? 'Replace original' : 'Save copy'
+    if (replace.checked) name.value = 'photo.png'
+    else { nameEdited = false; updateName() }
+  })
+  save.addEventListener('click', () => {
+    result.textContent = replace.checked
+      ? `Replaced photo.png (${w.value} × ${h.value} px).`
+      : `Saved ${name.value} (${w.value} × ${h.value} px) next to the original.`
+  })
+</script>
+</body>
+</html>

@@ -2,209 +2,279 @@
 <html lang="en">
 
 <head>
+    <!-- stamp:head -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pangram Checker</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 40px 20px;
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background-color: #fdf6e3;
-            color: #202020;
-        }
-
-        h1 {
-            text-align: center;
-            margin: 0 0 5px;
-        }
-
-        .subtitle {
-            text-align: center;
-            margin: 0 0 30px;
-            color: #555;
-        }
-
-        .wrapper {
-            max-width: 700px;
-            margin: 0 auto;
-        }
-
-        .panel {
-            background: white;
-            border-radius: 14px;
-            padding: 24px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
-            margin-bottom: 24px;
-        }
-
-        textarea#sentenceInput {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 12px 14px;
-            border: 1px solid #ccc;
-            border-radius: 10px;
-            font: inherit;
-            font-size: 1.1em;
-            resize: vertical;
-        }
-
-        .example-row {
-            margin-top: 10px;
-            text-align: right;
-        }
-
-        .example-row button {
-            padding: 6px 12px;
-            border: none;
-            border-radius: 8px;
-            background-color: #ffbbde;
-            font-weight: bold;
-            font-size: 0.85em;
-            cursor: pointer;
-        }
-
-        .example-row button:hover {
-            background-color: #ff96cc;
-        }
-
-        .status {
-            text-align: center;
-            font-size: 1.3em;
-            font-weight: bold;
-            margin-bottom: 18px;
-            padding: 14px;
-            border-radius: 10px;
-        }
-
-        .status.pangram {
-            background-color: #e3f0e3;
-            color: #3c6b3c;
-        }
-
-        .status.not-pangram {
-            background-color: #fdeceb;
-            color: #a13b34;
-        }
-
-        .letter-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
-            gap: 6px;
-        }
-
-        .letter-tile {
-            aspect-ratio: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            font-weight: bold;
-            font-size: 1em;
-            text-transform: uppercase;
-            background-color: #eee;
-            color: #999;
-            transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
-        }
-
-        .letter-tile.found {
-            background-color: #88b088;
-            color: white;
-            transform: scale(1.05);
-        }
-
-        .stats {
-            display: flex;
-            justify-content: space-between;
-            margin-top: 16px;
-            font-size: 0.9em;
-            color: #555;
-        }
-    </style>
+    <meta name="author" content="Hana Harris">
+    <script>(function (h) { var t, a = {}, f; try { t = localStorage.getItem('lpc-theme'); a = JSON.parse(localStorage.getItem('lpc-a11y')) || {}; } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; h.dataset.theme = h.dataset.forceTheme || t; ['cv', 'contrast', 'motion', 'font', 'cursor', 'pond'].forEach(function (k) { if (a[k]) h.dataset[k] = a[k]; }); if (a.text) h.style.setProperty('--text-scale', a.text); f = { atkinson: 'Atkinson+Hyperlegible:wght@400;700', lexend: 'Lexend:wght@400;700' }[a.font]; if (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; document.head.appendChild(l); } })(document.documentElement);</script>
+    <link rel="icon" type="image/svg+xml" href="../../assets/Branding/LPC-logomark-light.svg">
+    <link rel="icon" type="image/png" sizes="512x512" href="../../assets/Branding/LPC-logomark-light-512.png">
+    <link rel="apple-touch-icon" href="../../assets/Branding/LPC-logomark-light-512.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="../../css/tokens.css" rel="stylesheet">
+    <link href="../../css/base.css" rel="stylesheet">
+    <link href="../../css/layout.css" rel="stylesheet">
+    <link href="../../css/components.css" rel="stylesheet">
+    <link href="../../css/patterns.css" rel="stylesheet">
+    <link href="../../css/site.css" rel="stylesheet">
+    <link href="../../css/a11y.css" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+    <script src="../../js/site.js" defer></script>
+    <!-- /stamp:head -->
+    <title>Pangram Checker | Lotus Pond Creative</title>
+    <meta name="description" content="Type a line and see which letters of the alphabet it hits.">
+    <meta property="og:title" content="Pangram Checker | Lotus Pond Creative">
+    <meta property="og:description" content="Type a line and see which letters of the alphabet it hits.">
+    <meta property="og:image" content="https://lotuspondcreative.com/assets/Branding/LPC-horizontal-light-2400.png">
+    <meta property="og:url" content="https://lotuspondcreative.com/projects/HelperTools/pangramChecker.html">
+    <link href="../../css/tools.css" rel="stylesheet">
 </head>
 
 <body>
-    <h1>Pangram Checker</h1>
-    <p class="subtitle">Type a line and see which letters of the alphabet it hits.</p>
+    <!-- stamp:icons -->
+    <svg class="kicon-sprite" width="0" height="0" aria-hidden="true">
+        <symbol overflow="visible" id="k-sparkle" viewBox="0 0 24 24"><path fill="currentColor" vector-effect="non-scaling-stroke" d="m21.45 11.11l-3-1.5l-2.68-1.34l-.03-.03l-1.34-2.68l-1.5-3c-.34-.68-1.45-.68-1.79 0l-1.5 3l-1.34 2.68l-.03.03l-2.68 1.34l-3 1.5c-.34.17-.55.52-.55.89s.21.72.55.89l3 1.5l2.68 1.34l.03.03l1.34 2.68l1.5 3c.17.34.52.55.89.55s.72-.21.89-.55l1.5-3l1.34-2.68l.03-.03l2.68-1.34l3-1.5c.34-.17.55-.52.55-.89s-.21-.72-.55-.89Z"/></symbol>
+        <symbol overflow="visible" id="k-lotus" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M245.83 121.63a15.53 15.53 0 0 0-9.52-7.33a73.6 73.6 0 0 0-22.17-2.22c4-19.85 1-35.55-2-44.86a16.17 16.17 0 0 0-18.8-10.88a85.5 85.5 0 0 0-28.55 12.12a94.6 94.6 0 0 0-27.11-33.25a16.05 16.05 0 0 0-19.26 0a94.6 94.6 0 0 0-27.16 33.25a85.5 85.5 0 0 0-28.55-12.12a16.14 16.14 0 0 0-18.79 10.88c-3 9.31-6 25-2.06 44.86a73.6 73.6 0 0 0-22.17 2.22a15.53 15.53 0 0 0-9.52 7.33a16 16 0 0 0-1.6 12.26c3.39 12.58 13.8 36.49 45.33 55.33S113.13 208 128.05 208s42.67 0 74-18.78c31.53-18.84 41.94-42.75 45.33-55.33a16 16 0 0 0-1.55-12.26"/></symbol>
+        <symbol overflow="visible" id="k-flower" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M210.35 129.36c-.81-.47-1.7-.92-2.62-1.36c.92-.44 1.81-.89 2.62-1.36a40 40 0 1 0-40-69.28c-.81.47-1.65 1-2.48 1.59c.08-1 .13-2 .13-3a40 40 0 0 0-80 0c0 .94 0 1.94.13 3c-.83-.57-1.67-1.12-2.48-1.59a40 40 0 1 0-40 69.28c.81.47 1.7.92 2.62 1.36c-.92.44-1.81.89-2.62 1.36a40 40 0 1 0 40 69.28c.81-.47 1.65-1 2.48-1.59c-.08 1-.13 2-.13 2.95a40 40 0 0 0 80 0c0-.94-.05-1.94-.13-2.95c.83.57 1.67 1.12 2.48 1.59a39.8 39.8 0 0 0 19.94 5.36a40.4 40.4 0 0 0 10.42-1.38a40 40 0 0 0 9.64-73.28Z"/></symbol>
+        <symbol overflow="visible" id="k-heart" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M240 102c0 70-103.79 126.66-108.21 129a8 8 0 0 1-7.58 0C119.79 228.66 16 172 16 102a62.07 62.07 0 0 1 62-62c20.65 0 38.73 8.88 50 23.89C139.27 48.88 157.35 40 178 40a62.07 62.07 0 0 1 62 62"/></symbol>
+    </svg>
+    <!-- /stamp:icons -->
 
-    <div class="wrapper">
-        <div class="panel">
-            <textarea id="sentenceInput" rows="3" placeholder="Type your sentence here..."></textarea>
-            <div class="example-row">
-                <button type="button" id="exampleBtn">Try an Example</button>
+    <!-- stamp:header -->
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="site-logo" href="../../index.html" aria-label="Lotus Pond Creative, home">
+                <img class="logo-light" src="../../assets/Branding/LPC-horizontal-light.svg" alt="" width="282" height="78">
+                <img class="logo-dark" src="../../assets/Branding/LPC-horizontal-dark.svg" alt="" width="282" height="78">
+            </a>
+            <button class="btn btn-secondary nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="3" rx="1.5"/><rect x="3.5" y="10.5" width="17" height="3" rx="1.5"/><rect x="3.5" y="16" width="17" height="3" rx="1.5"/></svg>
+                <span data-nav-label>Menu</span>
+            </button>
+            <div class="site-menu" id="site-menu">
+                <nav class="site-nav" aria-label="Main">
+                    <ul class="site-nav-links">
+                        <li><a href="../../index.html">Home</a></li>
+                        <li><a href="../../about.html">About</a></li>
+                        <li><a href="../../portfolio.html" aria-current="page">Portfolio</a></li>
+                        <li><a href="../../services.html">Services</a></li>
+                        <li><a href="../../contact.html">Contact</a></li>
+                    </ul>
+                </nav>
+                <div class="site-nav-actions">
+                    <div class="a11y" data-a11y>
+                        <button class="a11y-btn" type="button" aria-label="Accessibility settings" aria-expanded="false" aria-controls="a11y-panel" data-a11y-toggle>
+                            <iconify-icon icon="mdi:human" width="28" height="28" aria-hidden="true"></iconify-icon>
+                        </button>
+                        <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
+                            <div class="a11y-head">
+                                <svg class="kicon k-white" aria-hidden="true"><use href="#k-sparkle"/></svg>
+                                <div>
+                                    <h2 id="a11y-title">Make it comfy</h2>
+                                    <p>Accessibility settings, saved on this device.</p>
+                                </div>
+                                <button class="a11y-close" type="button" aria-label="Close accessibility settings" data-a11y-close>
+                                    <iconify-icon icon="mdi:close" width="22" height="22" aria-hidden="true"></iconify-icon>
+                                </button>
+                            </div>
+                            <div class="a11y-body">
+                                <section class="a11y-section">
+                                    <h3>Size</h3>
+                                    <div class="steppers">
+                                        <div class="stepper" role="group" aria-labelledby="a11y-text-label">
+                                            <div class="stepper-label" id="a11y-text-label"><iconify-icon icon="mdi:format-size" width="24" height="24" aria-hidden="true"></iconify-icon>Text</div>
+                                            <div class="stepper-row">
+                                                <button class="step-btn" type="button" data-a11y-step="text" data-dir="-1" aria-label="Smaller text"><iconify-icon icon="mdi:minus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                                <output aria-live="polite" data-a11y-out="text">100%</output>
+                                                <button class="step-btn" type="button" data-a11y-step="text" data-dir="1" aria-label="Bigger text"><iconify-icon icon="mdi:plus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                            </div>
+                                        </div>
+                                        <div class="stepper" role="group" aria-labelledby="a11y-cursor-label">
+                                            <div class="stepper-label" id="a11y-cursor-label"><iconify-icon icon="mdi:cursor-default" width="24" height="24" aria-hidden="true"></iconify-icon>Cursor</div>
+                                            <div class="stepper-row">
+                                                <button class="step-btn" type="button" data-a11y-step="cursor" data-dir="-1" aria-label="Smaller cursor"><iconify-icon icon="mdi:minus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                                <output aria-live="polite" data-a11y-out="cursor">100%</output>
+                                                <button class="step-btn" type="button" data-a11y-step="cursor" data-dir="1" aria-label="Bigger cursor"><iconify-icon icon="mdi:plus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                                <fieldset class="a11y-section">
+                                    <legend>Colors</legend>
+                                    <div class="a11y-tiles">
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="" data-note="The Lotus Pond palette." checked><span class="tile-face swatch"><i style="background:#FF6FB1"></i><i style="background:#3FCB82"></i><i style="background:#FFD84D"></i><i style="background:#5CC8E8"></i></span><span class="tile-name">Default</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="deut" data-note="Deuteranopia: for green-weak color blindness."><span class="tile-face swatch"><i style="background:#B08CF4"></i><i style="background:#D6F25A"></i><i style="background:#FE716F"></i><i style="background:#A2F5F0"></i></span><span class="tile-name">Deutan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="prot" data-note="Protanopia: for red-weak color blindness."><span class="tile-face swatch"><i style="background:#BA88F8"></i><i style="background:#E8EC4A"></i><i style="background:#FE7A4F"></i><i style="background:#97F5FA"></i></span><span class="tile-name">Protan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="trit" data-note="Tritanopia: for blue-yellow color blindness."><span class="tile-face swatch"><i style="background:#FF716E"></i><i style="background:#4FE36A"></i><i style="background:#F0CC83"></i><i style="background:#9093FE"></i></span><span class="tile-name">Tritan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="gray" data-note="Grayscale: no color, only shades of gray."><span class="tile-face swatch"><i style="background:#9A9A9A"></i><i style="background:#BDBDBD"></i><i style="background:#E0E0E0"></i><i style="background:#C9C9C9"></i></span><span class="tile-name">Gray</span></label>
+                                    </div>
+                                    <p class="pick-note" aria-live="polite" data-a11y-note>The Lotus Pond palette.</p>
+                                </fieldset>
+                                <fieldset class="a11y-section">
+                                    <legend>Font</legend>
+                                    <div class="a11y-tiles a11y-tiles-4">
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="" checked><span class="tile-face"><span class="font-face" style="font-family: 'Space Grotesk', sans-serif">Aa</span></span><span class="tile-name">Default</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="atkinson"><span class="tile-face"><span class="font-face" style="font-family: 'Atkinson Hyperlegible', sans-serif">Aa</span></span><span class="tile-name" title="Atkinson Hyperlegible">Atkinson</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="lexend"><span class="tile-face"><span class="font-face" style="font-family: 'Lexend', sans-serif">Aa</span></span><span class="tile-name">Lexend</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="dyslexic"><span class="tile-face"><span class="font-face" style="font-family: 'OpenDyslexic', sans-serif">Aa</span></span><span class="tile-name">Open&shy;Dyslexic</span></label>
+                                    </div>
+                                </fieldset>
+                                <section class="a11y-section">
+                                    <h3>Comfort</h3>
+                                    <div class="a11y-tiles">
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="contrast" data-on="high">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:contrast-circle" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            High contrast
+                                        </button>
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="motion" data-on="reduce">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:motion-pause" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            Reduce motion
+                                        </button>
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="pond" data-on="hide">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:waves" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            Hide the pond
+                                        </button>
+                                    </div>
+                                </section>
+                                <button class="a11y-reset" type="button" data-a11y-reset>
+                                    <iconify-icon icon="mdi:restore" width="20" height="20" aria-hidden="true"></iconify-icon>
+                                    Reset everything
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="theme-toggle">
+                        <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch>
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path fill="none" stroke-width="2.5" d="M12 1.75v2M12 20.25v2M1.75 12h2M20.25 12h2M4.75 4.75l1.4 1.4M17.85 17.85l1.4 1.4M4.75 19.25l1.4-1.4M17.85 6.15l1.4-1.4"/></svg>
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+                            <span class="theme-switch-knob"></span>
+                        </button>
+                    </div>
+                    <a class="btn" href="https://ko-fi.com/lotuspondcreative" target="_blank" rel="noopener noreferrer">Mini-Shop</a>
+                </div>
             </div>
         </div>
+    </header>
+    <!-- /stamp:header -->
 
-        <div id="status" class="status not-pangram">Start typing to check your sentence!</div>
+    <main id="main">
+        <header class="page-hero tool-hero fill-sun pattern-pluses">
+            <div class="page-hero-card">
+                <a class="back-link" href="index.html"><iconify-icon icon="mdi:arrow-left" width="18" height="18" aria-hidden="true"></iconify-icon>All helper tools</a>
+                <h1>Pangram Checker</h1>
+                <p>Type a line and see which letters of the alphabet it hits.</p>
+            </div>
+        </header>
 
-        <div class="panel">
-            <div class="letter-grid" id="letterGrid"></div>
-            <div class="stats">
-                <span id="letterCount">0 / 26 letters used</span>
-                <span id="charCount">0 characters</span>
+        <section class="tool-main">
+            <div class="container pg-layout">
+                <div class="card">
+                    <div class="field">
+                        <label for="pgInput">Your sentence</label>
+                        <textarea class="input" id="pgInput" rows="3"></textarea>
+                    </div>
+                    <div class="cluster cluster-between">
+                        <span id="pgChars">0 characters</span>
+                        <button class="btn btn-secondary" type="button" id="pgExample">Try an example</button>
+                    </div>
+                </div>
+
+                <p class="pg-status" id="pgStatus" role="status">
+                    <iconify-icon id="pgIcon" icon="mdi:pencil" width="28" height="28" aria-hidden="true"></iconify-icon>
+                    <span id="pgText">Start typing to check your sentence!</span>
+                </p>
+
+                <div class="card">
+                    <div class="tool-card-head">
+                        <h2>The alphabet</h2>
+                    </div>
+                    <p class="field-help">Used letters turn green with a check. Missing ones stay dashed.</p>
+                    <ul class="letters" id="pgLetters" aria-label="Letters"></ul>
+                    <div class="pg-stats"><span id="pgCount">0 / 26 letters used</span></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- stamp:footer nopond -->
+    <footer class="site-footer" data-site-footer>
+        <div class="container site-footer-inner">
+            <div class="site-footer-logo-card">
+                <img class="site-footer-logo" src="../../assets/Branding/LPC-stacked-light.svg" alt="Lotus Pond Creative" width="152" height="170">
+                <img class="site-footer-logo site-footer-logo-hc" src="../../assets/Branding/LPC-stacked-dark.svg" alt="Lotus Pond Creative" width="152" height="170">
+            </div>
+            <div class="site-footer-links">
+                <h2 class="site-footer-title">Not sure yet? Let's connect anyways!</h2>
+                <ul class="site-footer-socials">
+                    <li><a class="site-footer-chip" href="https://www.instagram.com/lotuspond.creative"><iconify-icon icon="mdi:instagram" width="24" height="24" aria-hidden="true"></iconify-icon>Instagram</a></li>
+                    <li><a class="site-footer-chip" href="https://www.linkedin.com/in/morgan-harris-51a968281/"><iconify-icon icon="mdi:linkedin" width="24" height="24" aria-hidden="true"></iconify-icon>LinkedIn</a></li>
+                    <li><a class="site-footer-chip" href="https://github.com/sweetlovinglies"><iconify-icon icon="mdi:github" width="24" height="24" aria-hidden="true"></iconify-icon>Github</a></li>
+                    <li><a class="site-footer-chip" href="mailto:LotusPondCreative@gmail.com"><iconify-icon icon="ic:round-mail" width="24" height="24" aria-hidden="true"></iconify-icon>LotusPondCreative@gmail.com</a></li>
+                </ul>
             </div>
         </div>
-    </div>
+    </footer>
+    <!-- /stamp:footer -->
 
     <script>
-        const alphabet = 'abcdefghijklmnopqrstuvwxyz'.split('');
-        const sentenceInput = document.getElementById('sentenceInput');
-        const statusEl = document.getElementById('status');
-        const letterGrid = document.getElementById('letterGrid');
-        const letterCountEl = document.getElementById('letterCount');
-        const charCountEl = document.getElementById('charCount');
-        const exampleBtn = document.getElementById('exampleBtn');
+        (() => {
+            const abc = 'abcdefghijklmnopqrstuvwxyz'.split('');
+            const input = document.getElementById('pgInput');
+            const status = document.getElementById('pgStatus');
+            const icon = document.getElementById('pgIcon');
+            const text = document.getElementById('pgText');
+            const list = document.getElementById('pgLetters');
+            const count = document.getElementById('pgCount');
+            const chars = document.getElementById('pgChars');
+            const tiles = {};
 
-        const tiles = {};
-        alphabet.forEach(letter => {
-            const tile = document.createElement('div');
-            tile.className = 'letter-tile';
-            tile.textContent = letter;
-            letterGrid.appendChild(tile);
-            tiles[letter] = tile;
-        });
-
-        function check() {
-            const text = sentenceInput.value.toLowerCase();
-            const present = new Set(text.replace(/[^a-z]/g, '').split(''));
-
-            alphabet.forEach(letter => {
-                tiles[letter].classList.toggle('found', present.has(letter));
+            abc.forEach(l => {
+                const li = document.createElement('li');
+                li.className = 'letter';
+                li.innerHTML = `${l}<iconify-icon icon="mdi:check-bold" width="14" height="14" aria-hidden="true"></iconify-icon><span class="visually-hidden"></span>`;
+                list.appendChild(li);
+                tiles[l] = li;
             });
 
-            const foundCount = present.size;
-            letterCountEl.textContent = `${foundCount} / 26 letters used`;
-            charCountEl.textContent = `${sentenceInput.value.length} characters`;
+            function check() {
+                const present = new Set(input.value.toLowerCase().replace(/[^a-z]/g, ''));
+                abc.forEach(l => {
+                    const on = present.has(l);
+                    tiles[l].classList.toggle('found', on);
+                    tiles[l].querySelector('.visually-hidden').textContent = on ? ', used' : ', missing';
+                });
+                count.textContent = `${present.size} / 26 letters used`;
+                chars.textContent = `${input.value.length} characters`;
 
-            if (sentenceInput.value.trim() === '') {
-                statusEl.className = 'status not-pangram';
-                statusEl.textContent = 'Start typing to check your sentence!';
-                return;
+                if (!input.value.trim()) {
+                    status.className = 'pg-status';
+                    icon.setAttribute('icon', 'mdi:pencil');
+                    text.textContent = 'Start typing to check your sentence!';
+                } else if (present.size === 26) {
+                    status.className = 'pg-status is-done';
+                    icon.setAttribute('icon', 'mdi:check-circle');
+                    text.textContent = 'That\'s a full pangram! Every letter is in there!';
+                } else {
+                    const missing = abc.filter(l => !present.has(l));
+                    status.className = 'pg-status is-missing';
+                    icon.setAttribute('icon', 'mdi:alert-circle');
+                    text.textContent = `Missing ${missing.length} letter${missing.length === 1 ? '' : 's'}: ${missing.join(', ').toUpperCase()}`;
+                }
             }
 
-            if (foundCount === 26) {
-                statusEl.className = 'status pangram';
-                statusEl.textContent = '✅ That\'s a full pangram — every letter is in there!';
-            } else {
-                const missing = alphabet.filter(letter => !present.has(letter));
-                statusEl.className = 'status not-pangram';
-                statusEl.textContent = `Missing ${missing.length} letter${missing.length === 1 ? '' : 's'}: ${missing.join(', ').toUpperCase()}`;
-            }
-        }
-
-        sentenceInput.addEventListener('input', check);
-
-        exampleBtn.addEventListener('click', () => {
-            sentenceInput.value = 'The quick brown fox jumps over the lazy dog.';
+            input.addEventListener('input', check);
+            document.getElementById('pgExample').addEventListener('click', () => {
+                input.value = 'The quick brown fox jumps over the lazy dog.';
+                check();
+            });
             check();
-        });
-
-        check();
+        })();
     </script>
 </body>
 

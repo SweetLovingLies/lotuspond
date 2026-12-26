@@ -1,207 +1,282 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
+<!-- #region head -->
 <head>
+    <!-- stamp:head fancybox -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aiadoru - Lotus Pond Creative</title>
-    <meta name="description" content="Aiadoru, a 3D modelling and character design project." />
-    <link rel="icon" type="image/png" sizes="32x32" href="/assets/Branding/favicon-32.png">
-    <link rel="icon" type="image/png" sizes="192x192" href="/assets/Branding/favicon-192.png">
-    <meta name="keywords"
-        content="graphic design, web development, custom vector art, brand design, freelance designer, Detroit">
     <meta name="author" content="Hana Harris">
-    <meta property="og:title" content="Lotus Pond Creative">
-    <meta property="og:description"
-        content="Orchestrate meaningful relationships with clients through design and interactivity!">
-    <meta property="og:image" content="/assets/Branding/LogoSideways.png">
-    <meta property="og:url" content="https://lotuspondcreative.com">
-    <meta name="twitter:card" content="summary_large_image">
-
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- Fancybox Lightboxes -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" />
-    <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
-
-    <!-- My Styles-->
-    <link href="/css/style.css" rel="stylesheet" type="text/css" media="all">
-
-    <link href="../css/general.css" rel="stylesheet" type="text/css" media="all">
-
-    <!-- My Scripts-->
-    <script src="/js/mainScript.js"></script>
-
-    <!-- Google Fonts -->
+    <script>(function (h) { var t, a = {}, f; try { t = localStorage.getItem('lpc-theme'); a = JSON.parse(localStorage.getItem('lpc-a11y')) || {}; } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; h.dataset.theme = h.dataset.forceTheme || t; ['cv', 'contrast', 'motion', 'font', 'cursor', 'pond'].forEach(function (k) { if (a[k]) h.dataset[k] = a[k]; }); if (a.text) h.style.setProperty('--text-scale', a.text); f = { atkinson: 'Atkinson+Hyperlegible:wght@400;700', lexend: 'Lexend:wght@400;700' }[a.font]; if (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; document.head.appendChild(l); } })(document.documentElement);</script>
+    <link rel="icon" type="image/svg+xml" href="../../assets/Branding/LPC-logomark-light.svg">
+    <link rel="icon" type="image/png" sizes="512x512" href="../../assets/Branding/LPC-logomark-light-512.png">
+    <link rel="apple-touch-icon" href="../../assets/Branding/LPC-logomark-light-512.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Castoro+Titling&family=Raleway:ital,wght@0,100..900;1,100..900&family=Fleur+De+Leah&display=swap&display=swap"
-        rel="stylesheet">
-
-    <!-- Iconify -->
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="../../css/tokens.css" rel="stylesheet">
+    <link href="../../css/base.css" rel="stylesheet">
+    <link href="../../css/layout.css" rel="stylesheet">
+    <link href="../../css/components.css" rel="stylesheet">
+    <link href="../../css/patterns.css" rel="stylesheet">
+    <link href="../../css/site.css" rel="stylesheet">
+    <link href="../../css/a11y.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css">
+    <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js" defer></script>
     <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+    <script src="../../js/site.js" defer></script>
+    <!-- /stamp:head -->
+    <title>Aiadoru - Lotus Pond Creative</title>
+    <meta name="description" content="Aiadoru, a 3D modelling and character design project.">
+    <meta name="keywords" content="graphic design, web development, custom vector art, brand design, freelance designer, Detroit">
+    <meta property="og:title" content="Lotus Pond Creative">
+    <meta property="og:description" content="Orchestrate meaningful relationships with clients through design and interactivity!">
+    <meta property="og:image" content="https://lotuspondcreative.com/assets/Branding/LPC-horizontal-light-2400.png">
+    <meta property="og:url" content="https://lotuspondcreative.com">
+    <meta name="twitter:card" content="summary_large_image">
+    <link href="../../portfolioProjects/css/general.css" rel="stylesheet">
 </head>
+<!-- #endregion -->
 
-<body class="fade-in">
-    <nav class="navbar fixed-top navbar-expand-lg">
-        <div class="container-fluid">
-            <a class="navbar-brand" href="/index.html" aria-label="Homepage, Lotus Pond Creative">
-                <img src="/assets/Branding/LogoSideways.png" alt="Lotus Pond Creative Logo" width="60" height="auto">
+<body>
+    <!-- #region icons -->
+    <!-- stamp:icons -->
+    <svg class="kicon-sprite" width="0" height="0" aria-hidden="true">
+        <symbol overflow="visible" id="k-sparkle" viewBox="0 0 24 24"><path fill="currentColor" vector-effect="non-scaling-stroke" d="m21.45 11.11l-3-1.5l-2.68-1.34l-.03-.03l-1.34-2.68l-1.5-3c-.34-.68-1.45-.68-1.79 0l-1.5 3l-1.34 2.68l-.03.03l-2.68 1.34l-3 1.5c-.34.17-.55.52-.55.89s.21.72.55.89l3 1.5l2.68 1.34l.03.03l1.34 2.68l1.5 3c.17.34.52.55.89.55s.72-.21.89-.55l1.5-3l1.34-2.68l.03-.03l2.68-1.34l3-1.5c.34-.17.55-.52.55-.89s-.21-.72-.55-.89Z"/></symbol>
+        <symbol overflow="visible" id="k-lotus" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M245.83 121.63a15.53 15.53 0 0 0-9.52-7.33a73.6 73.6 0 0 0-22.17-2.22c4-19.85 1-35.55-2-44.86a16.17 16.17 0 0 0-18.8-10.88a85.5 85.5 0 0 0-28.55 12.12a94.6 94.6 0 0 0-27.11-33.25a16.05 16.05 0 0 0-19.26 0a94.6 94.6 0 0 0-27.16 33.25a85.5 85.5 0 0 0-28.55-12.12a16.14 16.14 0 0 0-18.79 10.88c-3 9.31-6 25-2.06 44.86a73.6 73.6 0 0 0-22.17 2.22a15.53 15.53 0 0 0-9.52 7.33a16 16 0 0 0-1.6 12.26c3.39 12.58 13.8 36.49 45.33 55.33S113.13 208 128.05 208s42.67 0 74-18.78c31.53-18.84 41.94-42.75 45.33-55.33a16 16 0 0 0-1.55-12.26"/></symbol>
+        <symbol overflow="visible" id="k-flower" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M210.35 129.36c-.81-.47-1.7-.92-2.62-1.36c.92-.44 1.81-.89 2.62-1.36a40 40 0 1 0-40-69.28c-.81.47-1.65 1-2.48 1.59c.08-1 .13-2 .13-3a40 40 0 0 0-80 0c0 .94 0 1.94.13 3c-.83-.57-1.67-1.12-2.48-1.59a40 40 0 1 0-40 69.28c.81.47 1.7.92 2.62 1.36c-.92.44-1.81.89-2.62 1.36a40 40 0 1 0 40 69.28c.81-.47 1.65-1 2.48-1.59c-.08 1-.13 2-.13 2.95a40 40 0 0 0 80 0c0-.94-.05-1.94-.13-2.95c.83.57 1.67 1.12 2.48 1.59a39.8 39.8 0 0 0 19.94 5.36a40.4 40.4 0 0 0 10.42-1.38a40 40 0 0 0 9.64-73.28Z"/></symbol>
+        <symbol overflow="visible" id="k-heart" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M240 102c0 70-103.79 126.66-108.21 129a8 8 0 0 1-7.58 0C119.79 228.66 16 172 16 102a62.07 62.07 0 0 1 62-62c20.65 0 38.73 8.88 50 23.89C139.27 48.88 157.35 40 178 40a62.07 62.07 0 0 1 62 62"/></symbol>
+    </svg>
+    <!-- /stamp:icons -->
+    <!-- #endregion -->
+
+
+    <!-- #region header -->
+    <!-- stamp:header -->
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="site-logo" href="../../index.html" aria-label="Lotus Pond Creative, home">
+                <img class="logo-light" src="../../assets/Branding/LPC-horizontal-light.svg" alt="" width="282" height="78">
+                <img class="logo-dark" src="../../assets/Branding/LPC-horizontal-dark.svg" alt="" width="282" height="78">
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-                data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
-                aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
+            <button class="btn btn-secondary nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="3" rx="1.5"/><rect x="3.5" y="10.5" width="17" height="3" rx="1.5"/><rect x="3.5" y="16" width="17" height="3" rx="1.5"/></svg>
+                <span data-nav-label>Menu</span>
             </button>
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <div class="container-fluid">
-                    <ul class="navbar-nav me-auto mb-2 mb-lg-0 justify-content-center">
-                        <li class="nav-item">
-                            <a class="nav-link" href="/index.html">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link " href="/about.html">About</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link active" aria-current="page" href="/portfolio.html">Portfolio</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/services.html">Services</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/contact.html">Contact</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-cta" href="https://ko-fi.com/lotuspondcreative" target="_blank"
-                                rel="noopener noreferrer">Mini-Shop</a>
-                        </li>
+            <div class="site-menu" id="site-menu">
+                <nav class="site-nav" aria-label="Main">
+                    <ul class="site-nav-links">
+                        <li><a href="../../index.html">Home</a></li>
+                        <li><a href="../../about.html">About</a></li>
+                        <li><a href="../../portfolio.html" aria-current="page">Portfolio</a></li>
+                        <li><a href="../../services.html">Services</a></li>
+                        <li><a href="../../contact.html">Contact</a></li>
                     </ul>
+                </nav>
+                <div class="site-nav-actions">
+                    <div class="a11y" data-a11y>
+                        <button class="a11y-btn" type="button" aria-label="Accessibility settings" aria-expanded="false" aria-controls="a11y-panel" data-a11y-toggle>
+                            <iconify-icon icon="mdi:human" width="28" height="28" aria-hidden="true"></iconify-icon>
+                        </button>
+                        <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
+                            <div class="a11y-head">
+                                <svg class="kicon k-white" aria-hidden="true"><use href="#k-sparkle"/></svg>
+                                <div>
+                                    <h2 id="a11y-title">Make it comfy</h2>
+                                    <p>Accessibility settings, saved on this device.</p>
+                                </div>
+                                <button class="a11y-close" type="button" aria-label="Close accessibility settings" data-a11y-close>
+                                    <iconify-icon icon="mdi:close" width="22" height="22" aria-hidden="true"></iconify-icon>
+                                </button>
+                            </div>
+                            <div class="a11y-body">
+                                <section class="a11y-section">
+                                    <h3>Size</h3>
+                                    <div class="steppers">
+                                        <div class="stepper" role="group" aria-labelledby="a11y-text-label">
+                                            <div class="stepper-label" id="a11y-text-label"><iconify-icon icon="mdi:format-size" width="24" height="24" aria-hidden="true"></iconify-icon>Text</div>
+                                            <div class="stepper-row">
+                                                <button class="step-btn" type="button" data-a11y-step="text" data-dir="-1" aria-label="Smaller text"><iconify-icon icon="mdi:minus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                                <output aria-live="polite" data-a11y-out="text">100%</output>
+                                                <button class="step-btn" type="button" data-a11y-step="text" data-dir="1" aria-label="Bigger text"><iconify-icon icon="mdi:plus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                            </div>
+                                        </div>
+                                        <div class="stepper" role="group" aria-labelledby="a11y-cursor-label">
+                                            <div class="stepper-label" id="a11y-cursor-label"><iconify-icon icon="mdi:cursor-default" width="24" height="24" aria-hidden="true"></iconify-icon>Cursor</div>
+                                            <div class="stepper-row">
+                                                <button class="step-btn" type="button" data-a11y-step="cursor" data-dir="-1" aria-label="Smaller cursor"><iconify-icon icon="mdi:minus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                                <output aria-live="polite" data-a11y-out="cursor">100%</output>
+                                                <button class="step-btn" type="button" data-a11y-step="cursor" data-dir="1" aria-label="Bigger cursor"><iconify-icon icon="mdi:plus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                                <fieldset class="a11y-section">
+                                    <legend>Colors</legend>
+                                    <div class="a11y-tiles">
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="" data-note="The Lotus Pond palette." checked><span class="tile-face swatch"><i style="background:#FF6FB1"></i><i style="background:#3FCB82"></i><i style="background:#FFD84D"></i><i style="background:#5CC8E8"></i></span><span class="tile-name">Default</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="deut" data-note="Deuteranopia: for green-weak color blindness."><span class="tile-face swatch"><i style="background:#B08CF4"></i><i style="background:#D6F25A"></i><i style="background:#FE716F"></i><i style="background:#A2F5F0"></i></span><span class="tile-name">Deutan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="prot" data-note="Protanopia: for red-weak color blindness."><span class="tile-face swatch"><i style="background:#BA88F8"></i><i style="background:#E8EC4A"></i><i style="background:#FE7A4F"></i><i style="background:#97F5FA"></i></span><span class="tile-name">Protan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="trit" data-note="Tritanopia: for blue-yellow color blindness."><span class="tile-face swatch"><i style="background:#FF716E"></i><i style="background:#4FE36A"></i><i style="background:#F0CC83"></i><i style="background:#9093FE"></i></span><span class="tile-name">Tritan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="gray" data-note="Grayscale: no color, only shades of gray."><span class="tile-face swatch"><i style="background:#9A9A9A"></i><i style="background:#BDBDBD"></i><i style="background:#E0E0E0"></i><i style="background:#C9C9C9"></i></span><span class="tile-name">Gray</span></label>
+                                    </div>
+                                    <p class="pick-note" aria-live="polite" data-a11y-note>The Lotus Pond palette.</p>
+                                </fieldset>
+                                <fieldset class="a11y-section">
+                                    <legend>Font</legend>
+                                    <div class="a11y-tiles a11y-tiles-4">
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="" checked><span class="tile-face"><span class="font-face" style="font-family: 'Space Grotesk', sans-serif">Aa</span></span><span class="tile-name">Default</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="atkinson"><span class="tile-face"><span class="font-face" style="font-family: 'Atkinson Hyperlegible', sans-serif">Aa</span></span><span class="tile-name" title="Atkinson Hyperlegible">Atkinson</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="lexend"><span class="tile-face"><span class="font-face" style="font-family: 'Lexend', sans-serif">Aa</span></span><span class="tile-name">Lexend</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="dyslexic"><span class="tile-face"><span class="font-face" style="font-family: 'OpenDyslexic', sans-serif">Aa</span></span><span class="tile-name">Open&shy;Dyslexic</span></label>
+                                    </div>
+                                </fieldset>
+                                <section class="a11y-section">
+                                    <h3>Comfort</h3>
+                                    <div class="a11y-tiles">
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="contrast" data-on="high">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:contrast-circle" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            High contrast
+                                        </button>
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="motion" data-on="reduce">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:motion-pause" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            Reduce motion
+                                        </button>
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="pond" data-on="hide">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:waves" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            Hide the pond
+                                        </button>
+                                    </div>
+                                </section>
+                                <button class="a11y-reset" type="button" data-a11y-reset>
+                                    <iconify-icon icon="mdi:restore" width="20" height="20" aria-hidden="true"></iconify-icon>
+                                    Reset everything
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="theme-toggle">
+                        <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch>
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path fill="none" stroke-width="2.5" d="M12 1.75v2M12 20.25v2M1.75 12h2M20.25 12h2M4.75 4.75l1.4 1.4M17.85 17.85l1.4 1.4M4.75 19.25l1.4-1.4M17.85 6.15l1.4-1.4"/></svg>
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+                            <span class="theme-switch-knob"></span>
+                        </button>
+                    </div>
+                    <a class="btn" href="https://ko-fi.com/lotuspondcreative" target="_blank" rel="noopener noreferrer">Mini-Shop</a>
                 </div>
             </div>
         </div>
-    </nav>
+    </header>
+    <!-- /stamp:header -->
+    <!-- #endregion -->
 
-    <main class="container-fluid">
-        <header class="project-hero d-flex flex-column container-fluid"
-            style="--hero-img:url('/assets/3DPortfolio/aiadoru/other/2000x535.png')">
-            <h1 class="visually-hidden">Aiadoru</h1>
-        </header>
+    <main id="main">
+        <h1 class="visually-hidden">Aiadoru</h1>
+        <div class="proj-banner">
+            <img src="../../assets/3DPortfolio/aiadoru/other/2000x535.webp" alt="">
+        </div>
 
-        <section class="row sectionDefault">
-            <div class="col-lg-2"></div>
-            <div class="col-lg">
+        <section class="block block-pad proj-block">
+            <div class="block-inner proj-text">
                 <h2>Meet the Mother</h2>
                 <p>Aiadoru is a labor of love vTuber project I started working on in 2024. She is thematically a being from the <a href="https://en.wikipedia.org/wiki/The_Backrooms" target="_blank">Liminal Zone</a> that learns how to seem human through extensive observation. </p>
             </div>
-            <div class="col-lg-2"></div>
         </section>
 
-        <section class="row sectionDefault">
-            <div class="col-lg-2"></div>
-            <div class="col-lg">
-                <h2 class="headerCenter">Reference Sheets</h2>
-                <div class="img-gallery">
-                    <a href="/assets/3DPortfolio/aiadoru/refSheets/Wanderlust.webp" data-fancybox="refsheets"
-                        data-caption="This is Wanderlust, the main outfit for Aiadoru.">
-                        <img src="/assets/3DPortfolio/aiadoru/refSheets/Wanderlust-thumb.webp"
-                            alt="The reference sheet for Wanderlust. Click for a caption!">
+        <section class="block block-pad proj-block fill-pond">
+            <div class="block-inner proj-text">
+                <h2 class="center">Reference Sheets</h2>
+                <div class="gallery gallery-rows proj-gallery">
+                    <a href="../../assets/3DPortfolio/aiadoru/refSheets/Wanderlust.webp" data-fancybox="refsheets"
+                        data-caption="This is Wanderlust, the main outfit for Aiadoru. The gold scrollwork and grid pattern get their own close-ups!">
+                        <img src="../../assets/3DPortfolio/aiadoru/refSheets/Wanderlust-thumb.webp"
+                            alt="Reference sheet for Wanderlust: Aiadoru from the front and back in a berry pink dress with a layered black and gold overskirt, long black gloves and mismatched stockings. Close-ups show the ponytail, scrollwork, shoes, hair clips and color palette.">
                     </a>
-                    <a href="/assets/3DPortfolio/aiadoru/refSheets/LO.webp" data-fancybox="refsheets"
+                    <a href="../../assets/3DPortfolio/aiadoru/refSheets/LoggedOn.webp" data-fancybox="refsheets"
                         data-caption="This is Logged On!, the secondary 'gaming' outfit for Aiadoru.">
-                        <img src="/assets/3DPortfolio/aiadoru/refSheets/LO-thumb.webp"
-                            alt="The reference sheet for Logged On! Click for a caption!">
+                        <img src="../../assets/3DPortfolio/aiadoru/refSheets/LoggedOn-thumb.webp"
+                            alt="Reference sheet for Logged On!: Aiadoru from three angles in a slouchy black sweater, pink plaid skirt, ripped tights and platform sneakers. Close-ups show heart-shaped headphones, a big pink bow and a heart choker.">
                     </a>
-                    <a href="/assets/3DPortfolio/aiadoru/refSheets/FtF.webp" data-fancybox="refsheets"
-                        data-caption="This is For the Fans!, a community funded maid outfit for Aiadoru.">
-                        <img src="/assets/3DPortfolio/aiadoru/refSheets/FtF-thumb.webp"
-                            alt="The reference sheet for For The Fans! Click for a caption!">
+                    <a href="../../assets/3DPortfolio/aiadoru/refSheets/FtF.webp" data-fancybox="refsheets"
+                        data-caption="This is For the Fans!, a community-funded maid outfit for Aiadoru.">
+                        <img src="../../assets/3DPortfolio/aiadoru/refSheets/FtF-thumb.webp"
+                            alt="Reference sheet for For the Fans!: Aiadoru from three angles in a berry pink maid dress with a scalloped white apron, holding a milkshake on a tray in one pose. Close-ups show the frilly headband, the bow at the neck and the apron tied in back.">
                     </a>
-                    <a href="/assets/3DPortfolio/aiadoru/refSheets/EiB.webp" data-fancybox="refsheets"
-                        data-caption="This is Elegy in Bloom, a community funded dark fairycore style outfit for Aiadoru.">
-                        <img src="/assets/3DPortfolio/aiadoru/refSheets/EiB-thumb.webp"
-                            alt="The reference sheet for Elegy in Bloom. Click for a caption!">
+                    <a href="../../assets/3DPortfolio/aiadoru/refSheets/9PM.webp" data-fancybox="refsheets"
+                        data-caption="This is 9PM, a loungewear outfit for Aiadoru.">
+                        <img src="../../assets/3DPortfolio/aiadoru/refSheets/9PM-thumb.webp"
+                            alt="Reference sheet for 9PM: Aiadoru from three angles with her hair pinned up, in an off-the-shoulder black and berry pink top, a fitted black skirt with a gold grid, and mismatched stockings.">
                     </a>
                 </div>
             </div>
-            <div class="col-lg-2"></div>
         </section>
 
         <!-- ? 3D modelling render -->
-        <section class="row sectionSplit">
-            <div class="col-lg-2"></div>
-            <div class="col-lg imgs">
-                <a href="/assets/3DPortfolio/aiadoru/renders/TheMall.webp" data-fancybox="gallery"
-                    data-caption="Aiadoru sitting down looking out of a window of an old mall. This image was taken in VRChat!">
-                    <img class="img-fluid" src="/assets/3DPortfolio/aiadoru/renders/TheMall-thumb.webp"
-                        alt="Aiadoru sitting down looking out of a window of an old mall.">
-                </a>
+        <section class="block block-pad proj-block">
+            <div class="split">
+                <div class="proj-text">
+                    <h2>The 3D Model</h2>
+                    <p> This model was one of the more extensive design challenges I have ever faced, mainly because I had never designed clothes before. I was basically doing the job of an entire team as one person.</p>
+                    <p> The biggest challenge out of the clothing specifically was deciding what tone I was going for. Take a look at the "Logged On" reference sheet. This was one of the original design ideas for Aiadoru that ended taking the back burner because i wanted something a bit more 'regal' of sorts.</p>
+                    <p>After outfit design, however, the process was pretty straight forward. I used vector (shocker!) for the majority of the texture work and played into the skills I already had. With every outfit and iteration of Aiadoru, I tried something a little bit more difficult.</p>
+                </div>
+                <div class="proj-media frame frame-block">
+                    <a href="../../assets/3DPortfolio/aiadoru/renders/TheMall.webp" data-fancybox="gallery"
+                        data-caption="Aiadoru sitting down looking out of a window of an old mall. This image was taken in VRChat with her V1 model!">
+                        <img src="../../assets/3DPortfolio/aiadoru/renders/TheMall-thumb.webp"
+                            alt="Aiadoru sitting in a patch of clover and purple flowers inside a dim, empty mall, looking out of a huge window.">
+                    </a>
+                </div>
             </div>
-            <div class="col-lg">
-                <h2>The 3D Model</h2>
-                <p> This model was one of the more extensive design challenges I have ever faced, mainly because I had never designed clothes before. I was basically doing the job of an entire team as one person.</p>
-                <p> The biggest challenge out of the clothing specifically was deciding what tone I was going for. Take a look at the "Logged On" reference sheet. This was one of the original design ideas for Aiadoru that ended taking the back burner because i wanted something a bit more 'regal' of sorts.</p>
-                <p>After outfit design, however, the process was pretty straight forward. I used vector (shocker!) for the majority of the texture work and played into the skills I already had. With every outfit and iteration of Aiadoru, I tried something a little bit more difficult. Wherein Wanderlust was made using VRoid as a base and texturized, Elegy in Bloom was almost entirely modelled in Blender.</p>
-            </div>
-            <div class="col-lg-2"></div>
         </section>
 
         <!-- ? Site + graphic design work -->
-        <section class="row sectionSplitReverse">
-            <div class="col-lg-2"></div>
-            <div class="col-lg">
-                <h2>Where can I find her?</h2>
-                <p>If you're curious about my vTuber, please feel free to stop on by on Twitch to see her! Click the button below to go directly to her official site, which is more design work in itself.</p>
-                <p>A little warning though, you will find a significant amount of crude language and weird humor here! Streaming is all about having fun after all!</p>
-                <a href="https://aiadoru.com" target="_blank"><button type="button" class="bt-pink" aria-label="Visit Aiadoru's Website!">Visit the
-                        Site!</button></a>
+        <section class="block block-pad proj-block fill-pond">
+            <div class="split split-flip">
+                <div class="proj-text">
+                    <h2>Where can I find her?</h2>
+                    <p>If you're curious about my vTuber, please feel free to stop on by on Twitch to see her! Click the button below to go directly to her official site, which is more design work in itself.</p>
+                    <p>A little warning though, you will find a significant amount of crude language and weird humor here! Streaming is all about having fun after all!</p>
+                    <a class="btn" href="https://aiadoru.com" target="_blank" aria-label="Visit Aiadoru's Website!">Visit the Site!</a>
+                </div>
+                <div class="proj-media frame frame-block">
+                    <a href="../../assets/3DPortfolio/aiadoru/renders/EndingAnimScreenShot.webp" data-fancybox="gallery"
+                        data-caption="This is a screenshot from my stream's ending animation. I stream Saturdays and whenever I feel like it!!!">
+                        <img src="../../assets/3DPortfolio/aiadoru/renders/EndingAnimScreenShot-thumb.png"
+                            alt="Aiadoru, tiny in a dark field of grass, facing a giant glowing portal in a starry purple sky. Through the portal is a long, empty yellow hallway.">
+                    </a>
+                </div>
             </div>
-            <div class="col-lg imgs">
-                <a href="/assets/3DPortfolio/aiadoru/renders/comeVisit.webp" data-fancybox="gallery"
-                    data-caption="I stream Mondays, Fridays, Saturdays, and whenever I feel like it !!!">
-                    <img class="img-fluid" src="/assets/3DPortfolio/aiadoru/renders/comeVisit-thumb.webp"
-                        alt="A call to come visit Aiadoru on her Twitch! It says 'Hello there, come visit me!'">
-                </a>
-            </div>
-            <div class="col-lg-2"></div>
         </section>
-
     </main>
 
-    <footer class="container-fluid footer-hidden">
-        <div class="shrink"><img class="img-fluid" src="/assets/Branding/FullName.png"
-                alt="Full version of the Lotus Pond Creative Logo">
-        </div>
-        <div class="row footerLinks">
-            <h4>Not sure yet? Let's connect anyways!</h4>
-            <div class="d-flex socials">
-                <a href="https://www.instagram.com/lotuspond.creative" aria-label="Instagram Link">
-                    <iconify-icon icon="mdi:instagram" width="24" height="24"></iconify-icon>
-                    Instagram
-                </a>
-                <a href="https://www.linkedin.com/in/morgan-harris-51a968281/" aria-label="LinkedIn Link">
-                    <iconify-icon icon="mdi:linkedin" width="24" height="24"></iconify-icon>
-                    LinkedIn
-                </a>
-                <a href="https://github.com/sweetlovinglies">
-                    <iconify-icon icon="mdi:github" width="24" height="24"></iconify-icon>
-                    Github
-                </a>
+    <!-- #region footer -->
+    <!-- stamp:footer -->
+    <footer class="site-footer" data-site-footer>
+        <div class="container site-footer-inner">
+            <div class="site-footer-logo-card">
+                <img class="site-footer-logo" src="../../assets/Branding/LPC-stacked-light.svg" alt="Lotus Pond Creative" width="152" height="170">
+                <img class="site-footer-logo site-footer-logo-hc" src="../../assets/Branding/LPC-stacked-dark.svg" alt="Lotus Pond Creative" width="152" height="170">
             </div>
-            <a class="mail" href="mailto:LotusPondCreative@gmail.com">
-                <iconify-icon icon="ic:round-mail"></iconify-icon>
-                LotusPondCreative@gmail.com
-            </a>
+            <div class="site-footer-links">
+                <h2 class="site-footer-title">Not sure yet? Let's connect anyways!</h2>
+                <ul class="site-footer-socials">
+                    <li><a class="site-footer-chip" href="https://www.instagram.com/lotuspond.creative"><iconify-icon icon="mdi:instagram" width="24" height="24" aria-hidden="true"></iconify-icon>Instagram</a></li>
+                    <li><a class="site-footer-chip" href="https://www.linkedin.com/in/morgan-harris-51a968281/"><iconify-icon icon="mdi:linkedin" width="24" height="24" aria-hidden="true"></iconify-icon>LinkedIn</a></li>
+                    <li><a class="site-footer-chip" href="https://github.com/sweetlovinglies"><iconify-icon icon="mdi:github" width="24" height="24" aria-hidden="true"></iconify-icon>Github</a></li>
+                    <li><a class="site-footer-chip" href="mailto:LotusPondCreative@gmail.com"><iconify-icon icon="ic:round-mail" width="24" height="24" aria-hidden="true"></iconify-icon>LotusPondCreative@gmail.com</a></li>
+                </ul>
+            </div>
         </div>
     </footer>
-
-    <script>
-        Fancybox.bind('[data-fancybox]', {
-        });
-    </script>
-    <script src="/js/footer.js"></script>
+    <canvas id="LotusPond" aria-hidden="true" data-lotus="../../assets/decor/pond-lotus-light.svg" data-lotus-dark="../../assets/decor/pond-lotus-dark.svg"></canvas>
+    <script src="../../js/LotusPond.js" defer></script>
+    <!-- /stamp:footer -->
+    <!-- #endregion -->
 </body>
 
 </html>

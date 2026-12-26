@@ -1,0 +1,23 @@
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="author" content="Hana Harris">
+<script>(function (h) { var t, a = {}, f; try { t = localStorage.getItem('lpc-theme'); a = JSON.parse(localStorage.getItem('lpc-a11y')) || {}; } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; h.dataset.theme = h.dataset.forceTheme || t; ['cv', 'contrast', 'motion', 'font', 'cursor', 'pond'].forEach(function (k) { if (a[k]) h.dataset[k] = a[k]; }); if (a.text) h.style.setProperty('--text-scale', a.text); f = { atkinson: 'Atkinson+Hyperlegible:wght@400;700', lexend: 'Lexend:wght@400;700' }[a.font]; if (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; document.head.appendChild(l); } })(document.documentElement);</script>
+<link rel="icon" type="image/svg+xml" href="{{root}}assets/Branding/LPC-logomark-light.svg">
+<link rel="icon" type="image/png" sizes="512x512" href="{{root}}assets/Branding/LPC-logomark-light-512.png">
+<link rel="apple-touch-icon" href="{{root}}assets/Branding/LPC-logomark-light-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="{{root}}css/tokens.css" rel="stylesheet">
+<link href="{{root}}css/base.css" rel="stylesheet">
+<link href="{{root}}css/layout.css" rel="stylesheet">
+<link href="{{root}}css/components.css" rel="stylesheet">
+<link href="{{root}}css/patterns.css" rel="stylesheet">
+<link href="{{root}}css/site.css" rel="stylesheet">
+<link href="{{root}}css/a11y.css" rel="stylesheet">
+{{#fancybox}}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css">
+<script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js" defer></script>
+{{/fancybox}}
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<script src="{{root}}js/site.js" defer></script>

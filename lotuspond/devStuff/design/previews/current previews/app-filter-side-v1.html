@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="../../../../">
+    <title>App filter: side panel v1</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="css/tokens.css" rel="stylesheet">
+    <link href="css/base.css" rel="stylesheet">
+    <link href="css/layout.css" rel="stylesheet">
+    <link href="css/components.css" rel="stylesheet">
+    <link href="css/patterns.css" rel="stylesheet">
+    <link href="css/site.css" rel="stylesheet">
+    <link href="css/a11y.css" rel="stylesheet">
+    <link href="css/portfolio.css" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+    <script src="js/site.js" defer></script>
+    <style>
+        html, body { height: auto; overflow-y: visible; }
+
+        .pv-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: var(--space-4) var(--space-6);
+            padding: var(--space-5);
+            border-bottom: var(--line) dashed var(--c-line);
+        }
+
+        .pv-bar > div { display: flex; align-items: center; gap: var(--space-3); }
+
+        /* ~ Goes into the site from here down */
+
+        .side-filter { --panel-w: 20rem; }
+
+        .side-filter-top { display: flex; margin-block: var(--space-6); }
+        .side-filter[data-side="right"] .side-filter-top { justify-content: flex-end; }
+
+        .side-filter-body {
+            position: relative;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: var(--space-7);
+            align-items: start;
+        }
+
+        .side-filter .filter-panel:not([hidden]) { width: 100%; }
+        .side-filter .filters { justify-content: flex-start; }
+        .side-filter .segmented button { padding-inline: var(--space-3); }
+        .side-filter .filter-status { text-align: left; }
+        .side-filter .apps { position: relative; }
+        .side-filter .app-card { flex-shrink: 0; max-width: 100%; }
+
+        .side-filter .filter-panel [role="tabpanel"]:not([hidden]) {
+            animation: pop-in 0.3s var(--ease) both;
+        }
+
+        @media (min-width: 66rem) {
+            .side-filter.is-open .side-filter-body { grid-template-columns: var(--panel-w) minmax(0, 1fr); }
+            .side-filter.is-open[data-side="right"] .side-filter-body { grid-template-columns: minmax(0, 1fr) var(--panel-w); }
+            .side-filter[data-side="right"] .filter-panel { order: 2; }
+            .side-filter .filter-panel:not([hidden]) {
+                position: sticky;
+                top: calc(var(--header-h, 0px) + var(--space-5));
+                width: var(--panel-w);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .side-filter .filter-panel [role="tabpanel"]:not([hidden]) { animation: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="pv-bar" role="region" aria-label="Preview options">
+        <div><b id="pv-side">Side</b><div class="segmented" role="group" aria-labelledby="pv-side" data-pv="side"><button type="button" value="left" aria-pressed="true">Left</button><button type="button" value="right" aria-pressed="false">Right</button></div></div>
+        <div><b id="pv-motion">Motion</b><div class="segmented" role="group" aria-labelledby="pv-motion" data-pv="motion"><button type="button" value="slide" aria-pressed="true">Slide</button><button type="button" value="pop" aria-pressed="false">Pop</button></div></div>
+        <div><b id="pv-theme">Theme</b><div class="segmented" role="group" aria-labelledby="pv-theme" data-pv="theme"><button type="button" value="light" aria-pressed="true">Light</button><button type="button" value="dark" aria-pressed="false">Dark</button></div></div>
+    </div>
+    <main class="section">
+        <div class="container">
+            <h1 class="center h3">Web apps, phone apps, etc!</h1>
+            <p class="center">These are ordered by when they were created! Thanks for visiting!</p>
+            <div class="side-filter" data-side="left" data-motion-style="slide">
+                <div class="side-filter-top">
+                    <button type="button" class="btn btn-secondary" aria-expanded="false" aria-controls="app-filter-panel" data-toggle>
+                        <iconify-icon icon="mdi:filter" width="22" height="22" aria-hidden="true"></iconify-icon>
+                        <span data-label>Filter apps</span>
+                        <iconify-icon class="filter-arrow" icon="mdi:menu-down" width="24" height="24" aria-hidden="true"></iconify-icon>
+                    </button>
+                </div>
+                <div class="side-filter-body">
+                    <div class="filter-panel" id="app-filter-panel" role="group" aria-label="Filter apps" hidden>
+                        <div class="segmented" role="tablist" aria-label="Filter by" data-tabs>
+                            <button type="button" id="filter-by-category" role="tab" aria-selected="true" aria-controls="filter-category">Category</button>
+                            <button type="button" id="filter-by-platform" role="tab" aria-selected="false" aria-controls="filter-platform" tabindex="-1">Platform</button>
+                        </div>
+                        <div id="filter-category" role="tabpanel" aria-labelledby="filter-by-category"><div class="filters" role="group" aria-label="Category" data-options="category"></div></div>
+                        <div id="filter-platform" role="tabpanel" aria-labelledby="filter-by-platform" hidden><div class="filters" role="group" aria-label="Platform" data-options="platform"></div></div>
+                        <p class="filter-status" role="status" data-status></p>
+                    </div>
+                    <div data-results>
+                        <div class="row-center apps" id="app-list">
+                    <a class="card app-card app-tool" href="portfolioProjects/apps/tools/streamtools.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Tools</li><li class="tag">OBS</li></ul>
+                            <span class="app-icon" aria-hidden="true"><iconify-icon icon="mdi:broadcast" width="72" height="72"></iconify-icon></span>
+                        </div>
+                        <div class="app-text">
+                            <h3>Stream Tools!</h3>
+                            <p>Overlays, alerts, a gacha and OBS docks, all built for my vTuber streams!</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-everyday" href="portfolioProjects/apps/everyday/kyc.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Everyday</li><li class="tag">Windows</li></ul>
+                            <img class="app-icon" src="assets/AppPortfolio/everyday/KYC/AppIcon.webp" alt="The KYC Hub! app icon">
+                        </div>
+                        <div class="app-text">
+                            <h3>KYC!</h3>
+                            <p>Kawaii Your Computer! A suite of cute, customizable apps to replace the everyday ones.</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-learning" href="portfolioProjects/apps/learning/kotonoha.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Learning</li><li class="tag">Windows</li></ul>
+                            <img class="app-icon" src="assets/AppPortfolio/learning/Kotonoha/AppIcon.webp" alt="The app icon for Kotonoha">
+                        </div>
+                        <div class="app-text">
+                            <h3>Kotonoha</h3>
+                            <p>My personal Japanese learning dashboard, full of practice tools and minigames!</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-everyday" href="portfolioProjects/apps/everyday/again.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Everyday</li><li class="tag">iPhone</li></ul>
+                            <img class="app-icon" src="assets/AppPortfolio/everyday/AGAIN!/AppIcon.webp" alt="A stopwatch, the app icon for AGAIN!">
+                        </div>
+                        <div class="app-text">
+                            <h3>AGAIN!</h3>
+                            <p>Do you like to pace in laps? Me too. Here's a simple way to track that.</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-everyday" href="portfolioProjects/apps/everyday/somori.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Everyday</li><li class="tag">iPad</li></ul>
+                            <img class="app-icon" src="assets/AppPortfolio/everyday/somori/AppIcon.webp" alt="A simple tree, the icon for the Somori App">
+                        </div>
+                        <div class="app-text">
+                            <h3>Somori</h3>
+                            <p>A work-in-progress self-care app designed with neurodivergent people in mind.</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-everyday" href="portfolioProjects/apps/everyday/hanasato.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Everyday</li><li class="tag">iPhone</li></ul>
+                            <img class="app-icon" src="assets/AppPortfolio/everyday/Hanasato/AppIconV2.webp" alt="4 simple flowers, the icon for the Hanasato app">
+                        </div>
+                        <div class="app-text">
+                            <h3>Hanasato</h3>
+                            <p>"花の里  (Flower Village)" A space for me to organize my life.</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-tool" href="portfolioProjects/apps/tools/anglercorner.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Tools</li><li class="tag">iPhone</li></ul>
+                            <img class="app-icon" src="assets/AppPortfolio/tools/AnglerCorner/AnglerCornerIcon.webp" alt="A generic fish, the icon for the Angler Corner app">
+                        </div>
+                        <div class="app-text">
+                            <h3>Angler Corner</h3>
+                            <p>A simple leaderboard app with a player queue, a hall of fame, and non-destructive data handling.</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-game" href="portfolioProjects/apps/games/mobpunks.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Games</li><li class="tag">iPhone</li></ul>
+                            <img class="app-icon" src="assets/AppPortfolio/games/mobpunks/MobpunksIcon.webp" alt="An emoji face, the icon for the MobPunks game">
+                        </div>
+                        <div class="app-text">
+                            <h3>Mob Punks</h3>
+                            <p>A quirky and socially progressive RPG game!</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-game" href="portfolioProjects/apps/games/aethersedge.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Games</li><li class="tag">Mac</li></ul>
+                            <img class="app-icon" src="assets/AppPortfolio/games/aethersEdge/AethersEdgeIcon.webp" alt="Game App Icon">
+                        </div>
+                        <div class="app-text">
+                            <h3>Aether's Edge</h3>
+                            <p>A team-developed command line choose your own adventure game!</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-everyday" href="portfolioProjects/apps/everyday/lockin.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Everyday</li><li class="tag">iPhone</li></ul>
+                            <img class="app-icon" src="assets/AppPortfolio/everyday/LockIn/LockInIcon.webp" alt="An open lock, the icon for the LockIn! app">
+                        </div>
+                        <div class="app-text">
+                            <h3>Lock In!</h3>
+                            <p>A team-developed focus app tailored to our client's specific needs and interests.</p>
+                        </div>
+                    </a>
+                    <a class="card app-card app-tool" href="projects/HelperTools/index.html">
+                        <div class="app-stage">
+                            <ul class="tags"><li class="tag">Tools</li><li class="tag">Web</li></ul>
+                            <span class="app-icon" aria-hidden="true"><iconify-icon icon="mdi:toolbox-outline" width="72" height="72"></iconify-icon></span>
+                        </div>
+                        <div class="app-text">
+                            <h3>Mini Helper Tools</h3>
+                            <p>A couple of little web tools I built along the way that might serve some use to web developers!</p>
+                        </div>
+                    </a>
+                        </div>
+                        <div class="filter-empty" data-empty hidden>
+                            <p>No apps match both of those yet!</p>
+                            <button type="button" class="btn" data-clear>Show all apps</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script>
+    (() => {
+        const root = document.querySelector('.side-filter');
+        const $ = s => root.querySelector(s);
+        const toggle = $('[data-toggle]'), panel = $('.filter-panel'), list = $('#app-list'), empty = $('[data-empty]');
+        const picked = { category: '', platform: '' };
+        const kinds = Object.keys(picked);
+        const buttons = [];
+        const cards = [...list.children].map(el => {
+            const [category, ...platform] = [...el.querySelectorAll('.tag')].map(t => t.textContent.trim());
+            return { el, category: [category], platform, on: true };
+        });
+        const ease = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+        const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
+        let running = [];
+        let cleanups = [];
+
+        const play = (el, frames, duration) => {
+            const a = el.animate(frames, { duration, easing: ease, fill: 'backwards' });
+            running.push(a);
+            return a;
+        };
+
+        // Measures where every card is, lets change() move things, then glides each card from its old spot.
+        const glide = change => {
+            const before = new Map(cards.filter(c => c.on).map(c => [c, c.el.getBoundingClientRect()]));
+            running.forEach(a => a.cancel());
+            cleanups.forEach(f => f());
+            running = [];
+            cleanups = [];
+            change();
+            if (still()) return;
+            cards.filter(c => c.on).forEach(c => {
+                const was = before.get(c), now = c.el.getBoundingClientRect();
+                if (!was) return play(c.el, [{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], 350);
+                const dx = was.left - now.left, dy = was.top - now.top;
+                if (dx || dy) play(c.el, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], 450);
+            });
+        };
+
+        const matches = c => kinds.every(k => !picked[k] || c[k].includes(picked[k]));
+
+        const render = () => glide(() => {
+            const leaving = cards.filter(c => c.on && !matches(c));
+            const spots = leaving.map(c => ({ left: c.el.offsetLeft, top: c.el.offsetTop, width: c.el.offsetWidth, height: c.el.offsetHeight }));
+            cards.forEach(c => { c.on = matches(c); c.el.hidden = !c.on; });
+            const shown = cards.filter(c => c.on).length;
+            if (!still() && shown) leaving.forEach((c, i) => {
+                const reset = () => { c.el.removeAttribute('style'); c.el.inert = false; c.el.hidden = !c.on; };
+                c.el.hidden = false;
+                c.el.inert = true;
+                Object.assign(c.el.style, { position: 'absolute', margin: 0 });
+                Object.entries(spots[i]).forEach(([k, v]) => { c.el.style[k] = `${v}px`; });
+                cleanups.push(reset);
+                play(c.el, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.85)' }], 180).onfinish = reset;
+            });
+            buttons.forEach(b => b.el.setAttribute('aria-pressed', String(picked[b.kind] === b.value)));
+            const active = kinds.map(k => picked[k]).filter(Boolean);
+            $('[data-label]').textContent = active.length ? `Filter: ${active.join(' + ')}` : 'Filter apps';
+            $('[data-status]').textContent = shown ? `Showing ${shown} of ${cards.length} apps` : 'No apps match both of those yet!';
+            empty.hidden = shown > 0;
+        });
+
+        kinds.forEach(kind => ['', ...new Set(cards.flatMap(c => c[kind]))].forEach(value => {
+            const el = Object.assign(document.createElement('button'), { type: 'button', textContent: value || 'All' });
+            el.addEventListener('click', () => { picked[kind] = value; render(); });
+            buttons.push({ el, kind, value });
+            $(`[data-options="${kind}"]`).append(el);
+        }));
+
+        const panelFrames = () => {
+            const dir = root.dataset.side === 'right' ? 1 : -1;
+            const away = root.dataset.motionStyle === 'pop'
+                ? { opacity: 0, transform: 'translateY(-16px) scale(0.85)' }
+                : { opacity: 0, transform: `translateX(${dir * 60}%)` };
+            panel.style.transformOrigin = dir === 1 ? 'top right' : 'top left';
+            return [away, { opacity: 1, transform: 'none' }];
+        };
+
+        const setOpen = open => {
+            const spot = { left: panel.offsetLeft, top: panel.offsetTop, width: panel.offsetWidth };
+            toggle.setAttribute('aria-expanded', String(open));
+            glide(() => {
+                panel.hidden = !open;
+                root.classList.toggle('is-open', open);
+            });
+            if (open) {
+                $('[role="tab"][aria-selected="true"]').focus({ preventScroll: true });
+                if (!still()) play(panel, panelFrames(), 400);
+            } else {
+                if (still()) return;
+                const reset = () => { panel.removeAttribute('style'); panel.inert = false; panel.hidden = toggle.getAttribute('aria-expanded') !== 'true'; };
+                panel.hidden = false;
+                panel.inert = true;
+                Object.assign(panel.style, { position: 'absolute', left: `${spot.left}px`, top: `${spot.top}px`, width: `${spot.width}px` });
+                cleanups.push(reset);
+                play(panel, panelFrames().reverse(), 220).onfinish = reset;
+            }
+        };
+
+        toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+        root.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { toggle.focus(); setOpen(false); }
+        });
+        $('[data-clear]').addEventListener('click', () => {
+            kinds.forEach(k => { picked[k] = ''; });
+            render();
+            toggle.focus();
+        });
+        render();
+
+        // Preview switches only
+        document.querySelectorAll('[data-pv]').forEach(g => g.addEventListener('click', e => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+            if (g.dataset.pv === 'side') glide(() => { root.dataset.side = b.value; });
+            if (g.dataset.pv === 'motion') root.dataset.motionStyle = b.value;
+            if (g.dataset.pv === 'theme') document.documentElement.dataset.theme = b.value;
+        }));
+    })();
+    </script>
+</body>
+</html>

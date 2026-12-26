@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Pictures v1</title>
+<link href="https://fonts.googleapis.com/css2?family=Castoro+Titling&family=Raleway:wght@400;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --Teal: #32a5a5;
+        --Teal2: #227FAB;
+        --Pink: #ff96cc;
+        --Pink2: #ffbbde;
+        --Green: #88b088;
+        --Yellow: #ffe18d;
+        --LogoTypeYellow: #fff4d6;
+        --SunsetRed: #ff6767;
+        --SunsetOrange: #ffb12b;
+        --WaterTeal1: #004d81;
+        --WaterBlue1: #003481;
+        --WaterBlue2: #0b2a44;
+        --DecorBG: #1D1C45;
+        --sectionTextColor: #202020;
+        --lead: #1D1C45;
+    }
+
+    html, body { overflow: auto; height: auto; }
+
+    body {
+        margin: 0;
+        background: var(--LogoTypeYellow);
+        font-family: "Raleway", Helvetica, sans-serif;
+        color: var(--sectionTextColor);
+    }
+
+    h1, h2, h3 {
+        font-family: "Castoro Titling", Georgia, serif;
+        color: var(--WaterTeal1);
+        text-align: center;
+        margin: 0 0 10px;
+    }
+
+    h1 { padding-top: 30px; }
+
+    .band {
+        background: var(--Pink2);
+        padding: 18px 10px;
+        margin: 50px 0 30px;
+        border-top: 1px solid black;
+        border-bottom: 1px solid black;
+    }
+
+    .band p { text-align: center; margin: 0; }
+
+    .label {
+        text-align: center;
+        font-weight: bold;
+        margin: 8px 0 20px;
+    }
+
+    .row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 40px;
+        padding: 0 20px;
+    }
+
+    .opt { width: min(560px, 100%); }
+
+    /* Mock of the home "about blurb" row */
+    .blurbMock {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 30px;
+        background: var(--LogoTypeYellow);
+        border: 1px dashed #c9b98a;
+        padding: 20px;
+    }
+
+    .blurbMock .txt { flex: 1 1 200px; font-size: 0.9rem; }
+    .blurbMock .art { flex: 1 1 260px; }
+
+    /* ---------- Option 2: work collage ---------- */
+    .collage {
+        position: relative;
+        aspect-ratio: 6 / 5;
+        width: 100%;
+    }
+
+    .collage .frame {
+        position: absolute;
+        background: white;
+        padding: 8px 8px 24px;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+        border: 1px solid black;
+    }
+
+    .collage .frame img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .collage .tape {
+        position: absolute;
+        width: 60px;
+        height: 18px;
+        background: rgba(255, 150, 204, 0.75);
+        top: -9px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-4deg);
+    }
+
+    .collage .icon {
+        position: absolute;
+        width: 18%;
+        aspect-ratio: 1;
+        border-radius: 14px;
+        border: 2px solid black;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .collage .icon img { width: 100%; height: 100%; display: block; }
+
+    .collage .sticker {
+        position: absolute;
+        background: var(--Yellow);
+        border: 2px solid black;
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-weight: bold;
+        font-size: 0.85rem;
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    /* ---------- Website package mockups ---------- */
+    .pkgMock {
+        display: flex;
+        flex-wrap: wrap;
+        border: 1px solid black;
+    }
+
+    .pkgMock .copy {
+        flex: 6 1 260px;
+        background: var(--LogoTypeYellow);
+        padding: 24px;
+        font-size: 0.85rem;
+    }
+
+    .pkgMock .pic {
+        flex: 5 1 260px;
+        background: var(--Green);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 20px;
+        min-height: 300px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    /* Idea A: laptop + phone */
+    .laptop { width: 82%; position: relative; }
+
+    .laptop .screen {
+        background: var(--lead);
+        border-radius: 12px 12px 0 0;
+        padding: 10px;
+        aspect-ratio: 16 / 10;
+    }
+
+    .laptop .screen img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        display: block;
+        border-radius: 3px;
+    }
+
+    .laptop .base {
+        height: 14px;
+        margin: 0 -8%;
+        background: #d9d4cc;
+        border: 2px solid var(--lead);
+        border-radius: 0 0 14px 14px;
+    }
+
+    .phone {
+        position: absolute;
+        right: -6%;
+        bottom: -6%;
+        width: 26%;
+        aspect-ratio: 9 / 19;
+        background: var(--lead);
+        border-radius: 16px;
+        padding: 5px;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    .phone img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+        border-radius: 12px;
+        display: block;
+    }
+
+    /* Idea B: stacked browser windows */
+    .stack { position: relative; width: 100%; aspect-ratio: 5 / 4; }
+
+    .win {
+        position: absolute;
+        width: 72%;
+        background: white;
+        border: 2px solid black;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
+    }
+
+    .win .bar {
+        display: flex;
+        gap: 6px;
+        padding: 7px 10px;
+        background: var(--Pink2);
+        border-bottom: 2px solid black;
+    }
+
+    .win .bar span {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid rgba(0, 0, 0, 0.3);
+    }
+
+    .win img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: top;
+    }
+
+    /* Idea C: stained-glass arch frame around a screen */
+    .archShot {
+        width: 70%;
+        aspect-ratio: 3 / 4;
+        position: relative;
+    }
+
+    .archShot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    .archShot .clip {
+        position: absolute;
+        left: 13%;
+        right: 13%;
+        top: 10%;
+        bottom: 7%;
+        border-radius: 999px 999px 4px 4px;
+        overflow: hidden;
+    }
+
+    .archShot .clip img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: top;
+    }
+
+    /* ---------- Service panels ---------- */
+    .panels {
+        display: flex;
+        flex-wrap: wrap;
+        border-top: 1px solid black;
+    }
+
+    .servicePanel {
+        position: relative;
+        flex: 1 1 300px;
+        min-height: 400px;
+        padding: 30px 20px;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        border: 1px solid black;
+        overflow: hidden;
+    }
+
+    .servicePanel > svg.bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .service-green { background-color: var(--Green); }
+    .service-tealBlue { background-color: var(--Teal2); }
+    .service-yellow { background-color: var(--Yellow); }
+
+    .servicePanelBox {
+        position: relative;
+        background-color: white;
+        border-radius: 12px;
+        padding: 20px;
+        max-width: 90%;
+        text-align: center;
+        box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+        font-size: 0.9rem;
+    }
+
+    .servicePanelBox h3 { font-size: 1.3rem; }
+
+    .reuse {
+        display: flex;
+        flex-wrap: wrap;
+        max-width: 900px;
+        margin: 30px auto 0;
+        border: 1px solid black;
+    }
+
+    .reuse .copy { flex: 6 1 260px; padding: 24px; font-size: 0.85rem; }
+    .reuse .pic { flex: 5 1 260px; min-height: 280px; position: relative; overflow: hidden; }
+    .reuse .pic svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    footer { height: 80px; }
+</style>
+</head>
+<body>
+    <h1>Pictures, round 1</h1>
+    <p style="text-align:center">Three topics: the home graphic, the website package picture, and the service backgrounds.</p>
+
+    <!-- ================= 1. HOME GRAPHIC ================= -->
+    <div class="band">
+        <h2>1. Home: personality graphic</h2>
+        <p>Shown in place, next to a stand-in for the welcome blurb.</p>
+    </div>
+
+    <div class="row">
+        <div class="opt">
+            <p class="label">Option 1: stained-glass scene</p>
+            <div class="blurbMock">
+                <div class="txt"><h3 style="text-align:left">Hello!</h3>I'm Hana, and I've been designing with passion... (blurb stand-in)</div>
+                <div class="art">
+                    <svg viewBox="0 0 300 380" role="img" aria-label="A stained-glass window: a sunset over a pond, a desk with a laptop showing a lotus, a paintbrush jar and a little 3D cube">
+                        <defs>
+                            <filter id="glass" x="0" y="0" width="100%" height="100%">
+                                <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" result="n"/>
+                                <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.22 0" result="spots"/>
+                                <feComposite in="spots" in2="SourceGraphic" operator="in" result="s"/>
+                                <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="s"/></feMerge>
+                            </filter>
+                            <clipPath id="archClip">
+                                <path d="M40 370 V150 A110 110 0 0 1 260 150 V370 Z"/>
+                            </clipPath>
+                        </defs>
+
+                        <g clip-path="url(#archClip)" filter="url(#glass)" stroke="var(--lead)" stroke-width="3" stroke-linejoin="round">
+                            <rect x="0" y="0" width="300" height="80" fill="#ff6767"/>
+                            <rect x="0" y="80" width="300" height="45" fill="#ffb12b"/>
+                            <rect x="0" y="125" width="300" height="45" fill="#ffe18d"/>
+                            <path d="M40 80 L150 30 L260 80 M40 125 L150 60 L260 125" fill="none"/>
+                            <circle cx="150" cy="170" r="48" fill="#fff4d6"/>
+                            <path d="M102 170 H198" fill="none"/>
+                            <path d="M0 170 Q50 160 100 170 T200 170 T300 170 V215 H0 Z" fill="#32a5a5"/>
+                            <path d="M0 200 Q50 190 100 200 T200 200 T300 200 V240 H0 Z" fill="#227FAB"/>
+                            <path d="M0 225 Q50 215 100 225 T200 225 T300 225 V260 H0 Z" fill="#004d81"/>
+
+                            <rect x="0" y="255" width="300" height="120" fill="#88b088"/>
+                            <path d="M40 300 H260" fill="none"/>
+
+                            <rect x="95" y="218" width="110" height="68" rx="6" fill="#1D1C45"/>
+                            <rect x="103" y="225" width="94" height="54" fill="#ffbbde"/>
+                            <path d="M150 268 C138 258 138 244 150 234 C162 244 162 258 150 268 Z" fill="#ff96cc"/>
+                            <path d="M150 268 C132 266 124 254 126 246 C138 248 146 256 150 268 Z" fill="#ff96cc"/>
+                            <path d="M150 268 C168 266 176 254 174 246 C162 248 154 256 150 268 Z" fill="#ff96cc"/>
+                            <path d="M118 270 Q150 280 182 270" fill="#88b088"/>
+                            <path d="M85 286 H215 L225 298 H75 Z" fill="#fff4d6"/>
+
+                            <path d="M52 262 H82 L78 298 H56 Z" fill="#32a5a5"/>
+                            <path d="M62 262 L58 222 L66 222 Z" fill="#ffe18d"/>
+                            <path d="M58 222 Q62 208 66 222 Z" fill="#ff6767"/>
+                            <path d="M72 262 L76 228 L82 230 Z" fill="#fff4d6"/>
+                            <path d="M76 228 Q82 214 82 230 Z" fill="#ff96cc"/>
+
+                            <path d="M228 268 L246 258 L264 268 L246 278 Z" fill="#ffbbde"/>
+                            <path d="M228 268 V288 L246 298 V278 Z" fill="#ff96cc"/>
+                            <path d="M264 268 V288 L246 298 V278 Z" fill="#ff84c3"/>
+
+                            <path d="M0 330 Q75 315 150 330 T300 330" fill="none"/>
+                            <path d="M150 298 V375 M95 330 V375 M205 330 V375" fill="none"/>
+                        </g>
+
+                        <path d="M40 370 V150 A110 110 0 0 1 260 150 V370 Z" fill="none" stroke="#88b088" stroke-width="18"/>
+                        <path d="M40 370 V150 A110 110 0 0 1 260 150 V370 Z" fill="none" stroke="#ffbbde" stroke-width="18" stroke-dasharray="14 10"/>
+                        <path d="M31 370 V150 A119 119 0 0 1 269 150 V370 Z" fill="none" stroke="var(--lead)" stroke-width="3"/>
+                        <path d="M49 370 V150 A101 101 0 0 1 251 150 V370 Z" fill="none" stroke="var(--lead)" stroke-width="3"/>
+                        <path d="M31 370 H269" stroke="var(--lead)" stroke-width="4"/>
+                    </svg>
+                </div>
+            </div>
+            <p style="font-size:0.85rem">Same window shape and palette as the hero, but the scene is your desk: a laptop showing the lotus, a jar of brushes, and a little 3D cube for the three services.</p>
+        </div>
+
+        <div class="opt">
+            <p class="label">Option 2: work collage</p>
+            <div class="blurbMock">
+                <div class="txt"><h3 style="text-align:left">Hello!</h3>I'm Hana, and I've been designing with passion... (blurb stand-in)</div>
+                <div class="art">
+                    <div class="collage">
+                        <div class="frame" style="left:2%; top:6%; width:56%; height:46%; transform:rotate(-5deg)">
+                            <img src="../../../../assets/DisplayScreenshots/IWYR.webp" alt="">
+                            <div class="tape"></div>
+                        </div>
+                        <div class="frame" style="right:0; top:0; width:40%; height:52%; transform:rotate(4deg)">
+                            <img src="../../../../assets/GDPortfolio/2024/StainedGlass.webp" alt="">
+                            <div class="tape" style="background:rgba(136,176,136,0.8)"></div>
+                        </div>
+                        <div class="frame" style="left:20%; bottom:0; width:48%; height:42%; transform:rotate(3deg)">
+                            <img src="../../../../assets/3DPortfolio/aiadoru/renders/comeVisit.webp" alt="">
+                            <div class="tape" style="background:rgba(255,225,141,0.85)"></div>
+                        </div>
+                        <div class="icon" style="left:0; bottom:10%; transform:rotate(-8deg)"><img src="../../../../assets/AppPortfolio/everyday/Hanasato/AppIconV2.webp" alt=""></div>
+                        <div class="icon" style="right:4%; bottom:16%; transform:rotate(7deg)"><img src="../../../../assets/AppPortfolio/everyday/AGAIN!/AppIcon.webp" alt=""></div>
+                        <div class="sticker" style="right:2%; bottom:2%; transform:rotate(-6deg)">web · brand · 3D!</div>
+                    </div>
+                </div>
+            </div>
+            <p style="font-size:0.85rem">Taped photos and app icons, sized to the 6:5 spot. All pieces are your existing images, so swapping them later is easy.</p>
+        </div>
+    </div>
+
+    <!-- ================= 2. WEBSITE PACKAGE ================= -->
+    <div class="band">
+        <h2>2. Services: Lotus Pond Website Package</h2>
+        <p>Shown in the package row's layout: text on cream, picture on green.</p>
+    </div>
+
+    <div class="row">
+        <div class="opt">
+            <p class="label">Idea A: laptop + phone</p>
+            <div class="pkgMock">
+                <div class="copy"><h3>Lotus Pond Website Package</h3>What's included... (stand-in)</div>
+                <div class="pic">
+                    <div class="laptop">
+                        <div class="screen"><img src="../../../../assets/DisplayScreenshots/IWYR.webp" alt=""></div>
+                        <div class="base"></div>
+                        <div class="phone"><img src="../../../../assets/DisplayScreenshots/aiadoru.webp" alt=""></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="opt">
+            <p class="label">Idea B: stacked browser windows</p>
+            <div class="pkgMock">
+                <div class="copy"><h3>Lotus Pond Website Package</h3>What's included... (stand-in)</div>
+                <div class="pic">
+                    <div class="stack">
+                        <div class="win" style="left:0; top:0; transform:rotate(-4deg)">
+                            <div class="bar"><span style="background:var(--Pink)"></span><span style="background:var(--Yellow)"></span><span style="background:var(--Green)"></span></div>
+                            <img src="../../../../assets/DisplayScreenshots/HCTrojan.webp" alt="">
+                        </div>
+                        <div class="win" style="right:0; top:16%; transform:rotate(3deg)">
+                            <div class="bar" style="background:var(--Yellow)"><span style="background:var(--Pink)"></span><span style="background:var(--Yellow)"></span><span style="background:var(--Green)"></span></div>
+                            <img src="../../../../assets/DisplayScreenshots/aiadoru.webp" alt="">
+                        </div>
+                        <div class="win" style="left:12%; bottom:0; transform:rotate(-1deg)">
+                            <div class="bar"><span style="background:var(--Pink)"></span><span style="background:var(--Yellow)"></span><span style="background:var(--Green)"></span></div>
+                            <img src="../../../../assets/DisplayScreenshots/IWYR.webp" alt="">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="opt">
+            <p class="label">Idea C: site inside a stained-glass arch</p>
+            <div class="pkgMock">
+                <div class="copy"><h3>Lotus Pond Website Package</h3>What's included... (stand-in)</div>
+                <div class="pic">
+                    <div class="archShot">
+                        <div class="clip"><img src="../../../../assets/DisplayScreenshots/IWYR.webp" alt=""></div>
+                        <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+                            <path d="M39 372 V150 A111 111 0 0 1 261 150 V372 Z" fill="none" stroke="#ff96cc" stroke-width="22"/>
+                            <path d="M39 372 V150 A111 111 0 0 1 261 150 V372 Z" fill="none" stroke="#ffbbde" stroke-width="22" stroke-dasharray="14 10"/>
+                            <path d="M28 372 V150 A122 122 0 0 1 272 150 V372 Z" fill="none" stroke="#1D1C45" stroke-width="3"/>
+                            <path d="M50 372 V150 A100 100 0 0 1 250 150 V372 Z" fill="none" stroke="#1D1C45" stroke-width="3"/>
+                            <path d="M20 372 H280 V392 H20 Z" fill="#fff4d6" stroke="#1D1C45" stroke-width="3"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= 3. SERVICE BACKGROUNDS ================= -->
+    <div class="band">
+        <h2>3. Service panel backgrounds</h2>
+        <p>The home page's three panels, then one reused as a services package picture.</p>
+    </div>
+
+    <h3>Style 1: motif patterns</h3>
+    <div class="panels">
+        <div class="servicePanel service-green">
+            <svg class="bg" aria-hidden="true">
+                <defs>
+                    <pattern id="pWeb" width="120" height="100" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+                        <g fill="none" stroke="white" stroke-opacity="0.45" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+                            <rect x="10" y="10" width="54" height="40" rx="5"/>
+                            <path d="M10 20 H64"/>
+                            <circle cx="17" cy="15" r="1.5"/><circle cx="23" cy="15" r="1.5"/>
+                            <path d="M84 66 L74 76 L84 86 M102 66 L112 76 L102 86 M96 62 L90 90"/>
+                        </g>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#pWeb)"/>
+            </svg>
+            <div class="servicePanelBox"><h3>Website Development</h3>In the age of tech, one of the best ways to find your audience is through a website...</div>
+        </div>
+        <div class="servicePanel service-tealBlue">
+            <svg class="bg" aria-hidden="true">
+                <defs>
+                    <pattern id="pBrand" width="120" height="110" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+                        <g fill="none" stroke="white" stroke-opacity="0.4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+                            <rect x="12" y="14" width="18" height="36" rx="3"/>
+                            <rect x="26" y="10" width="18" height="36" rx="3" transform="rotate(14 35 28)"/>
+                            <path d="M84 62 L98 90 L90 100 L82 100 L74 90 Z M86 82 V94"/>
+                            <path d="M96 22 L99 30 L107 33 L99 36 L96 44 L93 36 L85 33 L93 30 Z"/>
+                        </g>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#pBrand)"/>
+            </svg>
+            <div class="servicePanelBox"><h3>Brand Design</h3>Let's take a step back. If you're looking for a web designer that can do it all...</div>
+        </div>
+        <div class="servicePanel service-yellow">
+            <svg class="bg" aria-hidden="true">
+                <defs>
+                    <pattern id="p3d" width="120" height="110" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+                        <g fill="none" stroke="#b8902a" stroke-opacity="0.45" stroke-width="3" stroke-linejoin="round">
+                            <path d="M14 26 L36 14 L58 26 L36 38 Z M14 26 V50 L36 62 V38 M58 26 V50 L36 62"/>
+                            <ellipse cx="92" cy="80" rx="18" ry="18"/>
+                            <ellipse cx="92" cy="80" rx="18" ry="7"/>
+                            <ellipse cx="92" cy="80" rx="7" ry="18"/>
+                        </g>
+                    </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#p3d)"/>
+            </svg>
+            <div class="servicePanelBox"><h3>3D Art</h3>Or... Maybe you're interested in having a 3D model or art piece made for your project?</div>
+        </div>
+    </div>
+
+    <h3 style="margin-top:50px">Style 2: pond scenes</h3>
+    <div class="panels" id="pondPanels"></div>
+
+    <h3 style="margin-top:50px">Reused on the services page</h3>
+    <p style="text-align:center; font-size:0.85rem">The Brand Design background as the Peaceful Beginnings package picture (pond style shown; the pattern style works the same way).</p>
+    <div class="reuse">
+        <div class="copy" style="background:var(--LogoTypeYellow)"><h3>Peaceful Beginnings Branding Package</h3>The Peaceful Beginnings Branding Package is intended for start-ups... (stand-in)</div>
+        <div class="pic service-tealBlue" id="reusePic"></div>
+    </div>
+
+    <footer></footer>
+
+<script>
+    function pondScene(sky, water1, water2, extra) {
+        return `<svg class="bg" viewBox="0 0 400 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <g stroke="#1D1C45" stroke-width="2.5" stroke-linejoin="round">
+                <circle cx="300" cy="90" r="40" fill="#fff4d6" fill-opacity="0.75" stroke="none"/>
+                <path d="M0 250 Q50 236 100 250 T200 250 T300 250 T400 250 V400 H0 Z" fill="${water1}"/>
+                <path d="M0 290 Q50 276 100 290 T200 290 T300 290 T400 290 V400 H0 Z" fill="${water2}"/>
+                <path d="M0 330 Q50 316 100 330 T200 330 T300 330 T400 330 V400 H0 Z" fill="${water1}"/>
+                <path d="M30 262 a34 12 0 1 0 1 0 Z M58 262 L44 268" fill="#88b088"/>
+                <path d="M330 300 a40 14 0 1 0 1 0 Z M362 300 L346 307" fill="#88b088"/>
+                ${extra}
+            </g>
+        </svg>`;
+    }
+
+    const lotus = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})">
+        <path d="M0 0 C-14 -12 -14 -30 0 -44 C14 -30 14 -12 0 0 Z" fill="#ff96cc"/>
+        <path d="M0 0 C-22 -2 -32 -16 -30 -26 C-14 -24 -4 -14 0 0 Z" fill="#ffbbde"/>
+        <path d="M0 0 C22 -2 32 -16 30 -26 C14 -24 4 -14 0 0 Z" fill="#ffbbde"/>
+        <path d="M-26 2 Q0 12 26 2" fill="#88b088"/>
+    </g>`;
+
+    const dragonfly = `<g transform="translate(110 120) rotate(-20)">
+        <path d="M0 0 L60 0" stroke-width="4"/>
+        <ellipse cx="22" cy="-12" rx="16" ry="6" fill="#fff4d6" fill-opacity="0.8"/>
+        <ellipse cx="22" cy="12" rx="16" ry="6" fill="#fff4d6" fill-opacity="0.8"/>
+        <ellipse cx="38" cy="-10" rx="13" ry="5" fill="#fff4d6" fill-opacity="0.8"/>
+        <ellipse cx="38" cy="10" rx="13" ry="5" fill="#fff4d6" fill-opacity="0.8"/>
+    </g>`;
+
+    const ripples = `<g fill="none" stroke="#fff4d6" stroke-opacity="0.8">
+        <ellipse cx="200" cy="272" rx="40" ry="8"/>
+        <ellipse cx="200" cy="272" rx="70" ry="14"/>
+        <path d="M188 262 L200 222 L212 262" fill="#ff6767" stroke="#1D1C45"/>
+    </g>`;
+
+    const panels = [
+        ['service-green', '#32a5a5', '#227FAB', lotus(200, 262, 1.6), 'Website Development'],
+        ['service-tealBlue', '#004d81', '#003481', dragonfly + lotus(70, 258, 1), 'Brand Design'],
+        ['service-yellow', '#32a5a5', '#227FAB', ripples, '3D Art'],
+    ];
+
+    document.getElementById('pondPanels').innerHTML = panels.map(([cls, w1, w2, extra, title]) =>
+        `<div class="servicePanel ${cls}">${pondScene('', w1, w2, extra)}
+            <div class="servicePanelBox"><h3>${title}</h3>(panel text)</div>
+        </div>`).join('');
+
+    document.getElementById('reusePic').innerHTML = pondScene('', '#004d81', '#003481', dragonfly + lotus(70, 258, 1));
+</script>
+</body>
+</html>

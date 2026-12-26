@@ -1,0 +1,4 @@
+.proj-media.frame > a > img {
+    background-color: var(--pink);
+    object-fit: contain;
+}

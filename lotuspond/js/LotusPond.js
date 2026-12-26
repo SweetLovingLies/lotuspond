@@ -1,137 +1,122 @@
-window.addEventListener('load', () => {
+// The lotus pond under the footer: flat pond water with an ink wave line, and logomark lotuses
+// that drift and can be pushed with the mouse. The canvas names its lotus pictures in data-lotus
+// and data-lotus-dark, stamped with a relative path so it works from any folder.
+(() => {
     const canvas = document.getElementById('LotusPond');
+    if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let numLotuses = 5;
+    const html = document.documentElement;
 
-    const lotusImage = new Image();
-    lotusImage.onload = startAnimation;
-    lotusImage.onerror = () => console.error('Failed to load lotus image'); // Debugging
-    lotusImage.src = './assets/Branding/Lotus.png';
-
-    canvas.width = window.innerWidth;
-    canvas.height = 100;
-
+    const height = 70;
+    const waterTop = 42;
+    const lotusW = 56;
+    const lotusH = lotusW * 118 / 180;
+    const maxSpeed = 2;
     const lotuses = [];
 
-    function createLotus(x, y, width, height) {
+    // Color-blind palettes have their own lotus pictures (<name>-<cv>.svg, from devStuff/imageTools/cvArt.mjs).
+    const images = {};
+    const lotusImageFor = dark => {
+        const cv = ['deut', 'prot', 'trit'].includes(html.dataset.cv) ? html.dataset.cv : '';
+        let src = dark ? canvas.dataset.lotusDark || canvas.dataset.lotus : canvas.dataset.lotus;
+        if (cv) src = src.replace(/\.svg$/, `-${cv}.svg`);
+        return images[src] || (images[src] = Object.assign(new Image(), { src }));
+    };
+
+    const colors = () => {
+        const css = getComputedStyle(html);
+        const dark = html.dataset.theme === 'dark';
         return {
-            x: x,
-            y: y,
-            width: width,
-            height: height,
-            velocityX: 0,
+            water: css.getPropertyValue('--pond').trim() || '#5CC8E8',
+            line: (dark ? css.getPropertyValue('--cream') : css.getPropertyValue('--ink')).trim() || '#111111',
         };
-    }
+    };
 
-    const waterHeight = canvas.height / 1.3;
-    const friction = 1.0; 
-    const maxVelocityX = 2;
+    const resize = () => {
+        const ratio = window.devicePixelRatio || 1;
+        canvas.width = Math.round(window.innerWidth * ratio);
+        canvas.height = Math.round(height * ratio);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        lotuses.forEach(l => { l.x = Math.min(l.x, window.innerWidth - lotusW); });
+    };
 
-    function createLotuses() {
-        for (let i = 0; i < numLotuses; i++) {
-            const spacing = canvas.width / (numLotuses + 1);
-            const lotusWidth = 71;
-            const lotusHeight = 41;
-            const lotus = createLotus((i + 1) * spacing - lotusWidth / 2, waterHeight - lotusHeight, lotusWidth, lotusHeight);
-            lotus.velocityX = Math.random() < 0.5 ? -1 : 1;
-            lotuses.push(lotus);
+    const makeLotuses = () => {
+        const count = window.innerWidth < 600 ? 3 : 5;
+        const spacing = window.innerWidth / (count + 1);
+        for (let i = 0; i < count; i++) {
+            lotuses.push({ x: (i + 1) * spacing - lotusW / 2, vx: Math.random() < 0.5 ? -1 : 1, bob: Math.random() * Math.PI * 2 });
         }
-    }
+    };
 
-    function adjustForMobile() {
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-        if (isMobile) {
-            numLotuses = 3;
-        }
-    }
-
-    adjustForMobile();
-    createLotuses();
-
-    canvas.addEventListener('mousemove', function(e) {
+    canvas.addEventListener('mousemove', e => {
         const rect = canvas.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-    
-        lotuses.forEach(lotus => {
-            const dx = mouseX - (lotus.x + lotus.width / 2); 
-            const dy = mouseY - (lotus.y + lotus.height); 
-            const distance = Math.sqrt(dx * dx + dy * dy);
-    
-            const maxDistance = 60;
-            const force = Math.min(2 / (distance * distance), 1);
-            const angle = Math.atan2(dy, dx);
-            lotus.velocityX += Math.cos(angle) * force * maxDistance;
+        const mx = e.clientX - rect.left;
+        const my = e.clientY - rect.top;
+        lotuses.forEach(l => {
+            const dx = mx - (l.x + lotusW / 2);
+            const dy = my - (waterTop - lotusH / 2);
+            const dist = Math.hypot(dx, dy);
+            const force = Math.min(2 / (dist * dist), 1);
+            l.vx += (dx / dist) * force * 60;
         });
     });
 
-    function update() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-        drawWater();
-        lotuses.forEach(lotus => {
-            ctx.drawImage(lotusImage, lotus.x, lotus.y, lotus.width, lotus.height);
+    let t = 0;
+    const draw = () => {
+        const w = window.innerWidth;
+        const { water, line } = colors();
+        ctx.clearRect(0, 0, w, height);
+
+        // Water with a wave edge, then the edge again as a 3px line.
+        const wave = x => waterTop + Math.sin(x / 20 + t / 40) * 3;
+        ctx.beginPath();
+        ctx.moveTo(0, height);
+        for (let x = 0; x <= w; x += 4) ctx.lineTo(x, wave(x));
+        ctx.lineTo(w, height);
+        ctx.closePath();
+        ctx.fillStyle = water;
+        ctx.fill();
+
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 4) x === 0 ? ctx.moveTo(x, wave(x)) : ctx.lineTo(x, wave(x));
+        ctx.lineWidth = 3;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = line;
+        ctx.stroke();
+
+        const lotusImage = lotusImageFor(html.dataset.theme === 'dark');
+        lotuses.forEach(l => {
+            const y = wave(l.x + lotusW / 2) - lotusH + 6 + Math.sin(t / 30 + l.bob) * 1.5;
+            if (lotusImage.complete && lotusImage.naturalWidth) ctx.drawImage(lotusImage, l.x, y, lotusW, lotusH);
         });
-    
-        lotuses.forEach(lotus => {
-            lotus.velocityX *= friction;
-            lotus.velocityX = Math.min(Math.max(lotus.velocityX, -maxVelocityX), maxVelocityX);
+    };
+
+    const step = () => {
+        lotuses.forEach(l => {
+            l.vx = Math.max(-maxSpeed, Math.min(maxSpeed, l.vx));
+            l.x += l.vx;
+            if (l.x < 0) { l.x = 0; l.vx *= -1; }
+            if (l.x + lotusW > window.innerWidth) { l.x = window.innerWidth - lotusW; l.vx *= -1; }
         });
-    
-        // Collisions 
         for (let i = 0; i < lotuses.length; i++) {
             for (let j = i + 1; j < lotuses.length; j++) {
-                const lotus1 = lotuses[i];
-                const lotus2 = lotuses[j];
-                if (checkCollision(lotus1, lotus2)) {
-                    // This makes the lotuses bounce... Hopefully
-                    lotus1.velocityX *= -1;
-                    lotus2.velocityX *= -1;
+                const a = lotuses[i];
+                const b = lotuses[j];
+                if (a.x < b.x + lotusW && a.x + lotusW > b.x) {
+                    a.vx *= -1;
+                    b.vx *= -1;
+                    const push = (lotusW - Math.abs(a.x - b.x)) / 2 + 0.5;
+                    if (a.x < b.x) { a.x -= push; b.x += push; } else { a.x += push; b.x -= push; }
                 }
             }
         }
-    
-        lotuses.forEach(lotus => {
-            lotus.x += lotus.velocityX;
-    
-            if (lotus.x < 0) {
-                lotus.x = 0;
-                lotus.velocityX *= -1;
-            } else if (lotus.x + lotus.width > canvas.width) {
-                lotus.x = canvas.width - lotus.width;
-                lotus.velocityX *= -1;
-                
-            }
-        });
-    }
+        t++;
+        draw();
+        requestAnimationFrame(step);
+    };
 
-    function drawWater() {
-        const waterGradient = ctx.createLinearGradient(0, waterHeight, canvas.width, waterHeight);
-        waterGradient.addColorStop(0, '#0065ff'); 
-        waterGradient.addColorStop(.14, '#2b8696'); 
-        waterGradient.addColorStop(.30, '#2b8696'); 
-        waterGradient.addColorStop(.45, '#0065ff'); 
-        waterGradient.addColorStop(.61, '#2b8696'); 
-        waterGradient.addColorStop(.72, '#2b8696'); 
-        waterGradient.addColorStop(1, '#0065ff');
-    
-        ctx.fillStyle = waterGradient;
-        ctx.fillRect(0, waterHeight, canvas.width, canvas.height - waterHeight);
-    }
-
-    function checkCollision(lotus1, lotus2) {
-        return lotus1.x < lotus2.x + lotus2.width &&
-               lotus1.x + lotus1.width > lotus2.x &&
-               lotus1.y < lotus2.y + lotus2.height &&
-               lotus1.y + lotus1.height > lotus2.y;
-    }
-
-    function loop() {
-        update();
-        requestAnimationFrame(loop);
-    }
-
-    function startAnimation() {
-        loop();
-    }
-});
+    resize();
+    makeLotuses();
+    window.addEventListener('resize', resize);
+    requestAnimationFrame(step);
+})();

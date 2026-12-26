@@ -1,0 +1,375 @@
+/* Site chrome: header B (floating card), footer B (pink sign-off), the lotus pond. */
+
+.logo-dark {
+    display: none;
+}
+
+:root[data-theme="dark"] .logo-light {
+    display: none;
+}
+
+:root[data-theme="dark"] .logo-dark {
+    display: block;
+}
+
+.kicon-sprite {
+    position: absolute;
+}
+
+/* ~ Header: a floating card that sticks a little below the top edge.
+   Wide screens: logo, links and actions on one line. Medium: links over actions, right of the logo.
+   Narrow: a Menu button opens the links and actions on their own lines. */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: var(--space-3) var(--page-gutter) 0;
+    pointer-events: none;
+}
+
+.site-header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-5);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-5);
+    background: var(--c-surface);
+    color: var(--c-text);
+    border: var(--line) solid var(--c-line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+    pointer-events: auto;
+}
+
+.site-logo {
+    flex: none;
+}
+
+.site-logo img {
+    width: 180px;
+    min-width: 120px;
+    height: auto;
+}
+
+.site-menu {
+    display: none;
+    flex-basis: 100%;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-2) var(--space-3) var(--space-4);
+}
+
+.site-header[data-nav-open] .site-menu {
+    display: flex;
+}
+
+.site-nav-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-nav-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 var(--space-4);
+    color: var(--c-text);
+    border: var(--line) solid transparent;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+.site-nav-links a:hover {
+    color: var(--c-text);
+    border-color: var(--c-line);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--c-shadow);
+}
+
+.site-nav-links a[aria-current="page"] {
+    background: var(--sun);
+    color: var(--ink);
+    border-color: var(--c-line);
+    transform: none;
+    box-shadow: none;
+}
+
+.site-nav-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+}
+
+[data-force-theme] .theme-toggle {
+    display: none;
+}
+
+@media (min-width: 64rem) {
+    .nav-toggle {
+        display: none;
+    }
+
+    .site-header-inner {
+        flex-wrap: nowrap;
+    }
+
+    /* Bigger text or a wider font (accessibility panel) can outgrow these rem breakpoints, which
+       don't scale with it, so the rows wrap onto more lines instead of running off the screen. */
+    .site-menu {
+        display: flex;
+        flex-basis: auto;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: var(--space-2);
+        min-width: 0;
+        padding: 0;
+    }
+
+    .site-nav-links,
+    .site-nav-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        align-items: center;
+    }
+}
+
+@media (min-width: 80rem) {
+    .site-menu {
+        flex: 1;
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: var(--space-2) var(--space-5);
+    }
+
+    .site-nav-actions {
+        margin-left: auto;
+    }
+
+    .site-nav {
+        margin-inline: auto;
+    }
+}
+
+/* A patterned block at the very top of the page runs up behind the floating header. */
+
+.site-header + main > [class*="pattern-"]:first-child {
+    margin-top: calc(-1 * var(--header-h, 0px));
+    padding-top: calc(var(--space-8) + var(--header-h, 0px));
+}
+
+/* Page headers all match Portfolio's header (its title card plus its tabs) so the height doesn't jump
+   between pages. Portfolio keeps its natural height; About has its own top block. The --hero-h steps
+   follow where Portfolio's tabs wrap onto more lines. */
+.site-header + main > .page-hero:first-child:not(:has([role="tablist"])) {
+    --hero-h: 40.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(var(--header-h, 0px) + var(--hero-h));
+}
+
+@media (min-width: 48rem) {
+    .site-header + main > .page-hero:first-child:not(:has([role="tablist"])) {
+        --hero-h: 30rem;
+    }
+}
+
+@media (min-width: 64rem) {
+    .site-header + main > .page-hero:first-child:not(:has([role="tablist"])) {
+        --hero-h: 26.75rem;
+    }
+}
+
+/* ~ Footer: fixed under the page, slides up at the bottom (js/site.js). Stays pink in dark mode. */
+
+body:has([data-site-footer]) {
+    padding-bottom: var(--footer-h, 0px);
+}
+
+.site-footer {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 50;
+    background: var(--pink);
+    color: var(--ink);
+    border-top: var(--line) solid var(--c-line);
+    transform: translateY(100%);
+    transition: transform 0.5s var(--ease);
+    --c-link: var(--ink);
+}
+
+.site-footer.is-visible {
+    transform: none;
+}
+
+.site-footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-6) var(--space-7);
+    padding-block: var(--space-7) calc(64px + var(--space-4));
+}
+
+.site-footer-logo-card {
+    flex: none;
+    padding: var(--space-4);
+    background: var(--white);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+}
+
+.site-footer-logo {
+    width: 130px;
+    min-width: 80px;
+    height: auto;
+}
+
+.site-footer-links {
+    flex: 1 1 20rem;
+}
+
+.site-footer-title {
+    max-width: 16ch;
+    margin-bottom: var(--space-4);
+    font-size: var(--fs-h1);
+    line-height: var(--lh-h1);
+    letter-spacing: var(--ls-h1);
+}
+
+.site-footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-4);
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding: 0 var(--space-4);
+    background: var(--white);
+    color: var(--ink);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-pill);
+    box-shadow: 4px 4px 0 var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+}
+
+.site-footer-chip:hover {
+    color: var(--ink);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--ink);
+}
+
+.site-footer-chip:active {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+}
+
+.site-footer-hint {
+    margin: var(--space-4) 0 0;
+    font-size: var(--fs-small);
+    font-weight: 500;
+}
+
+.site-footer :focus-visible {
+    outline-color: var(--ink);
+}
+
+/* ~ Pond canvas: drawn by js/LotusPond.js */
+
+#LotusPond {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    width: 100vw;
+    height: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #LotusPond {
+        display: none;
+    }
+
+    body:has([data-site-footer]) {
+        padding-bottom: 0;
+    }
+
+    .site-footer {
+        position: static;
+        transform: none;
+    }
+}
+
+/* ~ Page changes cross-fade in browsers with cross-document view transitions; the header stays put. */
+
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+.site-header {
+    view-transition-name: site-header;
+}
+
+/* The header swaps in place: no morph between the two pages' header sizes, no fade. */
+::view-transition-group(site-header),
+::view-transition-new(site-header) {
+    animation: none;
+}
+
+::view-transition-old(site-header) {
+    display: none;
+}
+
+::view-transition-old(root) {
+    animation: 0.25s var(--ease) both vt-out;
+}
+
+::view-transition-new(root) {
+    animation: 0.35s var(--ease) 0.05s both vt-in;
+}
+
+:root[data-motion="reduce"]::view-transition-group(*),
+:root[data-motion="reduce"]::view-transition-old(*),
+:root[data-motion="reduce"]::view-transition-new(*) {
+    animation: none !important;
+}
+
+@keyframes vt-out {
+    to {
+        opacity: 0;
+        transform: translateY(-12px);
+    }
+}
+
+@keyframes vt-in {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}

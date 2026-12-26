@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rebrand home v1: hero directions and sections</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="../../../../css/tokens.css" rel="stylesheet">
+<link href="../../../../css/base.css" rel="stylesheet">
+<link href="../../../../css/layout.css" rel="stylesheet">
+<link href="../../../../css/components.css" rel="stylesheet">
+<style>
+    html, body { overflow: auto; height: auto; }
+
+    /* ~ Preview frame */
+    .pv-bar {
+        position: sticky;
+        top: 0;
+        z-index: 500;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-3) var(--page-gutter);
+        background: var(--ink);
+        color: var(--cream);
+        font-size: var(--fs-small);
+    }
+    .pv-bar a { color: var(--cream); }
+    .pv-bar .segmented { box-shadow: none; border-color: var(--cream); }
+    .pv-bar .segmented button { min-height: 36px; padding-block: 0; }
+    .pv-title { padding: var(--space-8) var(--page-gutter) var(--space-4); }
+    .pv-title p { margin: 0; }
+    .pv-note {
+        max-width: 60rem;
+        margin: var(--space-6) var(--page-gutter) var(--space-4);
+        padding: var(--space-3) var(--space-4);
+        background: var(--c-surface);
+        border: var(--line) dashed var(--c-line);
+        border-radius: var(--radius);
+        font-size: var(--fs-small);
+    }
+
+    /* ~ Shared hero bits */
+    .hero { position: relative; overflow: hidden; border-block: var(--line) solid var(--c-line); }
+    .hero .pause-btn { position: absolute; right: var(--space-4); bottom: var(--space-4); z-index: 5; }
+    .hero[data-paused] * { animation-play-state: paused !important; }
+    .tagline {
+        display: inline-block;
+        margin: 0;
+        padding: var(--space-2) var(--space-4);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+
+    /* Flat sticker shapes for the heroes */
+    .shape { position: absolute; border: var(--line) solid var(--ink); box-shadow: 5px 5px 0 var(--ink); }
+    .shape-petal { width: 64px; height: 64px; background: var(--pink); border-radius: 0 100% 0 100%; }
+    .shape-sun { width: 96px; height: 50px; background: var(--sun); border-radius: 999px 999px 0 0; }
+    .shape-dot { width: 46px; height: 46px; background: var(--green); border-radius: 50%; }
+    .shape-star {
+        width: 54px; height: 54px; border: 0; box-shadow: none;
+        background: var(--white);
+        filter: drop-shadow(3px 0 0 var(--ink)) drop-shadow(-3px 0 0 var(--ink)) drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 -3px 0 var(--ink)) drop-shadow(5px 5px 0 var(--ink));
+        clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+    }
+    @keyframes bob {
+        50% { transform: translateY(-12px) rotate(var(--r2, 8deg)); }
+    }
+    .bob { animation: bob var(--d, 4s) var(--ease) infinite; }
+
+    /* ~ Hero A: poster on pond waves */
+    .hero-a {
+        display: grid;
+        place-items: center;
+        min-height: 34rem;
+        padding: var(--space-8) var(--page-gutter);
+    }
+    .hero-a-card {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-5);
+        padding: var(--space-7) var(--space-7) var(--space-6);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: 12px 12px 0 var(--c-shadow);
+        text-align: center;
+        transform: rotate(-1.5deg);
+    }
+    .hero-a-card h1 { margin: 0; font-size: clamp(3.25rem, 1.5rem + 7vw, 6.5rem); line-height: 0.92; letter-spacing: var(--ls-display); }
+    .hero-a-card h1 span { display: block; }
+    .hero-a-card h1 .pink-pill {
+        display: inline-block;
+        padding: 0 0.18em 0.06em;
+        background: var(--pink);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius-sticker);
+    }
+    .hero-a-card .tagline { box-shadow: none; background: var(--sun); color: var(--ink); border-color: var(--ink); }
+
+    /* ~ Hero B: name blocks and word columns */
+    .hero-b {
+        padding: var(--space-8) var(--page-gutter);
+        background: var(--c-page);
+    }
+    .hero-b-inner {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-7);
+        align-items: center;
+        max-width: var(--page-max);
+        margin-inline: auto;
+    }
+    @media (min-width: 56rem) {
+        .hero-b-inner { grid-template-columns: 3fr 2fr; }
+    }
+    .hero-b h1 { margin: 0 0 var(--space-6); font-size: clamp(3.5rem, 1.5rem + 7vw, 7rem); line-height: 1; letter-spacing: var(--ls-display); }
+    .name-block {
+        display: block;
+        width: fit-content;
+        padding: 0.02em 0.22em 0.1em;
+        color: var(--ink);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+        animation: block-in 0.6s var(--ease) both;
+    }
+    .name-block + .name-block { margin-top: 0.12em; margin-left: 0.7em; animation-delay: 0.12s; }
+    .name-block:nth-child(1) { background: var(--pink); transform: rotate(-2deg); }
+    .name-block:nth-child(2) { background: var(--sun); transform: rotate(1.5deg); }
+    @keyframes block-in {
+        from { opacity: 0; translate: 0 30px; scale: 0.9; }
+    }
+    .hero-b-words {
+        --word-height: 26rem;
+        padding: 0 var(--space-3);
+        background: var(--c-surface);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+    }
+    .hero-b-words .word-track li span {
+        display: inline-block;
+        padding: 0 0.4em;
+        color: var(--ink);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius-pill);
+    }
+    .hero-b-words .word-column:nth-child(1) li:nth-child(odd) span { background: var(--pink); }
+    .hero-b-words .word-column:nth-child(1) li:nth-child(even) span { background: var(--pond); }
+    .hero-b-words .word-column:nth-child(2) li:nth-child(odd) span { background: var(--sun); }
+    .hero-b-words .word-column:nth-child(2) li:nth-child(even) span { background: var(--green); }
+    .hero-b-words .word-column:nth-child(3) li:nth-child(odd) span { background: var(--green); }
+    .hero-b-words .word-column:nth-child(3) li:nth-child(even) span { background: var(--pink); }
+    .hero-b-words .word-track li { padding-inline: 0; font-size: 1.1rem; }
+
+    /* ~ Hero C: letter tiles and marquee */
+    .hero-c {
+        padding: var(--space-8) var(--page-gutter) 0;
+        background: var(--sun);
+        color: var(--ink);
+        text-align: center;
+    }
+    .hero-c h1 { margin: 0 0 var(--space-6); }
+    .tiles {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-5) var(--space-7);
+    }
+    .tile-word { display: flex; gap: clamp(4px, 1vw, 10px); }
+    .tile {
+        display: grid;
+        place-items: center;
+        width: clamp(3rem, 1.6rem + 5vw, 5.75rem);
+        aspect-ratio: 1;
+        background: var(--white);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: clamp(2rem, 1rem + 3.6vw, 4rem);
+        line-height: 1;
+        animation: tile-in 0.5s var(--ease) both;
+        animation-delay: calc(var(--i) * 60ms);
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .tile:hover { transform: translate(-3px, -6px) rotate(-4deg); box-shadow: 9px 12px 0 var(--ink); }
+    .tile:nth-child(4n + 1) { background: var(--pink); }
+    .tile:nth-child(4n + 2) { background: var(--white); }
+    .tile:nth-child(4n + 3) { background: var(--pond); }
+    .tile:nth-child(4n + 4) { background: var(--green); }
+    @keyframes tile-in {
+        from { opacity: 0; transform: translateY(-40px) rotate(-12deg); }
+    }
+    .bubble {
+        position: relative;
+        display: inline-block;
+        margin: 0 0 var(--space-8);
+        padding: var(--space-3) var(--space-5);
+        background: var(--white);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+    .bubble::before {
+        content: "";
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        width: 22px;
+        height: 22px;
+        background: var(--white);
+        border-left: var(--line) solid var(--ink);
+        border-top: var(--line) solid var(--ink);
+        transform: translateX(-50%) rotate(45deg);
+    }
+    .marquee {
+        overflow: hidden;
+        margin-inline: calc(-1 * var(--page-gutter));
+        background: var(--pink);
+        border-top: var(--line) solid var(--ink);
+    }
+    .marquee-track {
+        display: flex;
+        width: max-content;
+        margin: 0;
+        padding: var(--space-3) 0;
+        list-style: none;
+        animation: marquee 30s linear infinite;
+    }
+    .marquee-track li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-5);
+        padding-right: var(--space-5);
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: var(--fs-h3);
+        color: var(--ink);
+    }
+    .marquee-track li::after {
+        content: "";
+        width: 18px;
+        height: 18px;
+        background: var(--sun);
+        border: var(--line) solid var(--ink);
+        border-radius: 0 100% 0 100%;
+    }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+    .hero-c .pause-btn { bottom: 4.5rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .bob, .marquee-track, .tile, .name-block { animation: none; }
+    }
+
+    /* ~ Home sections (one proposal for all heroes) */
+    .rainbow {
+        font-weight: 700;
+        text-decoration: none;
+        background:
+            linear-gradient(90deg, var(--pink) 0 20%, var(--sun) 20% 40%, var(--green) 40% 60%, var(--pond) 60% 80%, var(--pink) 80%) left bottom / 100% 0.4em no-repeat;
+        padding-bottom: 0.05em;
+    }
+    .wavy { text-decoration: underline wavy var(--pink); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+
+    .band-heading {
+        padding: var(--space-5) var(--page-gutter);
+        border-block: var(--line) solid var(--c-line);
+        text-align: center;
+    }
+    .band-heading h2 { margin: 0; color: var(--ink); }
+
+    .feat .card-media img { --media-ratio: 4 / 3; }
+    .feat .card { gap: var(--space-4); }
+    .feat h3 { margin: 0; }
+
+    .svc-panel {
+        display: grid;
+        padding: var(--space-6);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+    }
+    .svc-panel .card { box-shadow: none; }
+    .svc-panel h3 { margin: 0; }
+
+    .cta {
+        position: relative;
+        padding: var(--space-7);
+        text-align: center;
+    }
+    .cta .btn { margin-top: var(--space-3); }
+    .card.fill-sun { background: var(--sun); color: var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="pv-bar">
+    <strong>Rebrand home v1</strong>
+    <div class="segmented" role="group" aria-label="Preview theme">
+        <button type="button" data-pv-theme="light" aria-pressed="true">Light</button>
+        <button type="button" data-pv-theme="dark" aria-pressed="false">Dark</button>
+    </div>
+    <a href="#hero-a">Hero A</a>
+    <a href="#hero-b">Hero B</a>
+    <a href="#hero-c">Hero C</a>
+    <a href="#sections">Home sections</a>
+</div>
+
+<div class="pv-title">
+    <p class="label">Part 1</p>
+    <h1>Home hero: three directions</h1>
+    <p>Pick one (or mix parts). Copy is unchanged: your name and the tagline. Everything that moves has a pause button and stays still under reduced motion.</p>
+</div>
+
+<!-- Hero A -->
+<div class="pv-note" id="hero-a"><strong>A · Poster.</strong> A full-width pond wave band with your name on a tilted white poster card (text never sits on the pattern). "Harris" sits on a pink pill like "Creative" in the logo. Flat stickers (petal, half-sun, dot, sparkle) bob around it.</div>
+<section class="hero hero-a fill-pond pattern-waves" id="heroA" aria-labelledby="ha-title">
+    <span class="shape shape-petal bob" style="top: 12%; left: 9%; --d: 4.5s; --r2: 10deg" aria-hidden="true"></span>
+    <span class="shape shape-sun bob" style="bottom: 14%; left: 14%; --d: 5s; --r2: -6deg" aria-hidden="true"></span>
+    <span class="shape shape-dot bob" style="top: 16%; right: 13%; --d: 3.6s" aria-hidden="true"></span>
+    <span class="shape shape-star bob" style="bottom: 18%; right: 9%; --d: 4.2s; --r2: 20deg" aria-hidden="true"></span>
+    <span class="shape shape-star bob" style="top: 46%; left: 4%; --d: 3.2s; --r2: -15deg; width: 34px; height: 34px" aria-hidden="true"></span>
+    <div class="hero-a-card">
+        <h1 id="ha-title"><span>Hana</span> <span class="pink-pill">Harris</span></h1>
+        <p class="tagline">I've been around every corner of the digital design block!</p>
+    </div>
+    <button class="pause-btn" type="button" aria-pressed="false" aria-label="Pause animation" data-pv-pause="heroA">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+    </button>
+</section>
+
+<!-- Hero B -->
+<div class="pv-note" id="hero-b"><strong>B · Name blocks.</strong> Your name as two big colored blocks that drop in, with the tagline under them. On the right, the brand's scrolling word columns, with each word on a colored pill. On phones the columns move under the name.</div>
+<section class="hero hero-b" id="heroB" aria-labelledby="hb-title">
+    <div class="hero-b-inner">
+        <div>
+            <h1 id="hb-title"><span class="name-block">Hana</span><span class="name-block">Harris</span></h1>
+            <p class="tagline">I've been around every corner of the digital design block!</p>
+        </div>
+        <div class="word-columns hero-b-words" aria-hidden="true">
+            <div class="word-column"><ul class="word-track">
+                <li><span>fun</span></li><li><span>colorful</span></li><li><span>playful</span></li><li><span>welcome</span></li>
+                <li><span>fun</span></li><li><span>colorful</span></li><li><span>playful</span></li><li><span>welcome</span></li>
+            </ul></div>
+            <div class="word-column"><ul class="word-track">
+                <li><span>yours</span></li><li><span>clear</span></li><li><span>accessible</span></li><li><span>easy</span></li>
+                <li><span>yours</span></li><li><span>clear</span></li><li><span>accessible</span></li><li><span>easy</span></li>
+            </ul></div>
+            <div class="word-column hide-sm"><ul class="word-track">
+                <li><span>playful</span></li><li><span>easy</span></li><li><span>fun</span></li><li><span>clear</span></li>
+                <li><span>playful</span></li><li><span>easy</span></li><li><span>fun</span></li><li><span>clear</span></li>
+            </ul></div>
+        </div>
+    </div>
+    <button class="pause-btn" type="button" aria-pressed="false" aria-label="Pause animation" data-pv-pause="heroB">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+    </button>
+</section>
+
+<!-- Hero C -->
+<div class="pv-note" id="hero-c"><strong>C · Letter tiles.</strong> A sun-yellow stage with your name spelled in tiles that tumble in one by one and wiggle when you hover them. The tagline sits in a speech bubble, and a pink marquee of brand words runs along the bottom. "Hana" and "Harris" each keep their own line on small screens. Stays sun yellow in dark mode.</div>
+<section class="hero hero-c" id="heroC" aria-labelledby="hc-title">
+    <h1 id="hc-title" aria-label="Hana Harris">
+        <span class="tiles" aria-hidden="true">
+            <span class="tile-word">
+                <span class="tile" style="--i: 0">H</span><span class="tile" style="--i: 1">a</span><span class="tile" style="--i: 2">n</span><span class="tile" style="--i: 3">a</span>
+            </span>
+            <span class="tile-word">
+                <span class="tile" style="--i: 5">H</span><span class="tile" style="--i: 6">a</span><span class="tile" style="--i: 7">r</span><span class="tile" style="--i: 8">r</span><span class="tile" style="--i: 9">i</span><span class="tile" style="--i: 10">s</span>
+            </span>
+        </span>
+    </h1>
+    <p class="bubble">I've been around every corner of the digital design block!</p>
+    <div class="marquee" aria-hidden="true">
+        <ul class="marquee-track">
+            <li>fun</li><li>colorful</li><li>playful</li><li>welcome</li><li>yours</li><li>clear</li><li>accessible</li><li>easy</li>
+            <li>fun</li><li>colorful</li><li>playful</li><li>welcome</li><li>yours</li><li>clear</li><li>accessible</li><li>easy</li>
+            <li>fun</li><li>colorful</li><li>playful</li><li>welcome</li><li>yours</li><li>clear</li><li>accessible</li><li>easy</li>
+            <li>fun</li><li>colorful</li><li>playful</li><li>welcome</li><li>yours</li><li>clear</li><li>accessible</li><li>easy</li>
+        </ul>
+    </div>
+    <button class="pause-btn" type="button" aria-pressed="false" aria-label="Pause animation" data-pv-pause="heroC">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+    </button>
+</section>
+
+<div class="pv-title" id="sections">
+    <p class="label">Part 2</p>
+    <h1>The rest of the home page</h1>
+    <p>One proposal; it works under any of the heroes. Section headings sit on colored bands that rotate through the palette.</p>
+</div>
+
+<!-- About blurb -->
+<section class="section">
+    <div class="container split split-wide-left">
+        <div class="stack">
+            <p>Hello and welcome! I'm Hana, a black freelance techical designer based in the greater Detroit area!</p>
+            <p>I love working with clients who love <span class="wavy">playful</span> designs and <span class="rainbow">colorful expression!</span></p>
+            <p>I help people like you bring their dream designs to life in an efficient, accessible, and fun manner!</p>
+            <p><b>Take the first step below!</b></p>
+            <div><a class="btn" href="#">View my Portfolio!</a></div>
+        </div>
+        <div class="frame frame-block frame-block-sun">
+            <img src="../../../../devStuff/design/art/SunriseFan.svg" alt="" style="background: var(--white)">
+        </div>
+    </div>
+    <p class="container small" style="margin-top: var(--space-5)">The sunrise piece fills the old Coming Soon spot once you've added its glass effect.</p>
+</section>
+
+<div class="band-heading fill-pink"><h2>Some cool stuff I'm doing lately!</h2></div>
+
+<section class="section feat">
+    <div class="container grid pop-in">
+        <article class="card">
+            <div class="card-media"><img src="../../../../assets/AppPortfolio/everyday/somori/PresentationBackgroudWithText.webp" alt="A decorative image of 'somori' a unique app deisnged to help hard workers take a break when needed."></div>
+            <ul class="tags"><li class="tag tag-pond">App</li></ul>
+            <h3>Somori</h3>
+            <div class="card-action"><a class="btn btn-secondary" href="#">See Project Page</a></div>
+        </article>
+        <article class="card">
+            <div class="card-media"><img src="../../../../assets/AppPortfolio/everyday/AGAIN!/Again!DisplayCaseGraphic.webp" alt="An official graphic for the app AGAIN!"></div>
+            <ul class="tags"><li class="tag tag-pond">App</li></ul>
+            <h3>AGAIN!</h3>
+            <div class="card-action"><a class="btn btn-secondary" href="#">See Project Page</a></div>
+        </article>
+        <article class="card">
+            <div class="card-media"><img src="../../../../assets/DisplayScreenshots/IWYR.webp" alt="Screenshots of many pages of I Wish You Roses, one of Hana's favorite personal projects!" style="object-position: top"></div>
+            <ul class="tags"><li class="tag tag-green">Website</li></ul>
+            <h3>I Wish You Roses</h3>
+            <div class="card-action"><a class="btn btn-secondary" href="#">See The Site!</a></div>
+        </article>
+    </div>
+    <p class="container small" style="margin-top: var(--space-5)">The type tags (App, Website) are new labels, not new copy; drop them if you'd rather not.</p>
+</section>
+
+<div class="band-heading fill-green"><h2>Here's what I can offer you!</h2></div>
+
+<section class="section">
+    <div class="container stack stack-lg">
+        <div class="grid">
+            <div class="svc-panel fill-green pattern-dots">
+                <div class="card">
+                    <h3>Website Development</h3>
+                    <p>In the age of tech, one of the best ways to find your audience is through a website that defines you and your company! Commission a website today to extend your reach far beyond your competitors.</p>
+                </div>
+            </div>
+            <div class="svc-panel fill-pond pattern-waves">
+                <div class="card">
+                    <h3>Brand Design</h3>
+                    <p>Let's take a step back. If you're looking for a web designer that can do it all, you've come to the right place! Why outsource when you can get yourself hooked up with a meaningful and eyecatching brand and website from the same person.</p>
+                </div>
+            </div>
+            <div class="svc-panel fill-sun pattern-dots">
+                <div class="card">
+                    <h3>3D Art</h3>
+                    <p>Or... Maybe you're interested in having a 3D model or art piece made for your project? I'm a believer in utilizing as many mediums as possible to tell a story, so I can help you out with this as well.</p>
+                </div>
+            </div>
+        </div>
+        <div class="cluster cluster-center"><a class="btn btn-highlight" href="#">Find Out More</a></div>
+    </div>
+    <p class="container small" style="margin-top: var(--space-5)">Your approved service patterns (web, brand, 3D) replace the plain dots and waves here when the page is built.</p>
+</section>
+
+<section class="section">
+    <div class="container container-narrow">
+        <div class="card cta fill-sun">
+            <span class="shape shape-petal" style="top: -24px; left: -20px; width: 48px; height: 48px" aria-hidden="true"></span>
+            <h2>Ready to bring your vision to life?</h2>
+            <p class="center">Whether you've got a fully fleshed out idea or just a spark of imagination, I'd love to help you turn it into something more tangible! Let's chat about your project and figure out the best way to make it come to life!</p>
+            <div><a class="btn" href="#">Let's Work Together!</a></div>
+        </div>
+    </div>
+</section>
+
+<div style="height: 4rem"></div>
+
+<script>
+    const pvRoot = document.documentElement;
+    const pvSet = mode => {
+        pvRoot.dataset.theme = mode;
+        document.querySelectorAll('[data-pv-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pvTheme === mode)));
+    };
+    document.querySelectorAll('[data-pv-theme]').forEach(b => b.addEventListener('click', () => pvSet(b.dataset.pvTheme)));
+    pvSet('light');
+
+    document.querySelectorAll('[data-pv-pause]').forEach(btn => {
+        const target = document.getElementById(btn.dataset.pvPause);
+        btn.addEventListener('click', () => {
+            const paused = btn.getAttribute('aria-pressed') !== 'true';
+            btn.setAttribute('aria-pressed', String(paused));
+            btn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+            target.toggleAttribute('data-paused', paused);
+        });
+    });
+</script>
+</body>
+</html>

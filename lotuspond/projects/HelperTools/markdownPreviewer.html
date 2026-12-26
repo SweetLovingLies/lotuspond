@@ -2,696 +2,436 @@
 <html lang="en">
 
 <head>
+    <!-- stamp:head -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Markdown Previewer</title>
-
+    <meta name="author" content="Hana Harris">
+    <script>(function (h) { var t, a = {}, f; try { t = localStorage.getItem('lpc-theme'); a = JSON.parse(localStorage.getItem('lpc-a11y')) || {}; } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; h.dataset.theme = h.dataset.forceTheme || t; ['cv', 'contrast', 'motion', 'font', 'cursor', 'pond'].forEach(function (k) { if (a[k]) h.dataset[k] = a[k]; }); if (a.text) h.style.setProperty('--text-scale', a.text); f = { atkinson: 'Atkinson+Hyperlegible:wght@400;700', lexend: 'Lexend:wght@400;700' }[a.font]; if (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; document.head.appendChild(l); } })(document.documentElement);</script>
+    <link rel="icon" type="image/svg+xml" href="../../assets/Branding/LPC-logomark-light.svg">
+    <link rel="icon" type="image/png" sizes="512x512" href="../../assets/Branding/LPC-logomark-light-512.png">
+    <link rel="apple-touch-icon" href="../../assets/Branding/LPC-logomark-light-512.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="../../css/tokens.css" rel="stylesheet">
+    <link href="../../css/base.css" rel="stylesheet">
+    <link href="../../css/layout.css" rel="stylesheet">
+    <link href="../../css/components.css" rel="stylesheet">
+    <link href="../../css/patterns.css" rel="stylesheet">
+    <link href="../../css/site.css" rel="stylesheet">
+    <link href="../../css/a11y.css" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+    <script src="../../js/site.js" defer></script>
+    <!-- /stamp:head -->
+    <title>Markdown Previewer | Lotus Pond Creative</title>
+    <meta name="description" content="Load a .md file (or paste text) and see it rendered live, right in the browser.">
+    <meta property="og:title" content="Markdown Previewer | Lotus Pond Creative">
+    <meta property="og:description" content="Load a .md file (or paste text) and see it rendered live, right in the browser.">
+    <meta property="og:image" content="https://lotuspondcreative.com/assets/Branding/LPC-horizontal-light-2400.png">
+    <meta property="og:url" content="https://lotuspondcreative.com/projects/HelperTools/markdownPreviewer.html">
+    <link href="../../css/tools.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-
-    <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            padding: 40px 20px;
-            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-            background-color: #fdf6e3;
-            color: #202020;
-        }
-
-        h1 {
-            text-align: center;
-            margin: 0 0 5px;
-        }
-
-        .subtitle {
-            text-align: center;
-            margin: 0 0 30px;
-            color: #555;
-        }
-
-        .wrapper {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        .toolbar {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-        }
-
-        .toolbar button,
-        .toolbar label.file-button {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 8px;
-            background-color: #ffbbde;
-            font-weight: bold;
-            font: inherit;
-            cursor: pointer;
-        }
-
-        .toolbar button:hover,
-        .toolbar label.file-button:hover {
-            background-color: #ff96cc;
-        }
-
-        .toolbar button.active {
-            background-color: #d46fa3;
-            color: white;
-        }
-
-        .toolbar input[type="file"] {
-            display: none;
-        }
-
-        .file-name {
-            color: #555;
-            font-size: 0.9em;
-        }
-
-        .panes {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            height: 70vh;
-        }
-
-        .panes[hidden] {
-            /* .panes sets display:grid below, which otherwise beats the
-               browser's default [hidden]{display:none} at equal specificity
-               since author styles win cascade ties over UA styles. */
-            display: none;
-        }
-
-        .panes.source-hidden {
-            grid-template-columns: 1fr;
-        }
-
-        .panes.source-hidden #sourcePanel {
-            display: none;
-        }
-
-        @media (max-width: 900px) {
-            .panes {
-                grid-template-columns: 1fr;
-                height: auto;
-            }
-
-            #source,
-            #preview {
-                height: 60vh;
-            }
-        }
-
-        .panel {
-            background: white;
-            border-radius: 14px;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .panel-label {
-            padding: 10px 16px;
-            font-weight: bold;
-            font-size: 0.85em;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            color: #555;
-            background-color: #f4f0e0;
-            border-bottom: 1px solid #eee;
-        }
-
-        #source {
-            flex: 1;
-            width: 100%;
-            border: none;
-            resize: none;
-            padding: 16px;
-            font-family: "Cascadia Code", Consolas, monospace;
-            font-size: 0.9em;
-            outline: none;
-        }
-
-        #preview {
-            flex: 1;
-            padding: 16px 24px;
-            overflow-y: auto;
-            line-height: 1.6;
-        }
-
-        #preview h1,
-        #preview h2,
-        #preview h3 {
-            margin-top: 1.2em;
-        }
-
-        #preview h1:first-child,
-        #preview h2:first-child,
-        #preview h3:first-child {
-            margin-top: 0;
-        }
-
-        #preview code {
-            background-color: #f4f0e0;
-            padding: 2px 5px;
-            border-radius: 4px;
-            font-size: 0.9em;
-        }
-
-        #preview pre code {
-            display: block;
-            padding: 12px;
-            overflow-x: auto;
-        }
-
-        #preview blockquote {
-            margin: 0;
-            padding: 4px 16px;
-            border-left: 4px solid #ffbbde;
-            color: #555;
-        }
-
-        #preview a {
-            color: #227fab;
-        }
-
-        #preview input[type="checkbox"] {
-            margin-right: 6px;
-        }
-
-        .drop-hint {
-            text-align: center;
-            color: #999;
-            margin-top: 60px;
-        }
-
-        /* ---------- Book View ---------- */
-
-        .book-wrap {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .book-wrap[hidden] {
-            display: none;
-        }
-
-        .book-toolbar {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .page-nav {
-            border: none;
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background-color: #ffbbde;
-            font-size: 1.3em;
-            line-height: 1;
-            cursor: pointer;
-            color: #4a2e1c;
-        }
-
-        .page-nav:hover:not(:disabled) {
-            background-color: #ff96cc;
-        }
-
-        .page-nav:disabled {
-            opacity: 0.35;
-            cursor: default;
-        }
-
-        #sectionJump {
-            font: inherit;
-            padding: 8px 12px;
-            border-radius: 8px;
-            border: 1px solid #d8cdb0;
-            background: #fffaf0;
-            max-width: 46vw;
-        }
-
-        .page-counter {
-            color: #6b5a3f;
-            font-size: 0.9em;
-            min-width: 90px;
-            text-align: center;
-        }
-
-        .book-viewport {
-            width: min(760px, 92vw);
-            perspective: 2400px;
-        }
-
-        .book {
-            position: relative;
-            width: 100%;
-            height: min(72vh, 620px);
-            border-radius: 6px 10px 10px 6px;
-        }
-
-        .book::before {
-            /* spine shadow, gives the page stack a bound-book feel */
-            content: "";
-            position: absolute;
-            top: 2%;
-            bottom: 2%;
-            left: -10px;
-            width: 22px;
-            background: linear-gradient(to right, rgba(74, 46, 28, 0.35), rgba(74, 46, 28, 0));
-            filter: blur(2px);
-            border-radius: 10px;
-            z-index: 0;
-        }
-
-        .page-surface {
-            position: absolute;
-            inset: 0;
-            overflow-y: auto;
-            padding: clamp(20px, 4vw, 46px);
-            background:
-                radial-gradient(ellipse at top left, rgba(255, 255, 255, 0.5), transparent 60%),
-                linear-gradient(155deg, #fbf3dd 0%, #f3e6c1 60%, #ecdcae 100%);
-            border: 1px solid #d9c79c;
-            border-radius: 6px 10px 10px 6px;
-            box-shadow: 0 10px 30px rgba(74, 46, 28, 0.25), inset 0 0 40px rgba(120, 90, 40, 0.08);
-            font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
-            color: #3a2c18;
-            line-height: 1.65;
-            transform: rotateY(0deg);
-            transform-style: preserve-3d;
-            backface-visibility: hidden;
-            transition: transform 0.75s cubic-bezier(0.645, 0.045, 0.355, 1);
-        }
-
-        .page-back {
-            z-index: 1;
-        }
-
-        .page-front {
-            z-index: 2;
-        }
-
-        .page-surface h1 {
-            font-size: 1.5em;
-            text-align: left;
-            color: #7a3b1e;
-            border-bottom: 2px solid #d9b98a;
-            padding-bottom: 0.3em;
-            margin-top: 0;
-        }
-
-        .page-surface h2 {
-            color: #7a3b1e;
-            font-size: 1.15em;
-        }
-
-        .page-surface blockquote {
-            margin: 1em 0;
-            padding: 0.4em 1em;
-            border-left: 3px solid #b5854a;
-            background: rgba(181, 133, 74, 0.08);
-            font-style: italic;
-            color: #5a4423;
-        }
-
-        .page-surface code {
-            background: rgba(120, 90, 40, 0.12);
-            padding: 2px 5px;
-            border-radius: 4px;
-        }
-
-        .page-surface hr {
-            position: relative;
-            border: none;
-            height: 1px;
-            margin: 1.8em 0;
-            /* Two separate gradient segments (each fading to transparent
-               before reaching center) instead of one continuous line plus a
-               flat-color patch to mask the middle -- a flat patch can never
-               match the page's own gradient background exactly, so it always
-               shows a seam. Leaving a genuine transparent gap lets the real
-               page background show through underneath the diamond instead. */
-            background:
-                linear-gradient(to right, transparent, #b5854a 60%) left / 46% 100% no-repeat,
-                linear-gradient(to left, transparent, #b5854a 60%) right / 46% 100% no-repeat;
-            /* Browsers' own default UA stylesheet gives <hr> `overflow: hidden`
-               (left over from its classic beveled-line rendering). Since this
-               hr is only 1px tall and is also the containing block for the
-               diamond below (position: relative), that inherited overflow:
-               hidden was clipping the diamond down to whatever sliver crossed
-               this 1px band -- which is exactly the stray dash fragments seen
-               instead of a full diamond. */
-            overflow: visible;
-        }
-
-        .page-surface hr::after {
-            /* The actual diamond mark, drawn as a rotated square rather than
-               a text glyph -- a dingbat character like U+2756 isn't in every
-               font's coverage, and an unsupported glyph renders as blank
-               space rather than a visible fallback box, which is what was
-               happening before. z-index forces it above ::before explicitly
-               rather than relying on generated-content paint order. */
-            content: "";
-            position: absolute;
-            z-index: 30;
-            left: 50%;
-            top: 50%;
-            width: 11px;
-            height: 11px;
-            aspect-ratio: 1;
-            background: #b5854a;
-            border: 1px solid #8a5f2f;
-            transform: translate(-50%, -50%) rotate(45deg);
-        }
-
-        .page-surface .cover-page {
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-        }
-
-        .page-surface .cover-page h1 {
-            border: none;
-            font-size: 2em;
-        }
-
-        .click-zone {
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            width: 15%;
-            z-index: 3;
-            cursor: pointer;
-        }
-
-        .click-zone-left {
-            left: 0;
-        }
-
-        .click-zone-right {
-            right: 0;
-        }
-
-        .book-empty[hidden] {
-            display: none;
-        }
-
-        .book-empty {
-            width: min(760px, 92vw);
-            height: min(72vh, 620px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            color: #8a7a5c;
-            font-family: Georgia, serif;
-            font-size: 1.1em;
-            border: 2px dashed #d9c79c;
-            border-radius: 10px;
-            padding: 20px;
-        }
-    </style>
 </head>
 
 <body>
-    <h1>Markdown Previewer</h1>
-    <p class="subtitle">Load a .md file (or paste text) and see it rendered live, right in the browser.</p>
+    <!-- stamp:icons -->
+    <svg class="kicon-sprite" width="0" height="0" aria-hidden="true">
+        <symbol overflow="visible" id="k-sparkle" viewBox="0 0 24 24"><path fill="currentColor" vector-effect="non-scaling-stroke" d="m21.45 11.11l-3-1.5l-2.68-1.34l-.03-.03l-1.34-2.68l-1.5-3c-.34-.68-1.45-.68-1.79 0l-1.5 3l-1.34 2.68l-.03.03l-2.68 1.34l-3 1.5c-.34.17-.55.52-.55.89s.21.72.55.89l3 1.5l2.68 1.34l.03.03l1.34 2.68l1.5 3c.17.34.52.55.89.55s.72-.21.89-.55l1.5-3l1.34-2.68l.03-.03l2.68-1.34l3-1.5c.34-.17.55-.52.55-.89s-.21-.72-.55-.89Z"/></symbol>
+        <symbol overflow="visible" id="k-lotus" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M245.83 121.63a15.53 15.53 0 0 0-9.52-7.33a73.6 73.6 0 0 0-22.17-2.22c4-19.85 1-35.55-2-44.86a16.17 16.17 0 0 0-18.8-10.88a85.5 85.5 0 0 0-28.55 12.12a94.6 94.6 0 0 0-27.11-33.25a16.05 16.05 0 0 0-19.26 0a94.6 94.6 0 0 0-27.16 33.25a85.5 85.5 0 0 0-28.55-12.12a16.14 16.14 0 0 0-18.79 10.88c-3 9.31-6 25-2.06 44.86a73.6 73.6 0 0 0-22.17 2.22a15.53 15.53 0 0 0-9.52 7.33a16 16 0 0 0-1.6 12.26c3.39 12.58 13.8 36.49 45.33 55.33S113.13 208 128.05 208s42.67 0 74-18.78c31.53-18.84 41.94-42.75 45.33-55.33a16 16 0 0 0-1.55-12.26"/></symbol>
+        <symbol overflow="visible" id="k-flower" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M210.35 129.36c-.81-.47-1.7-.92-2.62-1.36c.92-.44 1.81-.89 2.62-1.36a40 40 0 1 0-40-69.28c-.81.47-1.65 1-2.48 1.59c.08-1 .13-2 .13-3a40 40 0 0 0-80 0c0 .94 0 1.94.13 3c-.83-.57-1.67-1.12-2.48-1.59a40 40 0 1 0-40 69.28c.81.47 1.7.92 2.62 1.36c-.92.44-1.81.89-2.62 1.36a40 40 0 1 0 40 69.28c.81-.47 1.65-1 2.48-1.59c-.08 1-.13 2-.13 2.95a40 40 0 0 0 80 0c0-.94-.05-1.94-.13-2.95c.83.57 1.67 1.12 2.48 1.59a39.8 39.8 0 0 0 19.94 5.36a40.4 40.4 0 0 0 10.42-1.38a40 40 0 0 0 9.64-73.28Z"/></symbol>
+        <symbol overflow="visible" id="k-heart" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M240 102c0 70-103.79 126.66-108.21 129a8 8 0 0 1-7.58 0C119.79 228.66 16 172 16 102a62.07 62.07 0 0 1 62-62c20.65 0 38.73 8.88 50 23.89C139.27 48.88 157.35 40 178 40a62.07 62.07 0 0 1 62 62"/></symbol>
+    </svg>
+    <!-- /stamp:icons -->
 
-    <div class="wrapper">
-        <div class="toolbar">
-            <label class="file-button" for="fileInput">Open .md File</label>
-            <input type="file" id="fileInput" accept=".md,.markdown,text/markdown,text/plain">
-            <button type="button" id="clearBtn">Clear</button>
-            <button type="button" id="toggleSourceBtn">Hide Source</button>
-            <button type="button" id="bookViewBtn">📖 Book View</button>
-            <span class="file-name" id="fileName"></span>
-        </div>
-
-        <div class="panes" id="dropZone">
-            <div class="panel" id="sourcePanel">
-                <div class="panel-label">Source</div>
-                <textarea id="source" placeholder="Paste markdown here, or open/drag a .md file in..."></textarea>
-            </div>
-            <div class="panel">
-                <div class="panel-label">Preview</div>
-                <div id="preview">
-                    <p class="drop-hint">Nothing to preview yet — open a file or start typing!</p>
+    <!-- stamp:header -->
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="site-logo" href="../../index.html" aria-label="Lotus Pond Creative, home">
+                <img class="logo-light" src="../../assets/Branding/LPC-horizontal-light.svg" alt="" width="282" height="78">
+                <img class="logo-dark" src="../../assets/Branding/LPC-horizontal-dark.svg" alt="" width="282" height="78">
+            </a>
+            <button class="btn btn-secondary nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="3" rx="1.5"/><rect x="3.5" y="10.5" width="17" height="3" rx="1.5"/><rect x="3.5" y="16" width="17" height="3" rx="1.5"/></svg>
+                <span data-nav-label>Menu</span>
+            </button>
+            <div class="site-menu" id="site-menu">
+                <nav class="site-nav" aria-label="Main">
+                    <ul class="site-nav-links">
+                        <li><a href="../../index.html">Home</a></li>
+                        <li><a href="../../about.html">About</a></li>
+                        <li><a href="../../portfolio.html" aria-current="page">Portfolio</a></li>
+                        <li><a href="../../services.html">Services</a></li>
+                        <li><a href="../../contact.html">Contact</a></li>
+                    </ul>
+                </nav>
+                <div class="site-nav-actions">
+                    <div class="a11y" data-a11y>
+                        <button class="a11y-btn" type="button" aria-label="Accessibility settings" aria-expanded="false" aria-controls="a11y-panel" data-a11y-toggle>
+                            <iconify-icon icon="mdi:human" width="28" height="28" aria-hidden="true"></iconify-icon>
+                        </button>
+                        <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
+                            <div class="a11y-head">
+                                <svg class="kicon k-white" aria-hidden="true"><use href="#k-sparkle"/></svg>
+                                <div>
+                                    <h2 id="a11y-title">Make it comfy</h2>
+                                    <p>Accessibility settings, saved on this device.</p>
+                                </div>
+                                <button class="a11y-close" type="button" aria-label="Close accessibility settings" data-a11y-close>
+                                    <iconify-icon icon="mdi:close" width="22" height="22" aria-hidden="true"></iconify-icon>
+                                </button>
+                            </div>
+                            <div class="a11y-body">
+                                <section class="a11y-section">
+                                    <h3>Size</h3>
+                                    <div class="steppers">
+                                        <div class="stepper" role="group" aria-labelledby="a11y-text-label">
+                                            <div class="stepper-label" id="a11y-text-label"><iconify-icon icon="mdi:format-size" width="24" height="24" aria-hidden="true"></iconify-icon>Text</div>
+                                            <div class="stepper-row">
+                                                <button class="step-btn" type="button" data-a11y-step="text" data-dir="-1" aria-label="Smaller text"><iconify-icon icon="mdi:minus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                                <output aria-live="polite" data-a11y-out="text">100%</output>
+                                                <button class="step-btn" type="button" data-a11y-step="text" data-dir="1" aria-label="Bigger text"><iconify-icon icon="mdi:plus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                            </div>
+                                        </div>
+                                        <div class="stepper" role="group" aria-labelledby="a11y-cursor-label">
+                                            <div class="stepper-label" id="a11y-cursor-label"><iconify-icon icon="mdi:cursor-default" width="24" height="24" aria-hidden="true"></iconify-icon>Cursor</div>
+                                            <div class="stepper-row">
+                                                <button class="step-btn" type="button" data-a11y-step="cursor" data-dir="-1" aria-label="Smaller cursor"><iconify-icon icon="mdi:minus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                                <output aria-live="polite" data-a11y-out="cursor">100%</output>
+                                                <button class="step-btn" type="button" data-a11y-step="cursor" data-dir="1" aria-label="Bigger cursor"><iconify-icon icon="mdi:plus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                                <fieldset class="a11y-section">
+                                    <legend>Colors</legend>
+                                    <div class="a11y-tiles">
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="" data-note="The Lotus Pond palette." checked><span class="tile-face swatch"><i style="background:#FF6FB1"></i><i style="background:#3FCB82"></i><i style="background:#FFD84D"></i><i style="background:#5CC8E8"></i></span><span class="tile-name">Default</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="deut" data-note="Deuteranopia: for green-weak color blindness."><span class="tile-face swatch"><i style="background:#B08CF4"></i><i style="background:#D6F25A"></i><i style="background:#FE716F"></i><i style="background:#A2F5F0"></i></span><span class="tile-name">Deutan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="prot" data-note="Protanopia: for red-weak color blindness."><span class="tile-face swatch"><i style="background:#BA88F8"></i><i style="background:#E8EC4A"></i><i style="background:#FE7A4F"></i><i style="background:#97F5FA"></i></span><span class="tile-name">Protan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="trit" data-note="Tritanopia: for blue-yellow color blindness."><span class="tile-face swatch"><i style="background:#FF716E"></i><i style="background:#4FE36A"></i><i style="background:#F0CC83"></i><i style="background:#9093FE"></i></span><span class="tile-name">Tritan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="gray" data-note="Grayscale: no color, only shades of gray."><span class="tile-face swatch"><i style="background:#9A9A9A"></i><i style="background:#BDBDBD"></i><i style="background:#E0E0E0"></i><i style="background:#C9C9C9"></i></span><span class="tile-name">Gray</span></label>
+                                    </div>
+                                    <p class="pick-note" aria-live="polite" data-a11y-note>The Lotus Pond palette.</p>
+                                </fieldset>
+                                <fieldset class="a11y-section">
+                                    <legend>Font</legend>
+                                    <div class="a11y-tiles a11y-tiles-4">
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="" checked><span class="tile-face"><span class="font-face" style="font-family: 'Space Grotesk', sans-serif">Aa</span></span><span class="tile-name">Default</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="atkinson"><span class="tile-face"><span class="font-face" style="font-family: 'Atkinson Hyperlegible', sans-serif">Aa</span></span><span class="tile-name" title="Atkinson Hyperlegible">Atkinson</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="lexend"><span class="tile-face"><span class="font-face" style="font-family: 'Lexend', sans-serif">Aa</span></span><span class="tile-name">Lexend</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="dyslexic"><span class="tile-face"><span class="font-face" style="font-family: 'OpenDyslexic', sans-serif">Aa</span></span><span class="tile-name">Open&shy;Dyslexic</span></label>
+                                    </div>
+                                </fieldset>
+                                <section class="a11y-section">
+                                    <h3>Comfort</h3>
+                                    <div class="a11y-tiles">
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="contrast" data-on="high">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:contrast-circle" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            High contrast
+                                        </button>
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="motion" data-on="reduce">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:motion-pause" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            Reduce motion
+                                        </button>
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="pond" data-on="hide">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:waves" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            Hide the pond
+                                        </button>
+                                    </div>
+                                </section>
+                                <button class="a11y-reset" type="button" data-a11y-reset>
+                                    <iconify-icon icon="mdi:restore" width="20" height="20" aria-hidden="true"></iconify-icon>
+                                    Reset everything
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="theme-toggle">
+                        <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch>
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path fill="none" stroke-width="2.5" d="M12 1.75v2M12 20.25v2M1.75 12h2M20.25 12h2M4.75 4.75l1.4 1.4M17.85 17.85l1.4 1.4M4.75 19.25l1.4-1.4M17.85 6.15l1.4-1.4"/></svg>
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+                            <span class="theme-switch-knob"></span>
+                        </button>
+                    </div>
+                    <a class="btn" href="https://ko-fi.com/lotuspondcreative" target="_blank" rel="noopener noreferrer">Mini-Shop</a>
                 </div>
             </div>
         </div>
+    </header>
+    <!-- /stamp:header -->
 
-        <div class="book-wrap" id="bookWrap" hidden>
-            <div class="book-toolbar">
-                <button type="button" class="page-nav" id="prevPageBtn" aria-label="Previous page">&#8249;</button>
-                <select id="sectionJump" aria-label="Jump to section"></select>
-                <span class="page-counter" id="pageCounter"></span>
-                <button type="button" class="page-nav" id="nextPageBtn" aria-label="Next page">&#8250;</button>
+    <main id="main">
+        <header class="page-hero tool-hero fill-pink pattern-rings">
+            <div class="page-hero-card">
+                <a class="back-link" href="index.html"><iconify-icon icon="mdi:arrow-left" width="18" height="18" aria-hidden="true"></iconify-icon>All helper tools</a>
+                <h1>Markdown Previewer</h1>
+                <p>Load a .md file (or paste text) and see it rendered live, right in the browser.</p>
             </div>
+        </header>
 
-            <div class="book-viewport">
-                <div class="book" id="book" hidden>
-                    <div class="page-surface page-back" id="pageBack"></div>
-                    <div class="page-surface page-front" id="pageFront"></div>
-                    <div class="click-zone click-zone-left" id="clickLeft"></div>
-                    <div class="click-zone click-zone-right" id="clickRight"></div>
+        <section class="tool-main">
+            <div class="container">
+                <div class="md-toolbar">
+                    <input class="visually-hidden" type="file" id="fileInput" accept=".md,.markdown,text/markdown,text/plain" tabindex="-1" aria-hidden="true">
+                    <button class="btn" type="button" id="openBtn"><iconify-icon icon="mdi:folder-open" width="20" height="20" aria-hidden="true"></iconify-icon>Open .md file</button>
+                    <button class="btn btn-secondary" type="button" id="clearBtn"><iconify-icon icon="mdi:eraser" width="20" height="20" aria-hidden="true"></iconify-icon>Clear</button>
+                    <button class="btn btn-secondary" type="button" id="sourceBtn" aria-pressed="true"><iconify-icon icon="mdi:code-tags" width="20" height="20" aria-hidden="true"></iconify-icon>Show source</button>
+                    <span class="file-name" id="fileName"></span>
+                    <div class="segmented" role="group" aria-label="View">
+                        <button type="button" aria-pressed="true" id="editViewBtn">Edit view</button>
+                        <button type="button" aria-pressed="false" id="bookViewBtn">Book view</button>
+                    </div>
                 </div>
-                <div class="book-empty" id="bookEmpty">Open a .md file (or paste text in Edit View) to turn it into a
-                    book.</div>
+
+                <div class="md-panes" id="dropZone">
+                    <div class="card pane md-source">
+                        <label class="pane-label" for="source"><iconify-icon icon="mdi:code-tags" width="18" height="18" aria-hidden="true"></iconify-icon>Source</label>
+                        <textarea class="mono" id="source" aria-describedby="dropHelp"></textarea>
+                    </div>
+                    <div class="card pane">
+                        <h2 class="pane-label" id="previewLabel"><iconify-icon icon="mdi:eye" width="18" height="18" aria-hidden="true"></iconify-icon>Preview</h2>
+                        <div class="md-render prose" id="preview" tabindex="0" role="region" aria-labelledby="previewLabel"></div>
+                    </div>
+                    <p class="visually-hidden" id="dropHelp">Paste markdown here, or drop a .md file on this area.</p>
+                </div>
+
+                <div class="book-wrap" id="bookWrap" hidden>
+                    <div class="book-nav">
+                        <button class="btn btn-secondary icon-btn" type="button" id="prevPageBtn" aria-label="Previous page"><iconify-icon icon="mdi:chevron-left" width="28" height="28" aria-hidden="true"></iconify-icon></button>
+                        <div class="field">
+                            <label for="sectionJump">Jump to</label>
+                            <select class="input" id="sectionJump"></select>
+                        </div>
+                        <span class="page-counter" id="pageCounter" aria-live="polite"></span>
+                        <button class="btn btn-secondary icon-btn" type="button" id="nextPageBtn" aria-label="Next page"><iconify-icon icon="mdi:chevron-right" width="28" height="28" aria-hidden="true"></iconify-icon></button>
+                    </div>
+                    <div class="book-viewport">
+                        <div class="book" id="book" hidden>
+                            <div class="page prose" id="pageBack" aria-hidden="true"></div>
+                            <div class="page page-front prose" id="pageFront" tabindex="0" role="region" aria-label="Book page"></div>
+                            <div class="flip-zone flip-zone-left" id="clickLeft" aria-hidden="true"></div>
+                            <div class="flip-zone flip-zone-right" id="clickRight" aria-hidden="true"></div>
+                        </div>
+                        <div class="book-empty" id="bookEmpty">Open a .md file (or paste text in Edit view) to turn it into a book.</div>
+                    </div>
+                    <p class="field-help">Each top-level heading starts a new page. Arrow keys turn pages too.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- stamp:footer nopond -->
+    <footer class="site-footer" data-site-footer>
+        <div class="container site-footer-inner">
+            <div class="site-footer-logo-card">
+                <img class="site-footer-logo" src="../../assets/Branding/LPC-stacked-light.svg" alt="Lotus Pond Creative" width="152" height="170">
+                <img class="site-footer-logo site-footer-logo-hc" src="../../assets/Branding/LPC-stacked-dark.svg" alt="Lotus Pond Creative" width="152" height="170">
+            </div>
+            <div class="site-footer-links">
+                <h2 class="site-footer-title">Not sure yet? Let's connect anyways!</h2>
+                <ul class="site-footer-socials">
+                    <li><a class="site-footer-chip" href="https://www.instagram.com/lotuspond.creative"><iconify-icon icon="mdi:instagram" width="24" height="24" aria-hidden="true"></iconify-icon>Instagram</a></li>
+                    <li><a class="site-footer-chip" href="https://www.linkedin.com/in/morgan-harris-51a968281/"><iconify-icon icon="mdi:linkedin" width="24" height="24" aria-hidden="true"></iconify-icon>LinkedIn</a></li>
+                    <li><a class="site-footer-chip" href="https://github.com/sweetlovinglies"><iconify-icon icon="mdi:github" width="24" height="24" aria-hidden="true"></iconify-icon>Github</a></li>
+                    <li><a class="site-footer-chip" href="mailto:LotusPondCreative@gmail.com"><iconify-icon icon="ic:round-mail" width="24" height="24" aria-hidden="true"></iconify-icon>LotusPondCreative@gmail.com</a></li>
+                </ul>
             </div>
         </div>
-    </div>
+    </footer>
+    <!-- /stamp:footer -->
 
     <script>
-        const source = document.getElementById('source');
-        const preview = document.getElementById('preview');
-        const fileInput = document.getElementById('fileInput');
-        const fileName = document.getElementById('fileName');
-        const clearBtn = document.getElementById('clearBtn');
-        const dropZone = document.getElementById('dropZone');
-        const toggleSourceBtn = document.getElementById('toggleSourceBtn');
-        const bookViewBtn = document.getElementById('bookViewBtn');
-        const bookWrap = document.getElementById('bookWrap');
-        const book = document.getElementById('book');
-        const bookEmpty = document.getElementById('bookEmpty');
-        const pageBack = document.getElementById('pageBack');
-        const pageFront = document.getElementById('pageFront');
-        const clickLeft = document.getElementById('clickLeft');
-        const clickRight = document.getElementById('clickRight');
-        const prevPageBtn = document.getElementById('prevPageBtn');
-        const nextPageBtn = document.getElementById('nextPageBtn');
-        const pageCounter = document.getElementById('pageCounter');
-        const sectionJump = document.getElementById('sectionJump');
+        (() => {
+            const $ = id => document.getElementById(id);
+            const source = $('source');
+            const preview = $('preview');
+            const dropZone = $('dropZone');
+            const fileInput = $('fileInput');
+            const fileName = $('fileName');
+            const sourceBtn = $('sourceBtn');
+            const editViewBtn = $('editViewBtn');
+            const bookViewBtn = $('bookViewBtn');
+            const bookWrap = $('bookWrap');
+            const book = $('book');
+            const bookEmpty = $('bookEmpty');
+            const pageFront = $('pageFront');
+            const pageBack = $('pageBack');
+            const prevPageBtn = $('prevPageBtn');
+            const nextPageBtn = $('nextPageBtn');
+            const sectionJump = $('sectionJump');
+            const pageCounter = $('pageCounter');
 
-        let inBookView = false;
-        let bookPages = [];
-        let currentPage = 0;
-        let isFlipping = false;
+            let inBookView = false;
+            let bookPages = [];
+            let currentPage = 0;
+            let isFlipping = false;
+            const motionReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
 
-        function render() {
-            const text = source.value;
-            if (!text.trim()) {
-                preview.innerHTML = '<p class="drop-hint">Nothing to preview yet — open a file or start typing!</p>';
-                return;
+            function render() {
+                preview.innerHTML = source.value.trim()
+                    ? marked.parse(source.value)
+                    : '<p class="drop-hint">Nothing to preview yet. Open a file or start typing!</p>';
             }
-            preview.innerHTML = marked.parse(text);
-        }
 
-        function loadFile(file) {
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () => {
-                source.value = reader.result;
-                fileName.textContent = file.name;
+            function loadFile(file) {
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = () => {
+                    source.value = reader.result;
+                    fileName.textContent = file.name;
+                    render();
+                    if (inBookView) rebuildBook();
+                };
+                reader.readAsText(file);
+            }
+
+            source.addEventListener('input', render);
+            $('openBtn').addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', () => loadFile(fileInput.files[0]));
+
+            $('clearBtn').addEventListener('click', () => {
+                source.value = '';
+                fileName.textContent = '';
                 render();
                 if (inBookView) rebuildBook();
-            };
-            reader.readAsText(file);
-        }
+            });
 
-        source.addEventListener('input', render);
+            sourceBtn.addEventListener('click', () => {
+                const show = sourceBtn.getAttribute('aria-pressed') !== 'true';
+                sourceBtn.setAttribute('aria-pressed', String(show));
+                dropZone.classList.toggle('source-hidden', !show);
+            });
 
-        fileInput.addEventListener('change', () => {
-            loadFile(fileInput.files[0]);
-        });
-
-        clearBtn.addEventListener('click', () => {
-            source.value = '';
-            fileName.textContent = '';
-            render();
-            if (inBookView) rebuildBook();
-        });
-
-        toggleSourceBtn.addEventListener('click', () => {
-            const hidden = dropZone.classList.toggle('source-hidden');
-            toggleSourceBtn.textContent = hidden ? 'Show Source' : 'Hide Source';
-        });
-
-        ['dragenter', 'dragover'].forEach(evt => {
-            dropZone.addEventListener(evt, e => {
+            ['dragenter', 'dragover'].forEach(evt => dropZone.addEventListener(evt, e => e.preventDefault()));
+            dropZone.addEventListener('drop', e => {
                 e.preventDefault();
-                e.stopPropagation();
+                loadFile(e.dataTransfer.files[0]);
             });
-        });
 
-        dropZone.addEventListener('drop', e => {
-            e.preventDefault();
-            e.stopPropagation();
-            const file = e.dataTransfer.files[0];
-            loadFile(file);
-        });
-
-        // ---------- Book View ----------
-
-        // Splits raw markdown into one "page" per top-level (`# `) heading.
-        // Anything before the first H1 becomes the cover page. Deeper
-        // headings (##, ###, ...) stay inside whichever page they fall under
-        // instead of starting a new one.
-        function splitIntoPages(markdown) {
-            const lines = markdown.split(/\r\n|\n/);
-            const raw = [];
-            let current = null;
-
-            for (const line of lines) {
-                const h1 = /^#\s+(.*)/.exec(line);
-                if (h1) {
-                    if (current) raw.push(current);
-                    current = { title: h1[1].trim(), lines: [line] };
-                } else {
-                    if (!current) current = { title: null, lines: [] };
-                    current.lines.push(line);
+            // ~ Book view
+            // One page per top-level (# ) heading. Anything before the first H1 becomes the cover.
+            function splitIntoPages(markdown) {
+                const raw = [];
+                let current = null;
+                for (const line of markdown.split(/\r?\n/)) {
+                    const h1 = /^#\s+(.*)/.exec(line);
+                    if (h1) {
+                        if (current) raw.push(current);
+                        current = { title: h1[1].trim(), lines: [line] };
+                    } else {
+                        if (!current) current = { title: null, lines: [] };
+                        current.lines.push(line);
+                    }
                 }
+                if (current) raw.push(current);
+                return raw
+                    .map(p => ({ title: p.title, markdown: p.lines.join('\n').trim().replace(/\n?-{3,}\s*$/, '').trim() }))
+                    .filter(p => p.markdown.length > 0);
             }
-            if (current) raw.push(current);
 
-            return raw
-                .map(p => {
-                    let text = p.lines.join('\n').trim();
-                    text = text.replace(/\n?-{3,}\s*$/, '').trim(); // drop a trailing --- divider
-                    return { title: p.title, markdown: text };
-                })
-                .filter(p => p.markdown.length > 0);
-        }
+            const pageHTML = page => page.title === null
+                ? `<div class="cover">${marked.parse(page.markdown)}</div>`
+                : marked.parse(page.markdown);
 
-        function renderPageHTML(page) {
-            const html = marked.parse(page.markdown);
-            return page.title === null ? `<div class="cover-page">${html}</div>` : html;
-        }
+            function updatePageChrome() {
+                pageCounter.textContent = bookPages.length ? `Page ${currentPage + 1} of ${bookPages.length}` : '';
+                prevPageBtn.disabled = currentPage <= 0;
+                nextPageBtn.disabled = currentPage >= bookPages.length - 1;
+                sectionJump.value = String(currentPage);
+            }
 
-        function updatePageChrome() {
-            pageCounter.textContent = bookPages.length ? `Page ${currentPage + 1} of ${bookPages.length}` : '';
-            prevPageBtn.disabled = currentPage <= 0;
-            nextPageBtn.disabled = currentPage >= bookPages.length - 1;
-            sectionJump.value = String(currentPage);
-        }
-
-        function populateSectionJump() {
-            sectionJump.innerHTML = '';
-            bookPages.forEach((page, i) => {
-                const opt = document.createElement('option');
-                opt.value = String(i);
-                opt.textContent = `${i + 1}. ${page.title || 'Cover'}`;
-                sectionJump.appendChild(opt);
-            });
-        }
-
-        function rebuildBook() {
-            bookPages = splitIntoPages(source.value);
-            currentPage = 0;
-            isFlipping = false;
-
-            const hasPages = bookPages.length > 0;
-            book.hidden = !hasPages;
-            bookEmpty.hidden = hasPages;
-            prevPageBtn.disabled = true;
-            nextPageBtn.disabled = bookPages.length <= 1;
-            sectionJump.innerHTML = '';
-            pageCounter.textContent = '';
-
-            if (!hasPages) return;
-
-            populateSectionJump();
-            pageFront.style.transition = 'none';
-            pageFront.style.transform = 'rotateY(0deg)';
-            pageFront.innerHTML = renderPageHTML(bookPages[0]);
-            pageBack.innerHTML = '';
-            // Re-enable the transition on the next frame so the reset above
-            // doesn't itself animate.
-            requestAnimationFrame(() => {
-                pageFront.style.transition = '';
-            });
-            updatePageChrome();
-        }
-
-        function flipTo(targetIndex) {
-            if (isFlipping || !bookPages.length) return;
-            if (targetIndex < 0 || targetIndex >= bookPages.length || targetIndex === currentPage) return;
-
-            const direction = targetIndex > currentPage ? 'next' : 'prev';
-            isFlipping = true;
-
-            pageBack.innerHTML = renderPageHTML(bookPages[targetIndex]);
-            pageFront.style.transformOrigin = direction === 'next' ? 'left center' : 'right center';
-
-            // Force layout so the browser registers the origin change before
-            // the transform change, or the flip direction can look wrong.
-            void pageFront.offsetWidth;
-            pageFront.style.transform = direction === 'next' ? 'rotateY(-180deg)' : 'rotateY(180deg)';
-
-            const onDone = () => {
-                pageFront.removeEventListener('transitionend', onDone);
-                pageFront.style.transition = 'none';
-                pageFront.style.transform = 'rotateY(0deg)';
-                pageFront.innerHTML = pageBack.innerHTML;
-                pageBack.innerHTML = '';
-                void pageFront.offsetWidth;
-                pageFront.style.transition = '';
-
-                currentPage = targetIndex;
+            function rebuildBook() {
+                bookPages = splitIntoPages(source.value);
+                currentPage = 0;
                 isFlipping = false;
+                const hasPages = bookPages.length > 0;
+                book.hidden = !hasPages;
+                bookEmpty.hidden = hasPages;
+
+                sectionJump.innerHTML = '';
+                bookPages.forEach((page, i) => {
+                    const opt = document.createElement('option');
+                    opt.value = String(i);
+                    opt.textContent = `${i + 1}. ${page.title || 'Cover'}`;
+                    sectionJump.appendChild(opt);
+                });
+
+                if (!hasPages) {
+                    prevPageBtn.disabled = true;
+                    nextPageBtn.disabled = true;
+                    pageCounter.textContent = '';
+                    return;
+                }
+
+                pageFront.style.transition = 'none';
+                pageFront.style.transform = 'none';
+                pageFront.innerHTML = pageHTML(bookPages[0]);
+                pageBack.innerHTML = '';
+                // Turn the transition back on next frame so the reset itself doesn't animate.
+                requestAnimationFrame(() => { pageFront.style.transition = ''; });
                 updatePageChrome();
-            };
-            pageFront.addEventListener('transitionend', onDone);
-        }
+            }
 
-        prevPageBtn.addEventListener('click', () => flipTo(currentPage - 1));
-        nextPageBtn.addEventListener('click', () => flipTo(currentPage + 1));
-        clickLeft.addEventListener('click', () => flipTo(currentPage - 1));
-        clickRight.addEventListener('click', () => flipTo(currentPage + 1));
-        sectionJump.addEventListener('change', () => flipTo(Number(sectionJump.value)));
+            function flipTo(target) {
+                if (isFlipping || !bookPages.length) return;
+                if (target < 0 || target >= bookPages.length || target === currentPage) return;
+                const forward = target > currentPage;
 
-        document.addEventListener('keydown', e => {
-            if (!inBookView) return;
-            if (e.key === 'ArrowLeft') flipTo(currentPage - 1);
-            if (e.key === 'ArrowRight') flipTo(currentPage + 1);
-        });
+                const finish = () => {
+                    pageFront.style.transition = 'none';
+                    pageFront.style.transform = 'none';
+                    pageFront.innerHTML = pageHTML(bookPages[target]);
+                    pageFront.scrollTop = 0;
+                    pageBack.innerHTML = '';
+                    void pageFront.offsetWidth;
+                    pageFront.style.transition = '';
+                    currentPage = target;
+                    isFlipping = false;
+                    updatePageChrome();
+                };
 
-        bookViewBtn.addEventListener('click', () => {
-            inBookView = !inBookView;
-            dropZone.hidden = inBookView;
-            bookWrap.hidden = !inBookView;
-            bookViewBtn.textContent = inBookView ? '✏️ Edit View' : '📖 Book View';
-            bookViewBtn.classList.toggle('active', inBookView);
-            if (inBookView) rebuildBook();
-        });
+                if (motionReduced()) return finish();
 
-        render();
+                isFlipping = true;
+                pageBack.innerHTML = pageHTML(bookPages[target]);
+                pageFront.style.transformOrigin = forward ? 'left center' : 'right center';
+                // Force layout so the origin change lands before the transform, or the flip can run the wrong way.
+                void pageFront.offsetWidth;
+                pageFront.style.transform = forward ? 'rotateY(-180deg)' : 'rotateY(180deg)';
+                pageFront.addEventListener('transitionend', finish, { once: true });
+            }
+
+            prevPageBtn.addEventListener('click', () => flipTo(currentPage - 1));
+            nextPageBtn.addEventListener('click', () => flipTo(currentPage + 1));
+            $('clickLeft').addEventListener('click', () => flipTo(currentPage - 1));
+            $('clickRight').addEventListener('click', () => flipTo(currentPage + 1));
+            sectionJump.addEventListener('change', () => flipTo(Number(sectionJump.value)));
+
+            document.addEventListener('keydown', e => {
+                if (!inBookView || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+                if (e.key === 'ArrowLeft') flipTo(currentPage - 1);
+                if (e.key === 'ArrowRight') flipTo(currentPage + 1);
+            });
+
+            function setView(bookView) {
+                inBookView = bookView;
+                dropZone.hidden = bookView;
+                bookWrap.hidden = !bookView;
+                sourceBtn.hidden = bookView;
+                editViewBtn.setAttribute('aria-pressed', String(!bookView));
+                bookViewBtn.setAttribute('aria-pressed', String(bookView));
+                if (bookView) rebuildBook();
+            }
+
+            editViewBtn.addEventListener('click', () => setView(false));
+            bookViewBtn.addEventListener('click', () => setView(true));
+
+            render();
+        })();
     </script>
 </body>
 

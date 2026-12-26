@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accessibility panel v1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;700&display=swap" rel="stylesheet">
+<link href="../../../../css/tokens.css" rel="stylesheet">
+<link href="../../../../css/base.css" rel="stylesheet">
+<link href="../../../../css/layout.css" rel="stylesheet">
+<link href="../../../../css/components.css" rel="stylesheet">
+<link href="../../../../css/patterns.css" rel="stylesheet">
+<link href="../../../../css/site.css" rel="stylesheet">
+<style>
+    html, body { height: auto; overflow: auto; }
+    body { padding-bottom: 40px; }
+
+    /* ~ Preview notes */
+    .note-bar { padding: var(--space-4) var(--page-gutter); background: var(--white); color: var(--ink); border-bottom: var(--line) solid var(--ink); font-size: 0.95rem; }
+    .note-bar strong { font-family: var(--font-head); }
+    .note-bar label { margin-left: var(--space-4); font-weight: 700; }
+
+    /* ~ Trigger: a square icon button beside the dark mode switch */
+    .a11y-btn {
+        display: inline-grid;
+        place-items: center;
+        width: var(--tap);
+        height: var(--tap);
+        padding: 0;
+        background: var(--pond);
+        color: var(--ink);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: 4px 4px 0 var(--c-shadow);
+        cursor: pointer;
+    }
+    .a11y-btn svg { width: 26px; height: 26px; }
+    .a11y-btn[aria-expanded="true"] { transform: translate(4px, 4px); box-shadow: none; background: var(--sun); }
+
+    /* ~ Panel: drops down from the header's right edge */
+    .site-nav-actions { position: relative; }
+    .a11y-panel {
+        position: absolute;
+        top: calc(100% + var(--space-4));
+        right: 0;
+        z-index: 120;
+        width: min(26rem, calc(100vw - 2 * var(--page-gutter)));
+        max-height: calc(100vh - 8rem);
+        overflow-y: auto;
+        padding: var(--space-5);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+    }
+    .a11y-panel[hidden] { display: none; }
+    .a11y-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+    .a11y-head h2 { margin: 0; font-size: 1.6rem; }
+    .a11y-head p { margin: var(--space-1) 0 0; font-size: 0.9rem; }
+    .a11y-close { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; background: var(--white); color: var(--ink); border: var(--line) solid var(--ink); border-radius: var(--radius); cursor: pointer; }
+    .a11y-group { margin-top: var(--space-4); padding-top: var(--space-4); border-top: var(--line) dashed var(--c-line); }
+    .a11y-group h3 { margin: 0 0 var(--space-3); font-size: 1.05rem; font-family: var(--font-body); font-weight: 700; }
+    .a11y-step { display: flex; align-items: center; gap: var(--space-3); }
+    .a11y-step output { min-width: 4ch; font-weight: 700; text-align: center; }
+    .a11y-step .btn { min-height: 40px; padding: var(--space-1) var(--space-4); background: var(--white); box-shadow: 4px 4px 0 var(--c-shadow); }
+    .a11y-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    .a11y-row h3 { margin: 0; }
+
+    .cv-list legend { padding: 0; }
+    .cv-list { display: grid; gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+    .cv-option { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-3); border: var(--line) solid transparent; border-radius: var(--radius); cursor: pointer; }
+    .cv-option:has(input:checked) { border-color: var(--c-line); background: var(--paper); color: var(--ink); }
+    .cv-option input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); }
+    .cv-swatches { display: flex; gap: 3px; }
+    .cv-swatches i { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 50%; }
+    .cv-option b { display: block; line-height: 1.2; }
+    .cv-option small { font-size: 0.85rem; }
+
+    .a11y-toggles { display: grid; gap: var(--space-3); }
+    .a11y-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: var(--tap); padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4); background: var(--white); color: var(--ink); border: var(--line) solid var(--ink); border-radius: var(--radius); font: 700 1rem/1.2 var(--font-body); text-align: left; cursor: pointer; }
+    .a11y-toggle .pill { min-width: 3.5em; padding: 2px 10px; border: var(--line) solid var(--ink); border-radius: 999px; font-size: 0.85rem; text-align: center; }
+    .a11y-toggle[aria-pressed="true"] { background: var(--green); }
+    .a11y-toggle[aria-pressed="true"] .pill { background: var(--ink); color: var(--white); }
+    .a11y-reset { margin-top: var(--space-4); width: 100%; background: var(--white); }
+
+    /* ~ Sample page under the header */
+    .sample-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-5); }
+    .sample-cards .card { flex: 0 0 min(15rem, 100%); }
+    .spin-demo { animation: spin 6s linear infinite; }
+    @keyframes spin { to { rotate: 360deg; } }
+
+    /* ~ The settings themselves (these would live in site CSS) */
+    html { font-size: calc(100% * var(--text-scale, 1)); }
+    :root[data-cv="deut"] { --pink: #FD6AB0; --green: #55DC84; --pond: #54CAF4; }
+    :root[data-cv="prot"] { --pink: #FD6CB9; --pond: #82E3EC; }
+    :root[data-cv="trit"] { --green: #59B165; --pond: #80F7FF; }
+    :root[data-cv="gray"] { filter: grayscale(1); }
+    :root[data-contrast="high"] { --line: 4px; --c-muted: var(--c-text); }
+    :root[data-contrast="high"] [class*="pattern-"]::before { opacity: 0; }
+    :root[data-contrast="high"] :focus-visible { outline: 4px solid var(--c-text); outline-offset: 3px; }
+    :root[data-motion="reduce"] *, :root[data-motion="reduce"] *::before, :root[data-motion="reduce"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    :root[data-font="atkinson"] { --font-body: "Atkinson Hyperlegible", system-ui, sans-serif; --font-head: "Atkinson Hyperlegible", system-ui, sans-serif; }
+    :root[data-font="lexend"] { --font-body: "Lexend", system-ui, sans-serif; --font-head: "Lexend", system-ui, sans-serif; }
+    :root[data-font] body { letter-spacing: 0.02em; word-spacing: 0.08em; line-height: 1.7; }
+    .pond-demo { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; height: 22px; background: var(--pond); border-top: 3px solid var(--ink); }
+    :root[data-pond="hide"] .pond-demo { display: none; }
+    :root[data-cursor="2"], :root[data-cursor="2"] * { cursor: var(--cursor-2), auto !important; }
+    :root[data-cursor="3"], :root[data-cursor="3"] * { cursor: var(--cursor-3), auto !important; }
+</style>
+</head>
+<body>
+<div class="note-bar">
+    <strong>Accessibility panel v1.</strong> Everything in the panel works live on this page. It opens from the pond-blue button beside the dark mode switch.
+    <label><input type="checkbox" id="darkPreview"> Dark mode</label>
+</div>
+
+<header class="site-header">
+    <div class="site-header-inner">
+        <a class="site-logo" href="#" aria-label="Lotus Pond Creative, home">
+            <img class="logo-light" src="../../../../assets/Branding/LPC-horizontal-light.svg" alt="" width="282" height="78">
+            <img class="logo-dark" src="../../../../assets/Branding/LPC-horizontal-dark.svg" alt="" width="282" height="78">
+        </a>
+        <div class="site-menu" id="site-menu" style="display: flex">
+            <nav class="site-nav" aria-label="Main">
+                <ul class="site-nav-links">
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">About</a></li>
+                    <li><a href="#" aria-current="page">Portfolio</a></li>
+                    <li><a href="#">Services</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="site-nav-actions">
+                <button class="a11y-btn" type="button" aria-label="Accessibility settings" aria-expanded="true" aria-controls="a11yPanel" id="a11yBtn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2" fill="currentColor" stroke="none"/><path d="M4.5 8.5 12 10l7.5-1.5M12 10v4.5M12 14.5 8.5 21M12 14.5l3.5 6.5"/></svg>
+                </button>
+                <div class="theme-toggle">
+                    <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" id="themeSwitch">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+                        <span class="theme-switch-knob"></span>
+                    </button>
+                </div>
+                <a class="btn" href="#">Mini-Shop</a>
+
+                <div class="a11y-panel" id="a11yPanel" role="dialog" aria-labelledby="a11yTitle">
+                    <div class="a11y-head">
+                        <div>
+                            <h2 id="a11yTitle">Accessibility</h2>
+                            <p>Your choices are saved on this device.</p>
+                        </div>
+                        <button class="a11y-close" type="button" aria-label="Close accessibility settings" id="a11yClose">
+                            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="a11y-group">
+                        <h3 id="textSizeLabel">Text size</h3>
+                        <div class="a11y-step" role="group" aria-labelledby="textSizeLabel">
+                            <button class="btn" type="button" data-step="text" data-dir="-1">Smaller</button>
+                            <output id="textOut" aria-live="polite">100%</output>
+                            <button class="btn" type="button" data-step="text" data-dir="1">Bigger</button>
+                        </div>
+                    </div>
+
+                    <div class="a11y-group">
+                        <h3 id="cursorLabel">Cursor size</h3>
+                        <div class="a11y-step" role="group" aria-labelledby="cursorLabel">
+                            <button class="btn" type="button" data-step="cursor" data-dir="-1">Smaller</button>
+                            <output id="cursorOut" aria-live="polite">100%</output>
+                            <button class="btn" type="button" data-step="cursor" data-dir="1">Bigger</button>
+                        </div>
+                    </div>
+
+                    <div class="a11y-group">
+                        <fieldset class="cv-list">
+                            <legend><h3>Color vision</h3></legend>
+                            <label class="cv-option"><input type="radio" name="cv" value="" checked><span class="cv-swatches"><i style="background:#FF6FB1"></i><i style="background:#3FCB82"></i><i style="background:#FFD84D"></i><i style="background:#5CC8E8"></i></span><span><b>Default colors</b><small>The Lotus Pond palette</small></span></label>
+                            <label class="cv-option"><input type="radio" name="cv" value="deut"><span class="cv-swatches"><i style="background:#FD6AB0"></i><i style="background:#55DC84"></i><i style="background:#FFD84D"></i><i style="background:#54CAF4"></i></span><span><b>Deuteranopia-friendly</b><small>For green-weak color blindness</small></span></label>
+                            <label class="cv-option"><input type="radio" name="cv" value="prot"><span class="cv-swatches"><i style="background:#FD6CB9"></i><i style="background:#3FCB82"></i><i style="background:#FFD84D"></i><i style="background:#82E3EC"></i></span><span><b>Protanopia-friendly</b><small>For red-weak color blindness</small></span></label>
+                            <label class="cv-option"><input type="radio" name="cv" value="trit"><span class="cv-swatches"><i style="background:#FF6FB1"></i><i style="background:#59B165"></i><i style="background:#FFD84D"></i><i style="background:#80F7FF"></i></span><span><b>Tritanopia-friendly</b><small>For blue-yellow color blindness</small></span></label>
+                            <label class="cv-option"><input type="radio" name="cv" value="gray"><span class="cv-swatches"><i style="background:#999"></i><i style="background:#bbb"></i><i style="background:#ddd"></i><i style="background:#c4c4c4"></i></span><span><b>Grayscale</b><small>No color, only shades of gray</small></span></label>
+                        </fieldset>
+                    </div>
+
+                    <div class="a11y-group a11y-toggles">
+                        <button class="a11y-toggle" type="button" aria-pressed="false" data-toggle="contrast" data-on="high">High contrast <span class="pill">Off</span></button>
+                        <button class="a11y-toggle" type="button" aria-pressed="false" data-toggle="motion" data-on="reduce">Reduce motion <span class="pill">Off</span></button>
+                        <button class="a11y-toggle" type="button" aria-pressed="false" data-toggle="font" data-on="atkinson">Easy-read font <span class="pill">Off</span></button>
+                        <button class="a11y-toggle" type="button" aria-pressed="false" data-toggle="pond" data-on="hide">Hide the lotus pond <span class="pill">Off</span></button>
+                    </div>
+                    <label style="display:block; margin-top: var(--space-3); font-size: 0.9rem">Preview only, which font the toggle uses:
+                        <select id="fontPick"><option value="atkinson">Atkinson Hyperlegible</option><option value="lexend">Lexend</option></select>
+                    </label>
+                    <button class="btn a11y-reset" type="button" id="a11yReset">Reset all</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main id="main">
+    <header class="page-hero fill-pink pattern-hearts" style="margin-top: calc(-1 * var(--header-h, 100px)); padding-top: calc(var(--space-8) + var(--header-h, 100px))">
+        <div class="page-hero-card">
+            <p class="kicker">Just some of...</p>
+            <h1>My Favorite Things</h1>
+            <p>Sample page so you can see each setting work.</p>
+        </div>
+    </header>
+    <section class="section">
+        <div class="container">
+            <h2 class="center">Cards in every fill</h2>
+            <p class="center">Lotus Pond Creative makes websites, brands and apps that feel fun, colorful and easy to use. <a href="#">This is a link.</a></p>
+            <div class="sample-cards">
+                <div class="card fill-pink"><h3>Pink</h3><p>Game apps and highlights.</p></div>
+                <div class="card fill-green"><h3>Green</h3><p>Services and success.</p></div>
+                <div class="card fill-sun"><h3>Sun</h3><p>Tools and calls to action.</p></div>
+                <div class="card fill-pond"><h3>Pond</h3><p>Business apps and contact.</p></div>
+            </div>
+            <p class="center" style="margin-top: var(--space-6)">
+                <svg class="kicon k-pink spin-demo" style="--size: 48px" viewBox="0 0 24 24"><path fill="currentColor" d="m21.45 11.11l-3-1.5l-2.68-1.34l-.03-.03l-1.34-2.68l-1.5-3c-.34-.68-1.45-.68-1.79 0l-1.5 3l-1.34 2.68l-.03.03l-2.68 1.34l-3 1.5c-.34.17-.55.52-.55.89s.21.72.55.89l3 1.5l2.68 1.34l.03.03l1.34 2.68l1.5 3c.17.34.52.55.89.55s.72-.21.89-.55l1.5-3l1.34-2.68l.03-.03l2.68-1.34l3-1.5c.34-.17.55-.52.55-.89s-.21-.72-.55-.89Z"/></svg>
+                <br>This sparkle spins until Reduce motion is on.
+            </p>
+        </div>
+    </section>
+</main>
+<div class="pond-demo" aria-hidden="true"></div>
+
+<script>
+    const html = document.documentElement;
+    const header = document.querySelector('.site-header');
+    html.style.setProperty('--header-h', header.offsetHeight + 'px');
+
+    const arrow = size => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}' viewBox='0 0 24 24'><path d='M3 2 L3 19 L7.5 14.5 L10.5 21 L13.5 19.6 L10.6 13.2 L17 13.2 Z' fill='#111111' stroke='#FFFFFF' stroke-width='1.5' stroke-linejoin='round'/></svg>`)}") 2 2`;
+    html.style.setProperty('--cursor-2', arrow(40));
+    html.style.setProperty('--cursor-3', arrow(56));
+
+    const steps = { text: [0.9, 1, 1.15, 1.3, 1.5], cursor: [1, 2, 3] };
+    const at = { text: 1, cursor: 0 };
+    const showStep = kind => {
+        const v = steps[kind][at[kind]];
+        if (kind === 'text') { html.style.setProperty('--text-scale', v); document.getElementById('textOut').textContent = Math.round(v * 100) + '%'; }
+        else { if (v > 1) html.dataset.cursor = v; else delete html.dataset.cursor; document.getElementById('cursorOut').textContent = (v === 1 ? 100 : v === 2 ? 150 : 200) + '%'; }
+        document.querySelectorAll(`[data-step="${kind}"]`).forEach(b => {
+            b.disabled = (b.dataset.dir === '-1' && at[kind] === 0) || (b.dataset.dir === '1' && at[kind] === steps[kind].length - 1);
+        });
+        html.style.setProperty('--header-h', header.offsetHeight + 'px');
+    };
+    document.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+        at[b.dataset.step] += +b.dataset.dir;
+        showStep(b.dataset.step);
+    }));
+    showStep('text');
+    showStep('cursor');
+
+    document.querySelectorAll('input[name="cv"]').forEach(r => r.addEventListener('change', () => {
+        if (r.value) html.dataset.cv = r.value; else delete html.dataset.cv;
+    }));
+
+    const fontPick = document.getElementById('fontPick');
+    document.querySelectorAll('[data-toggle]').forEach(b => b.addEventListener('click', () => {
+        const on = b.getAttribute('aria-pressed') !== 'true';
+        b.setAttribute('aria-pressed', on);
+        b.querySelector('.pill').textContent = on ? 'On' : 'Off';
+        const value = b.dataset.toggle === 'font' ? fontPick.value : b.dataset.on;
+        if (on) html.dataset[b.dataset.toggle] = value; else delete html.dataset[b.dataset.toggle];
+    }));
+    fontPick.addEventListener('change', () => { if (html.dataset.font) html.dataset.font = fontPick.value; });
+
+    document.getElementById('a11yReset').addEventListener('click', () => {
+        at.text = 1; at.cursor = 0; showStep('text'); showStep('cursor');
+        document.querySelector('input[name="cv"][value=""]').checked = true;
+        ['cv', 'contrast', 'motion', 'font', 'pond'].forEach(k => delete html.dataset[k]);
+        document.querySelectorAll('[data-toggle]').forEach(b => { b.setAttribute('aria-pressed', 'false'); b.querySelector('.pill').textContent = 'Off'; });
+    });
+
+    const btn = document.getElementById('a11yBtn');
+    const panel = document.getElementById('a11yPanel');
+    const setOpen = open => { btn.setAttribute('aria-expanded', open); panel.hidden = !open; };
+    btn.addEventListener('click', () => setOpen(panel.hidden));
+    document.getElementById('a11yClose').addEventListener('click', () => { setOpen(false); btn.focus(); });
+
+    document.getElementById('darkPreview').addEventListener('change', e => {
+        html.dataset.theme = e.target.checked ? 'dark' : 'light';
+        document.getElementById('themeSwitch').setAttribute('aria-checked', e.target.checked);
+    });
+</script>
+</body>
+</html>
