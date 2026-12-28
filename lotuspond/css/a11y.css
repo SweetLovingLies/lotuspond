@@ -1,4 +1,4 @@
-/* Accessibility panel (header button + dropdown) and the settings it applies.
+/* Accessibility panel (header button + dropdown, or a bottom sheet on narrow screens) and the settings it applies.
    js/site.js saves the choices in localStorage "lpc-a11y"; the head script puts them on <html> before
    first paint as data-cv, data-contrast, data-motion, data-font, data-cursor, data-pond and --text-scale. */
 
@@ -260,34 +260,16 @@ html {
     box-shadow: none;
 }
 
-/* ~ Panel: drops from the header's right edge on wide screens, sits inside the open menu on narrow ones */
+/* ~ Panel: a <dialog>. Wide screens: a dropdown from the header's right edge. Narrow ones: a modal sheet
+   that rises from the bottom. js/site.js sets data-closing and closes it once the exit has played. */
 
 .a11y-panel {
-    width: min(28rem, 100%);
+    margin: 0;
+    padding: 0;
     background: var(--c-surface);
     color: var(--c-text);
     border: var(--line) solid var(--c-line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
     text-align: left;
-}
-
-.a11y-panel {
-    transform-origin: top right;
-    transition: opacity 0.22s var(--ease), transform 0.28s var(--ease), display 0.28s allow-discrete;
-}
-
-.a11y-panel[hidden] {
-    display: none;
-    opacity: 0;
-    transform: translateY(-10px) scale(0.97);
-}
-
-@starting-style {
-    .a11y-panel:not([hidden]) {
-        opacity: 0;
-        transform: translateY(-10px) scale(0.97);
-    }
 }
 
 @media (min-width: 64rem) {
@@ -295,29 +277,112 @@ html {
         position: relative;
     }
 
+    .a11y-btn-label {
+        display: none;
+    }
+
     .a11y-panel {
         position: absolute;
-        top: calc(100% + var(--space-4));
-        right: 0;
+        inset: calc(100% + var(--space-4)) 0 auto auto;
         z-index: 120;
         width: min(28rem, calc(100vw - 2 * var(--page-gutter)));
         max-height: calc(100vh - var(--header-h, 6rem) - var(--space-6));
         overflow-y: auto;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+        transform-origin: top right;
+        transition: opacity 0.22s var(--ease), transform 0.28s var(--ease);
+    }
+
+    .a11y-panel[data-closing] {
+        opacity: 0;
+        transform: translateY(-10px) scale(0.97);
+    }
+
+    @starting-style {
+        .a11y-panel[open] {
+            opacity: 0;
+            transform: translateY(-10px) scale(0.97);
+        }
     }
 }
 
 @media (max-width: 63.99rem) {
-    .a11y {
+    .a11y-btn {
         display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--space-4);
-        align-self: stretch;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-1);
+        width: 100%;
+        font: 700 1rem var(--font-body);
     }
 
-    .site-header[data-nav-open] .site-header-inner {
-        max-height: calc(100dvh - 2 * var(--space-3));
-        overflow: hidden auto;
+    .a11y-panel {
+        --sheet-pad: max(var(--space-4), (100% - 60rem) / 2);
+        --sheet-move: 0.4s cubic-bezier(0.45, 0, 0.25, 1);
+        position: fixed;
+        inset: auto 0 0;
+        width: 100%;
+        max-width: none;
+        max-height: 88vh;
+        max-height: 88dvh;
+        overflow: hidden;
+        border-width: var(--line) 0 0;
+        border-radius: var(--radius) var(--radius) 0 0;
+        white-space: normal;
+        transition: transform var(--sheet-move);
+    }
+
+    .a11y-panel[open] {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .a11y-panel::backdrop {
+        background: rgb(20 24 26 / 0.6);
+        transition: opacity 0.4s cubic-bezier(0.45, 0, 0.25, 1);
+    }
+
+    .a11y-panel[data-closing] {
+        transform: translateY(100%);
+    }
+
+    .a11y-panel[data-closing]::backdrop {
+        opacity: 0;
+    }
+
+    @starting-style {
+        .a11y-panel[open] {
+            transform: translateY(100%);
+        }
+
+        .a11y-panel[open]::backdrop {
+            opacity: 0;
+        }
+    }
+
+    /* The page behind holds still; the gutter keeps it from shifting where scrollbars take up room. */
+    html:has(.a11y-panel:modal) {
+        overflow: hidden;
+        scrollbar-gutter: stable;
+    }
+}
+
+/* The icon and word don't both fit half a row on the smallest phones. */
+@media (max-width: 23.99rem) {
+    .a11y-btn iconify-icon {
+        display: none;
+    }
+}
+
+/* "*" rules don't reach ::backdrop, so reduced motion needs its own. */
+:root[data-motion="reduce"] .a11y-panel::backdrop {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .a11y-panel::backdrop {
+        transition: none;
     }
 }
 
@@ -377,13 +442,6 @@ html {
 
 .a11y-body {
     padding: var(--space-4) var(--space-5) var(--space-5);
-}
-
-@media (max-width: 30rem) {
-    .a11y-head,
-    .a11y-body {
-        padding-inline: var(--space-3);
-    }
 }
 
 .a11y-section {
@@ -583,4 +641,85 @@ html {
     text-decoration: underline;
     text-underline-offset: 3px;
     cursor: pointer;
+}
+
+/* ~ Sheet layout: comes last so it wins over the dropdown's sizes above */
+
+@media (max-width: 63.99rem) {
+    .a11y-head {
+        flex: none;
+        padding-inline: var(--sheet-pad);
+    }
+
+    .a11y-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: var(--space-5) var(--sheet-pad) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+        overflow: hidden auto;
+        overscroll-behavior: contain;
+    }
+
+    .a11y-close,
+    .step-btn {
+        width: var(--tap);
+        height: var(--tap);
+    }
+
+    .stepper {
+        display: flex;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+    }
+
+    .stepper-label {
+        margin: 0;
+    }
+
+    .stepper-row {
+        flex-wrap: nowrap;
+    }
+
+    .stepper-row output {
+        min-width: 3em;
+        text-align: center;
+    }
+
+    /* Tiles never get narrower than their names: the last ones move to another row instead. */
+    .tile-pick {
+        flex-basis: max(3.25rem, (100% - 4 * var(--space-3)) / 5);
+    }
+
+    .a11y-tiles-4 .tile-pick {
+        flex-basis: max(3.9rem, (100% - 3 * var(--space-3)) / 4);
+    }
+
+    .toggle-tile {
+        flex-basis: 5.5rem;
+    }
+
+    .a11y-reset {
+        min-height: var(--tap);
+    }
+}
+
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+    .a11y-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+        gap: var(--space-5) var(--space-6);
+    }
+
+    .a11y-section + .a11y-section,
+    .a11y-reset {
+        margin-top: 0;
+    }
+
+    .a11y-reset {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
 }

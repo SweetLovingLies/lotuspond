@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light switch v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="../../../../css/tokens.css" rel="stylesheet">
+<link href="../../../../css/base.css" rel="stylesheet">
+<link href="../../../../css/components.css" rel="stylesheet">
+<style>
+html, body { height: auto; overflow: auto; }
+body { padding: 1.5rem 1rem 4rem; }
+main { max-width: 68rem; margin: 0 auto; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2rem; margin-top: 2rem; }
+.options h2 { margin: 0 0 .5rem; font-size: 1.375rem; }
+.options p { min-height: 4.6em; margin: 0 0 1rem; font-size: 1rem; }
+.mock { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; max-width: 20.5rem; padding: 1rem .75rem; background: var(--c-surface); border: 3px solid var(--c-line); border-radius: 8px; box-shadow: 6px 6px 0 var(--c-shadow); }
+.tile { display: flex; align-items: center; justify-content: center; height: 48px; background: var(--c-surface); border: 3px solid var(--c-line); border-radius: 8px; box-shadow: 4px 4px 0 var(--c-shadow); font-weight: 700; font-size: 1rem; }
+.tile.pink { background: var(--pink); color: var(--ink); }
+.tile.blue { background: var(--pond); color: var(--ink); }
+
+.sw { --lit: var(--sun); --lit-text: var(--ink); --idle: var(--white); --idle-text: var(--ink); --wall: var(--pink); --fade: .36s cubic-bezier(.45, 0, .25, 1);
+    display: block; width: 100%; height: 48px; padding: 0; background: var(--c-surface); border: 3px solid var(--c-line); border-radius: 8px; box-shadow: 4px 4px 0 var(--c-shadow); cursor: pointer; }
+.sw[aria-checked="true"] { --lit: var(--ground); --lit-text: var(--cream); --idle: var(--cream); }
+.sw svg { display: block; width: 100%; height: 42px; overflow: visible; }
+.recess { fill: var(--ink); }
+.wall { fill: var(--wall); }
+.wall, .edge { stroke: var(--c-line); stroke-width: 2.5; stroke-linejoin: round; }
+.edge { fill: none; }
+.face { fill: var(--idle); transition: fill var(--fade); }
+.glyph { color: var(--idle-text); fill: currentColor; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: color var(--fade); }
+.glyph .rays { fill: none; stroke-width: 2.5; }
+.sw[aria-checked="false"] .face-sun, .sw[aria-checked="true"] .face-moon { fill: var(--lit); }
+.sw[aria-checked="false"] .glyph-sun, .sw[aria-checked="true"] .glyph-moon { color: var(--lit-text); }
+.solid .face { fill: var(--lit) !important; }
+.solid .glyph { color: var(--lit-text) !important; }
+.bare { background: var(--ink); }
+.bare .recess { display: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>Rocker switch</h1>
+<p>Flip any of them: the page changes with it, and all three stay in step.</p>
+<div class="options" id="options"></div>
+</main>
+<script>
+const rocker = `<svg aria-hidden="true"><rect class="recess" rx="4"/><path class="wall"/><path class="face face-sun"/><path class="face face-moon"/><path class="edge"/>
+<g class="glyph glyph-sun"><circle cx="12" cy="12" r="5"/><path class="rays" d="M12 1.75v2M12 20.25v2M1.75 12h2M20.25 12h2M4.75 4.75l1.4 1.4M17.85 17.85l1.4 1.4M4.75 19.25l1.4-1.4M17.85 6.15l1.4-1.4"/></g>
+<g class="glyph glyph-moon"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></g></svg>`;
+const options = [
+    ['A. Two-tone on a plate', 'The side you are in is pressed in and colored. The other side tips up, ready to press.', ''],
+    ['B. One color on a plate', 'Closest to your photo: the whole rocker is one color, and only the tilt says which side is on.', 'solid'],
+    ['C. Two-tone, full size', 'Like A without the plate: the whole button is the rocker, so it is bigger.', 'bare'],
+];
+document.getElementById('options').innerHTML = options.map(([title, text, kind]) => `<section><h2>${title}</h2><p>${text}</p><div class="mock"><span class="tile">Contact</span><span class="tile blue">Accessibility</span><button class="sw ${kind}" type="button" role="switch" aria-checked="false" aria-label="Dark mode">${rocker}</button><span class="tile pink">Mini-Shop</span></div></section>`).join('');
+// tilt runs from 1 (right end up: light) to -1 (left end up: dark). The raised end flares taller along a
+// curve and shows its side wall; the pressed end sinks into the recess.
+const draw = (sw, tilt) => {
+    const svg = sw.querySelector('svg'), w = svg.clientWidth, mid = 21, bare = sw.classList.contains('bare');
+    const pad = bare ? 3 : 7, low = bare ? 27 : 21, rise = bare ? 11 : 15, wall = 11;
+    const up = Math.max(0, tilt), down = Math.max(0, -tilt);
+    const x0 = pad + 3 + down * wall, x1 = w - pad - 3 - up * wall;
+    const x = u => x0 + (x1 - x0) * u;
+    const half = u => (low + rise * (up * u * u + down * (1 - u) * (1 - u))) / 2;
+    const face = (a, b) => {
+        const us = Array.from({ length: 13 }, (_, i) => a + (b - a) * i / 12);
+        return 'M' + [...us.map(u => [x(u), mid - half(u)]), ...us.reverse().map(u => [x(u), mid + half(u)])].map(p => p.map(n => n.toFixed(2)).join(' ')).join('L') + 'Z';
+    };
+    const set = (sel, attrs) => { for (const k in attrs) svg.querySelector(sel).setAttribute(k, attrs[k]); };
+    set('.recess', { x: pad, y: 6, width: w - 2 * pad, height: 30 });
+    set('.face-sun', { d: face(0, .502) });
+    set('.face-moon', { d: face(.5, 1) });
+    set('.edge', { d: face(0, 1) });
+    const end = up ? 1 : 0, dir = up ? 1 : -1, ex = x(end), ox = ex + dir * wall * Math.abs(tilt), h = half(end), back = low / 2;
+    set('.wall', { d: `M${ex} ${mid - h}L${ox} ${mid - back}L${ox} ${mid + back}L${ex} ${mid + h}Z` });
+    [['.glyph-sun', .25], ['.glyph-moon', .75]].forEach(([sel, u]) => {
+        const k = .78 * half(u) / (low / 2) ** 1 * (bare ? .95 : .92);
+        const size = Math.min(1, Math.max(.7, k));
+        set(sel, { transform: `translate(${x(u)} ${mid}) scale(${size}) translate(-12 -12)` });
+    });
+};
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let tilt = 1, frame;
+const switches = document.querySelectorAll('.sw');
+const drawAll = () => switches.forEach(x => draw(x, tilt));
+const flip = to => {
+    cancelAnimationFrame(frame);
+    const from = tilt, start = performance.now(), ms = still.matches ? 0 : 360;
+    const step = now => {
+        const t = ms ? Math.min(1, Math.max(0, (now - start) / ms)) : 1;
+        tilt = from + (to - from) * ease(t);
+        drawAll();
+        if (t < 1) frame = requestAnimationFrame(step);
+    };
+    step(performance.now());
+};
+switches.forEach(sw => sw.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    switches.forEach(x => x.setAttribute('aria-checked', String(dark)));
+    flip(dark ? -1 : 1);
+}));
+new ResizeObserver(drawAll).observe(document.body);
+drawAll();
+</script>
+</body>
+</html>

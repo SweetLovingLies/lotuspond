@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light switch v4</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="../../../../css/tokens.css" rel="stylesheet">
+<link href="../../../../css/base.css" rel="stylesheet">
+<link href="../../../../css/components.css" rel="stylesheet">
+<style>
+html, body { height: auto; overflow: auto; }
+body { padding: 1.5rem 1rem 4rem; }
+main { max-width: 68rem; margin: 0 auto; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: 2rem; margin-top: 2rem; }
+.options h2 { margin: 0 0 .5rem; font-size: 1.375rem; }
+.options p { min-height: 4.6em; margin: 0 0 1rem; font-size: 1rem; }
+.mock { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; max-width: 20.5rem; padding: 1rem .75rem; background: var(--c-surface); border: 3px solid var(--c-line); border-radius: 8px; box-shadow: 6px 6px 0 var(--c-shadow); }
+.tile { display: flex; align-items: center; justify-content: center; height: 48px; background: var(--c-surface); border: 3px solid var(--c-line); border-radius: 8px; box-shadow: 4px 4px 0 var(--c-shadow); font-weight: 700; font-size: 1rem; }
+.tile.pink { background: var(--pink); color: var(--ink); }
+.tile.blue { background: var(--pond); color: var(--ink); }
+
+.sw { --fade: .36s cubic-bezier(.45, 0, .25, 1); --sun-half: var(--sun); --moon-half: var(--paper); --sun-ink: var(--ink); --moon-ink: var(--ink);
+    display: block; width: 100%; height: 48px; padding: 0; overflow: hidden; background: var(--c-surface); border: 3px solid var(--c-line); border-radius: 8px; box-shadow: 4px 4px 0 var(--c-shadow); cursor: pointer; }
+/* Lights off: the raised half goes dim, and its lip is black. */
+.sw[aria-checked="true"] { --sun-half: color-mix(in srgb, var(--cream) 62%, var(--ground)); --moon-half: var(--ground); --moon-ink: var(--cream); }
+.sw svg { display: block; width: 100%; height: 42px; }
+.frame { fill: none; stroke: var(--c-line); stroke-width: 2; }
+.face { transition: fill var(--fade); }
+.face-sun { fill: var(--sun-half); }
+.face-moon { fill: var(--moon-half); }
+.lip { fill: color-mix(in srgb, var(--sun) 45%, var(--white)); }
+.lip[data-end="left"] { fill: color-mix(in srgb, var(--ground) 65%, var(--white)); }
+.edge { fill: none; stroke: var(--c-line); stroke-width: 2.5; stroke-linejoin: round; }
+.screw circle { fill: var(--c-line); }
+.screw path { stroke: var(--c-surface); stroke-width: 1.5; }
+.glyph { fill: currentColor; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: color var(--fade); }
+.glyph-sun { color: var(--sun-ink); }
+.glyph-moon { color: var(--moon-ink); }
+.glyph .rays { fill: none; stroke-width: 2.5; }
+.bare .frame, .bare .screw { display: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>Rocker switch</h1>
+<p>Click either one: the page changes with it, and both stay in step.</p>
+<div class="options" id="options"></div>
+</main>
+<script>
+const rocker = `<svg aria-hidden="true"><g class="screw screw-l"><circle r="4"/><path d="M-3 0H3"/></g><g class="screw screw-r"><circle r="4"/><path d="M-3 0H3"/></g><rect class="frame" rx="4"/><path class="face face-sun"/><path class="face face-moon"/><path class="lip"/><path class="edge"/>
+<g class="glyph glyph-sun"><circle cx="12" cy="12" r="5"/><path class="rays" d="M12 1.75v2M12 20.25v2M1.75 12h2M20.25 12h2M4.75 4.75l1.4 1.4M17.85 17.85l1.4 1.4M4.75 19.25l1.4-1.4M17.85 6.15l1.4-1.4"/></g>
+<g class="glyph glyph-moon"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></g></svg>`;
+const options = [
+    ['A. Rocker', 'Just the rocker and its frame, as big as the button allows.', 'bare'],
+    ['B. With the wall plate', 'Your whole photo turned on its side: plate, screws, frame and rocker.', ''],
+];
+document.getElementById('options').innerHTML = options.map(([title, text, kind]) => `<section><h2>${title}</h2><p>${text}</p><div class="mock"><span class="tile">Contact</span><span class="tile blue">Accessibility</span><button class="sw ${kind}" type="button" role="switch" aria-checked="false" aria-label="Dark mode">${rocker}</button><span class="tile pink">Mini-Shop</span></div></section>`).join('');
+// tilt runs from 1 (right end up: light) to -1 (left end up: dark). The paddle never moves or resizes.
+// The raised end shows a lip along its edge.
+const draw = (sw, tilt) => {
+    const svg = sw.querySelector('svg'), w = svg.clientWidth, bare = sw.classList.contains('bare');
+    const inset = bare ? 11 : 24, top = bare ? 6 : 9, bottom = bare ? 34 : 33, mid = (top + bottom) / 2;
+    const x0 = inset, x1 = w - inset, c = w / 2, on = Math.max(0, tilt), off = Math.max(0, -tilt), lipL = 7 * off, lipR = 7 * on;
+    const box = (a, b) => `M${a} ${top}H${b}V${bottom}H${a}Z`;
+    const set = (sel, attrs) => { for (const k in attrs) svg.querySelector(sel).setAttribute(k, attrs[k]); };
+    set('.screw-l', { transform: 'translate(10 21) rotate(-35)' });
+    set('.screw-r', { transform: `translate(${w - 10} 21) rotate(20)` });
+    set('.frame', { x: inset - 5, y: top - 5, width: w - 2 * inset + 10, height: bottom - top + 10 });
+    set('.face-sun', { d: box(x0, c + .2) });
+    set('.face-moon', { d: box(c, x1) });
+    set('.lip', { d: on ? box(x1 - lipR, x1) : box(x0, x0 + lipL), 'data-end': on ? 'right' : 'left' });
+    set('.edge', { d: box(x0, x1) });
+    const size = bare ? .95 : .8;
+    [['.glyph-sun', (x0 + lipL + c) / 2], ['.glyph-moon', (c + x1 - lipR) / 2]].forEach(([sel, x]) =>
+        set(sel, { transform: `translate(${x} ${mid}) scale(${size}) translate(-12 -12)` }));
+};
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+let tilt = 1, frame;
+const switches = document.querySelectorAll('.sw');
+const drawAll = () => switches.forEach(x => draw(x, tilt));
+const flip = to => {
+    cancelAnimationFrame(frame);
+    const from = tilt, start = performance.now(), ms = still.matches ? 0 : 360;
+    const step = now => {
+        const t = ms ? Math.min(1, Math.max(0, (now - start) / ms)) : 1;
+        tilt = from + (to - from) * ease(t);
+        drawAll();
+        if (t < 1) frame = requestAnimationFrame(step);
+    };
+    step(performance.now());
+};
+switches.forEach(sw => sw.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    switches.forEach(x => x.setAttribute('aria-checked', String(dark)));
+    flip(dark ? -1 : 1);
+}));
+new ResizeObserver(drawAll).observe(document.body);
+drawAll();
+</script>
+</body>
+</html>

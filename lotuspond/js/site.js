@@ -13,7 +13,53 @@
     const savedTheme = () => {
         try { return localStorage.getItem(themeKey); } catch (e) { return null; }
     };
-    const syncSwitches = () => themeSwitches.forEach(s => s.setAttribute('aria-checked', String(html.dataset.theme === 'dark')));
+
+    // The phone menu's wall switch. tilt runs from 1 (right end up: light) to -1 (left end up: dark).
+    // The rocker never moves or resizes; the raised end shows a lip along its edge.
+    const rockers = [...document.querySelectorAll('.rocker')];
+    let tilt = null;
+    let rockerFrame;
+    const drawRocker = svg => {
+        const w = svg.clientWidth;
+        if (!w) return;
+        const x0 = 24, x1 = w - 24, top = 9, bottom = 33, center = w / 2, middle = 21;
+        const lipLeft = 7 * Math.max(0, -tilt), lipRight = 7 * Math.max(0, tilt);
+        const box = (a, b) => `M${a} ${top}H${b}V${bottom}H${a}Z`;
+        const set = (el, attrs) => Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+        const part = name => svg.querySelector(`.rocker-${name}`);
+        const icon = x => ({ transform: `translate(${x} ${middle}) scale(0.8) translate(-12 -12)` });
+        const screws = svg.querySelectorAll('.rocker-screw');
+        set(screws[0], { transform: `translate(10 ${middle}) rotate(-35)` });
+        set(screws[1], { transform: `translate(${w - 10} ${middle}) rotate(20)` });
+        set(part('frame'), { x: x0 - 5, y: top - 5, width: x1 - x0 + 10, height: bottom - top + 10 });
+        // The halves overlap a hair so no seam shows between them.
+        set(part('sun'), { d: box(x0, center + 0.2) });
+        set(part('moon'), { d: box(center, x1) });
+        set(part('lip'), { d: tilt > 0 ? box(x1 - lipRight, x1) : box(x0, x0 + lipLeft), 'data-end': tilt > 0 ? 'right' : 'left' });
+        set(part('edge'), { d: box(x0, x1) });
+        set(part('icon-sun'), icon((x0 + lipLeft + center) / 2));
+        set(part('icon-moon'), icon((center + x1 - lipRight) / 2));
+    };
+    const tipRockers = to => {
+        cancelAnimationFrame(rockerFrame);
+        const from = tilt ?? to;
+        const instant = from === to || reducedMotion.matches || html.dataset.motion === 'reduce';
+        const start = performance.now();
+        const step = now => {
+            const t = instant ? 1 : Math.min(1, Math.max(0, (now - start) / 360));
+            const eased = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
+            tilt = from + (to - from) * eased;
+            rockers.forEach(drawRocker);
+            if (t < 1) rockerFrame = requestAnimationFrame(step);
+        };
+        step(start);
+    };
+
+    const syncSwitches = () => {
+        const dark = html.dataset.theme === 'dark';
+        themeSwitches.forEach(s => s.setAttribute('aria-checked', String(dark)));
+        tipRockers(dark ? -1 : 1);
+    };
 
     themeSwitches.forEach(s => s.addEventListener('click', () => {
         if (html.dataset.forceTheme) return;
@@ -28,6 +74,9 @@
         syncSwitches();
     });
     syncSwitches();
+    // Its width is only known once the menu opens, and changes with the screen.
+    const rockerSize = new ResizeObserver(entries => entries.forEach(e => drawRocker(e.target)));
+    rockers.forEach(svg => rockerSize.observe(svg));
 
     // ~ Accessibility panel (header partial). Settings live in localStorage "lpc-a11y"; the head script
     // applies them before first paint, this keeps the panel and <html> in step when they change.
@@ -106,27 +155,60 @@
             apply();
         });
 
-        const setPanelOpen = (open, returnFocus) => {
-            panel.hidden = !open;
-            a11yBtn.setAttribute('aria-expanded', String(open));
-            if (open) {
-                loadTileFonts();
-                panel.querySelector('.a11y-close').focus();
-            } else if (returnFocus) {
-                a11yBtn.focus();
+        // Wide screens show the panel as a dropdown. Narrow ones open it as a modal sheet, where the browser
+        // keeps focus inside and the page behind can't be used.
+        const sheetScreen = window.matchMedia('(max-width: 63.99rem)');
+        const panelOpen = () => panel.open && !panel.hasAttribute('data-closing');
+
+        const openPanel = () => {
+            loadTileFonts();
+            panel.removeAttribute('data-closing');
+            if (!panel.open) {
+                if (sheetScreen.matches) panel.showModal();
+                else panel.show();
             }
+            a11yBtn.setAttribute('aria-expanded', 'true');
+            panel.querySelector('.a11y-close').focus();
         };
-        a11yBtn.addEventListener('click', () => setPanelOpen(panel.hidden));
-        a11y.querySelector('[data-a11y-close]').addEventListener('click', () => setPanelOpen(false, true));
+        const closePanel = async returnFocus => {
+            if (!panelOpen()) return;
+            const active = document.activeElement;
+            panel.setAttribute('data-closing', '');
+            a11yBtn.setAttribute('aria-expanded', 'false');
+            await Promise.allSettled(panel.getAnimations().map(a => a.finished));
+            if (!panel.hasAttribute('data-closing')) return;
+            // close() hands focus back to where it was before opening, which is wrong after a click elsewhere.
+            const movedTo = document.activeElement !== active || !panel.contains(active) ? document.activeElement : null;
+            panel.close();
+            if (returnFocus) a11yBtn.focus();
+            else if (movedTo) movedTo.focus({ preventScroll: true });
+        };
+
+        a11yBtn.addEventListener('click', () => { if (panelOpen()) closePanel(true); else openPanel(); });
+        a11y.querySelector('[data-a11y-close]').addEventListener('click', () => closePanel(true));
         document.addEventListener('keydown', e => {
-            if (e.key === 'Escape' && !panel.hidden) {
+            if (e.key === 'Escape' && panel.open) {
+                e.preventDefault();
                 e.stopImmediatePropagation();
-                setPanelOpen(false, true);
+                closePanel(true);
             }
         }, true);
-        document.addEventListener('click', e => {
-            if (!panel.hidden && !a11y.contains(e.target)) setPanelOpen(false);
+        // Android's back gesture arrives as "cancel" with no key press.
+        panel.addEventListener('cancel', e => {
+            e.preventDefault();
+            closePanel(true);
         });
+        panel.addEventListener('close', () => {
+            panel.removeAttribute('data-closing');
+            a11yBtn.setAttribute('aria-expanded', 'false');
+        });
+        document.addEventListener('click', e => {
+            if (!panelOpen()) return;
+            const onBackdrop = e.target === panel && e.clientY < panel.getBoundingClientRect().top;
+            if (onBackdrop) closePanel(true);
+            else if (!a11y.contains(e.target)) closePanel(false);
+        });
+        sheetScreen.addEventListener('change', () => { if (panel.open) panel.close(); });
 
         sync();
     }

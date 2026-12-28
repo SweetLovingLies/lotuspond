@@ -18,7 +18,7 @@
 
 /* ~ Header: a floating card that sticks a little below the top edge.
    Wide screens: logo, links and actions on one line. Medium: links over actions, right of the logo.
-   Narrow: a Menu button opens the links and actions on their own lines. */
+   Narrow: a Menu button opens the links and actions as one grid of rectangular buttons. */
 
 .site-header {
     position: sticky;
@@ -57,9 +57,8 @@
     display: none;
     flex-basis: 100%;
     min-width: 0;
-    flex-direction: column;
-    gap: var(--space-4);
-    padding: var(--space-2) var(--space-3) var(--space-4);
+    flex-wrap: wrap;
+    gap: var(--space-3);
 }
 
 .site-header[data-nav-open] .site-menu {
@@ -68,8 +67,6 @@
 
 .site-nav-links {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
     gap: var(--space-2);
     margin: 0;
     padding: 0;
@@ -106,13 +103,185 @@
 
 .site-nav-actions {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
     gap: var(--space-4);
+}
+
+/* ~ Wall switch (phone menu) */
+
+.rocker {
+    display: none;
+}
+
+.rocker-frame,
+.rocker-edge {
+    fill: none;
+    stroke: var(--c-line);
+    stroke-width: 2;
+}
+
+.rocker-edge {
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+.rocker-sun,
+.rocker-moon {
+    transition: fill var(--fade);
+}
+
+.rocker-sun {
+    fill: var(--sun-half);
+}
+
+.rocker-moon {
+    fill: var(--moon-half);
+}
+
+.rocker-lip {
+    fill: color-mix(in srgb, var(--sun) 45%, var(--white));
+}
+
+.rocker-lip[data-end="left"] {
+    fill: color-mix(in srgb, var(--ground) 65%, var(--white));
+}
+
+.rocker-screw circle {
+    fill: var(--c-line);
+}
+
+.rocker-screw path {
+    stroke: var(--c-surface);
+    stroke-width: 1.5;
+}
+
+.rocker-icon {
+    color: var(--ink);
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: color var(--fade);
+}
+
+.rocker-icon-moon {
+    color: var(--moon-ink);
+}
+
+.rocker-rays {
+    fill: none;
+    stroke-width: 2.5;
 }
 
 [data-force-theme] .theme-toggle {
     display: none;
+}
+
+@media (max-width: 63.99rem) {
+    .site-header-inner {
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-3);
+    }
+
+    .site-header[data-nav-open] .site-header-inner {
+        max-height: calc(100dvh - 2 * var(--space-3));
+        padding-bottom: var(--space-4);
+        overflow: hidden auto;
+    }
+
+    /* The logo gives up a little width so the Menu button stays beside it on small phones. */
+    .site-logo {
+        flex: 1 1 120px;
+        max-width: 180px;
+    }
+
+    .site-logo img {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .nav-toggle {
+        padding-inline: var(--space-4);
+        box-shadow: 4px 4px 0 var(--c-shadow);
+    }
+
+    /* As wide as "Close", so nothing moves when the word changes. */
+    .nav-toggle [data-nav-label] {
+        min-width: 3em;
+    }
+
+    /* The lists' boxes step aside so links and actions share one grid: 2 per row, 4 on tablets.
+       Words that outgrow their share (bigger text) push that button onto its own row. */
+    .site-nav,
+    .site-nav-links,
+    .site-nav-actions {
+        --shadow: 4px;
+        --shadow-lift: 6px;
+        display: contents;
+    }
+
+    .site-nav-links li,
+    .site-nav-actions > * {
+        flex: 1 1 40%;
+        margin: 0;
+        white-space: nowrap;
+    }
+
+    .site-nav-links a {
+        display: flex;
+        justify-content: center;
+        padding: 0 var(--space-2);
+        background: var(--c-surface);
+        border-color: var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+    }
+
+    .site-nav-links a:hover {
+        box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--c-shadow);
+    }
+
+    .site-nav-links a[aria-current="page"] {
+        translate: 4px 4px;
+    }
+
+    /* The light/dark switch becomes a wall switch: plate, screws, frame and rocker, drawn by js/site.js. */
+    .site-menu .theme-switch {
+        --fade: 0.36s cubic-bezier(0.45, 0, 0.25, 1);
+        --sun-half: var(--sun);
+        --moon-half: var(--paper);
+        --moon-ink: var(--ink);
+        flex: 1;
+        padding: 0;
+        overflow: hidden;
+        background: var(--c-surface);
+        border-color: var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: 4px 4px 0 var(--c-shadow);
+    }
+
+    .site-menu .theme-switch[aria-checked="true"] {
+        --sun-half: color-mix(in srgb, var(--cream) 62%, var(--ground));
+        --moon-half: var(--ground);
+        --moon-ink: var(--cream);
+    }
+
+    .site-menu .theme-switch > :not(.rocker) {
+        display: none;
+    }
+
+    .site-menu .theme-switch .rocker {
+        display: block;
+        width: 100%;
+        height: 42px;
+    }
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+    .site-nav-links li,
+    .site-nav-actions > * {
+        flex-basis: 21%;
+    }
 }
 
 @media (min-width: 64rem) {
@@ -130,10 +299,10 @@
         display: flex;
         flex-basis: auto;
         flex-direction: column;
+        flex-wrap: nowrap;
         align-items: flex-end;
         gap: var(--space-2);
         min-width: 0;
-        padding: 0;
     }
 
     .site-nav-links,
