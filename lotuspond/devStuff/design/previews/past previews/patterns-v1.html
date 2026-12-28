@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patterns v1</title>
+<link rel="stylesheet" href="../../../../css/tokens.css">
+<link rel="stylesheet" href="../../../../css/base.css">
+<link rel="stylesheet" href="../../../../css/patterns.css">
+<style>
+    html, body { height: auto; overflow: auto; }
+    body { padding: 32px; background: var(--paper, #FFF6E5); color: #111; font-family: var(--font-body); }
+    h1 { font-family: var(--font-head); margin: 0 0 8px; }
+    .intro { max-width: 60rem; margin: 0 0 32px; }
+    .grid { display: flex; flex-wrap: wrap; gap: 32px; }
+    .pat { flex: 0 0 min(26rem, 100%); background: #fff; border: 3px solid #111; border-radius: 8px; box-shadow: 6px 6px 0 #111; overflow: hidden; }
+    .pat h2 { margin: 0; padding: 12px 16px; font-size: 1.25rem; border-bottom: 3px solid #111; }
+    .pat h2 small { font-weight: 400; font-size: 0.9rem; }
+    .swatches { display: flex; flex-wrap: wrap; }
+    .sw { flex: 1 0 50%; height: 140px; display: grid; place-items: center; }
+    .sw + .sw { border-left: 3px solid #111; }
+    .row2 { border-top: 3px solid #111; }
+    .card { padding: 6px 14px; background: #fff; border: 3px solid #111; border-radius: 8px; font-weight: 700; font-size: 0.9rem; }
+    .dark .card { background: #1E2528; color: #FFF6E5; border-color: #FFF6E5; }
+    .note { padding: 10px 16px; font-size: 0.95rem; border-top: 3px solid #111; }
+    .tag { display: inline-block; padding: 0 8px; border: 2px solid #111; border-radius: 6px; font-size: 0.8rem; font-weight: 700; background: #FFD84D; }
+    .tag.now { background: #3FCB82; }
+</style>
+</head>
+<body>
+<h1>Patterns v1</h1>
+<p class="intro">The kept patterns, drawn from css/patterns.css (the real site file). Each shows light mode (ink on the fill) and dark mode (fill color on Panel), on two fills.
+Fixed since the first round: waves are thicker and roomier, scales no longer clip at the top, stripes are twice as far apart.</p>
+<div class="grid" id="grid"></div>
+
+<script>
+const fills = { pink: "#FF6FB1", green: "#3FCB82", sun: "#FFD84D", pond: "#5CC8E8" };
+const patterns = [
+    ["waves", ["pond", "green"]], ["dots", ["pink", "sun"]], ["sparkles", ["sun", "pink"]],
+    ["flowers", ["pink", "green"]], ["hearts", ["pink", "sun"]], ["scales", ["pond", "green"]],
+    ["stripes", ["sun", "pond"]], ["pluses", ["green", "pink"]], ["rings", ["pond", "sun"]],
+];
+const grid = document.getElementById("grid");
+patterns.forEach(([name, fs]) => {
+    const el = document.createElement("section");
+    el.className = "pat";
+    el.innerHTML = `<h2>.pattern-${name}</h2>` + fs.map((f, r) => `<div class="swatches ${r ? "row2" : ""}">
+        <div class="sw pattern-${name}" style="background: ${fills[f]}"><span class="card">${f}, light</span></div>
+        <div class="sw dark pattern-${name}" style="background: #1E2528; --pattern-ink: ${fills[f]}"><span class="card">${f}, dark</span></div>
+    </div>`).join("");
+    grid.append(el);
+});
+</script>
+</body>
+</html>

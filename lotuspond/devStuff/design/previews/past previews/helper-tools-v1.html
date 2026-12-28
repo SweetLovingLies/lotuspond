@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <!-- stamp:head -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="author" content="Hana Harris">
+    <script>(function (h) { var t, a = {}, f; try { t = localStorage.getItem('lpc-theme'); a = JSON.parse(localStorage.getItem('lpc-a11y')) || {}; } catch (e) {} if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; h.dataset.theme = h.dataset.forceTheme || t; ['cv', 'contrast', 'motion', 'font', 'cursor', 'pond'].forEach(function (k) { if (a[k]) h.dataset[k] = a[k]; }); if (a.text) h.style.setProperty('--text-scale', a.text); f = { atkinson: 'Atkinson+Hyperlegible:wght@400;700', lexend: 'Lexend:wght@400;700' }[a.font]; if (f) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=' + f + '&display=swap'; document.head.appendChild(l); } })(document.documentElement);</script>
+    <link rel="icon" type="image/svg+xml" href="../../../../assets/Branding/LPC-logomark-light.svg">
+    <link rel="icon" type="image/png" sizes="512x512" href="../../../../assets/Branding/LPC-logomark-light-512.png">
+    <link rel="apple-touch-icon" href="../../../../assets/Branding/LPC-logomark-light-512.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="../../../../css/tokens.css" rel="stylesheet">
+    <link href="../../../../css/base.css" rel="stylesheet">
+    <link href="../../../../css/layout.css" rel="stylesheet">
+    <link href="../../../../css/components.css" rel="stylesheet">
+    <link href="../../../../css/patterns.css" rel="stylesheet">
+    <link href="../../../../css/site.css" rel="stylesheet">
+    <link href="../../../../css/a11y.css" rel="stylesheet">
+    <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+    <script src="../../../../js/site.js" defer></script>
+    <!-- /stamp:head -->
+    <title>Helper Tools, preview v1</title>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        html, body { overflow: auto !important; height: auto !important; }
+
+        /* Preview-only switcher, not part of the design */
+        .pv-bar {
+            position: sticky;
+            top: 0;
+            z-index: 200;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-2) var(--page-gutter);
+            background: var(--ink);
+            color: var(--cream);
+            font-size: var(--fs-small);
+            font-weight: 700;
+        }
+        .pv-bar .segmented { box-shadow: none; border-color: var(--cream); }
+        .pv-bar .segmented button { min-height: 40px; padding-inline: var(--space-4); }
+        [data-pv-page][hidden] { display: none; }
+
+        /* ====== Proposed css/tools.css ====== */
+
+        .tool-hero { padding-block: var(--space-7); }
+        .tool-hero .page-hero-card h1 {
+            font-size: var(--fs-h1);
+            line-height: var(--lh-h1);
+            letter-spacing: var(--ls-h1);
+        }
+        .tool-hero .page-hero-card { max-width: 46rem; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            margin-bottom: var(--space-3);
+            font-size: var(--fs-small);
+            font-weight: 700;
+        }
+
+        .tool-main { padding-block: var(--space-7) var(--space-8); }
+        .tool-card-head { display: flex; align-items: center; gap: var(--space-3); }
+        .tool-card-head h2 { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+
+        .badge {
+            display: inline-grid;
+            place-items: center;
+            flex: none;
+            width: 4rem;
+            height: 4rem;
+            color: var(--ink);
+            border: var(--line) solid var(--c-line);
+            border-radius: var(--radius);
+        }
+        .badge-sm { width: 2.75rem; height: 2.75rem; }
+
+        /* Index */
+        .tools-grid { --grid-min: 17rem; }
+        .tool-link { height: 100%; }
+        .tool-link h2 { margin: 0; font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); }
+        .tool-link .go {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            margin-top: auto;
+            font-weight: 700;
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+            text-decoration-thickness: 2px;
+        }
+
+        /* Shared tool bits */
+        .check {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            min-height: var(--tap);
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .check input {
+            appearance: none;
+            flex: none;
+            width: 1.75rem;
+            height: 1.75rem;
+            margin: 0;
+            background: var(--c-surface);
+            border: var(--line) solid var(--c-line);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .check input:checked {
+            background: var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23111' d='M21 7L9 19l-5.5-5.5l1.41-1.41L9 16.17L19.59 5.59z'/%3E%3C/svg%3E") center / 85% no-repeat;
+        }
+        .check input:focus-visible { outline: var(--line) solid var(--c-focus); outline-offset: 4px; }
+
+        .field-error {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin: 0;
+            padding: var(--space-2) var(--space-3);
+            background: var(--sun);
+            color: var(--ink);
+            border: var(--line) solid var(--ink);
+            border-radius: var(--radius);
+            font-size: var(--fs-small);
+            font-weight: 700;
+        }
+        .field-error[hidden] { display: none; }
+
+        .field-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: var(--space-4); }
+        .input-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+        .input-row > .input { flex: 1 1 12rem; width: auto; }
+        .mono { font-family: "Cascadia Code", Consolas, ui-monospace, monospace; font-size: 0.95rem; }
+        select.input { cursor: pointer; }
+        .sr-status { min-height: 1.5em; margin: 0; font-size: var(--fs-small); font-weight: 700; }
+
+        /* Pangram */
+        .pg-layout { display: grid; gap: var(--space-6); max-width: 52rem; margin-inline: auto; }
+        .pg-status {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-4) var(--space-5);
+            border: var(--line) solid var(--c-line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+            background: var(--c-surface);
+            color: var(--c-text);
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .pg-status.is-missing { background: var(--sun); color: var(--ink); }
+        .pg-status.is-done { background: var(--green); color: var(--ink); }
+        .letters {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(3rem, 1fr));
+            gap: var(--space-3);
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+        .letter {
+            position: relative;
+            display: grid;
+            place-items: center;
+            aspect-ratio: 1;
+            background: var(--c-surface);
+            color: var(--c-text);
+            border: var(--line) dashed var(--c-line);
+            border-radius: var(--radius);
+            font-family: var(--font-head);
+            font-size: 1.375rem;
+            text-transform: uppercase;
+            transition: transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
+        }
+        .letter.found {
+            background: var(--green);
+            color: var(--ink);
+            border-style: solid;
+            border-color: var(--ink);
+            box-shadow: 3px 3px 0 var(--c-shadow);
+            transform: translate(-2px, -2px);
+        }
+        .letter iconify-icon {
+            position: absolute;
+            top: -0.6rem;
+            right: -0.6rem;
+            display: none;
+            padding: 1px;
+            background: var(--white);
+            color: var(--ink);
+            border: 2px solid var(--ink);
+            border-radius: var(--radius-pill);
+        }
+        .letter.found iconify-icon { display: block; }
+        .pg-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); font-weight: 700; }
+
+        /* Placehold */
+        .ph-layout { display: grid; gap: var(--space-6); }
+        @media (min-width: 60rem) {
+            .ph-layout { grid-template-columns: 1fr 1fr; align-items: start; }
+            .ph-presets { grid-column: 1 / -1; }
+        }
+        .ph-layout fieldset { display: grid; gap: var(--space-4); margin: 0; padding: 0; border: 0; min-width: 0; }
+        .ph-layout legend { padding: 0; margin-bottom: var(--space-3); font-family: var(--font-head); font-weight: 800; font-size: 1.125rem; }
+        .ph-layout fieldset + fieldset { padding-top: var(--space-5); border-top: var(--line) dashed var(--c-line); }
+        .color-field { display: flex; gap: var(--space-3); }
+        .color-field input[type="color"] {
+            flex: none;
+            width: var(--tap);
+            height: var(--tap);
+            padding: 3px;
+            background: var(--c-surface);
+            border: var(--line) solid var(--c-line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+            cursor: pointer;
+        }
+        .color-field input[type="color"]:disabled, .input:disabled { opacity: 0.55; cursor: not-allowed; }
+        .ph-frame {
+            display: grid;
+            place-items: center;
+            min-height: 14rem;
+            padding: var(--space-4);
+            background: var(--c-page);
+            border: var(--line) dashed var(--c-line);
+            border-radius: var(--radius);
+        }
+        .ph-frame img { max-width: 100%; max-height: 24rem; border: var(--line) solid var(--c-line); border-radius: 4px; }
+        .preset-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 var(--space-5); margin: 0; padding: 0; border: 0; }
+        .preset-fields legend { font-family: var(--font-body); font-size: 1rem; font-weight: 700; margin-bottom: var(--space-2); }
+        .preset-fields .check { font-weight: 500; }
+        .btn-danger { background: var(--c-surface); color: var(--c-text); }
+        .btn-danger:hover { color: var(--c-text); }
+
+        /* Markdown */
+        .md-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); margin-bottom: var(--space-6); }
+        .md-toolbar .file-name { font-weight: 700; }
+        .md-toolbar .segmented { margin-left: auto; }
+        .md-panes { display: grid; gap: var(--space-6); }
+        @media (min-width: 60rem) { .md-panes { grid-template-columns: 1fr 1fr; } }
+        .md-panes.source-hidden { grid-template-columns: 1fr; }
+        .md-panes.source-hidden .md-source { display: none; }
+        .md-panes[hidden] { display: none; }
+        .pane { padding: 0; gap: 0; overflow: hidden; height: 70vh; min-height: 24rem; }
+        .pane-label {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+            margin: 0;
+            padding: var(--space-2) var(--space-4);
+            background: var(--sun);
+            color: var(--ink);
+            border-bottom: var(--line) solid var(--c-line);
+            font-size: var(--fs-label);
+            font-weight: 700;
+            letter-spacing: var(--ls-label);
+            text-transform: uppercase;
+        }
+        .md-source .pane-label { background: var(--pond); }
+        .pane textarea {
+            flex: 1;
+            width: 100%;
+            padding: var(--space-4);
+            background: var(--c-surface);
+            color: var(--c-text);
+            border: 0;
+            resize: none;
+        }
+        .pane textarea:focus-visible { outline: var(--line) solid var(--c-focus); outline-offset: -8px; }
+        .md-render { flex: 1; overflow-y: auto; padding: var(--space-5) var(--space-6); }
+        .md-render:focus-visible { outline: var(--line) solid var(--c-focus); outline-offset: -8px; }
+        .drop-hint { margin-top: var(--space-8); text-align: center; font-weight: 700; }
+
+        .prose > :first-child { margin-top: 0; }
+        .prose h1 { font-size: var(--fs-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); margin-top: var(--space-6); }
+        .prose h2 { font-size: var(--fs-h3); line-height: var(--lh-h3); letter-spacing: var(--ls-h3); margin-top: var(--space-6); }
+        .prose h3 { font-size: 1.125rem; margin-top: var(--space-5); }
+        .prose code {
+            padding: 0.1em 0.4em;
+            background: var(--c-page);
+            border: 2px solid var(--c-line);
+            border-radius: 4px;
+            font-family: "Cascadia Code", Consolas, ui-monospace, monospace;
+            font-size: 0.9em;
+        }
+        .prose pre { padding: var(--space-4); background: var(--c-page); border: var(--line) solid var(--c-line); border-radius: var(--radius); overflow-x: auto; }
+        .prose pre code { padding: 0; border: 0; background: none; }
+        .prose blockquote {
+            margin: var(--space-4) 0;
+            padding: var(--space-3) var(--space-4);
+            background: var(--c-page);
+            border: var(--line) solid var(--c-line);
+            border-left-width: 10px;
+            border-left-color: var(--pink);
+            border-radius: var(--radius);
+        }
+        .prose blockquote > :last-child { margin-bottom: 0; }
+        .prose hr { position: relative; height: 0; margin: var(--space-6) 0; border: 0; border-top: var(--line) dashed var(--c-line); overflow: visible; }
+        .prose hr::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 14px;
+            height: 14px;
+            background: var(--sun);
+            border: var(--line) solid var(--ink);
+            transform: translate(-50%, calc(-50% - 1.5px)) rotate(45deg);
+        }
+        .prose table { border-collapse: collapse; }
+        .prose th, .prose td { padding: var(--space-2) var(--space-3); border: 2px solid var(--c-line); }
+
+        .book-wrap { display: grid; justify-items: center; gap: var(--space-5); }
+        .book-wrap[hidden] { display: none; }
+        .book-nav { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: var(--space-4); }
+        .book-nav .field { min-width: min(18rem, 70vw); }
+        .icon-btn { width: var(--tap); padding: 0; }
+        .page-counter { align-self: center; min-width: 8rem; text-align: center; font-weight: 700; }
+        .book-viewport { width: min(48rem, 100%); perspective: 2400px; }
+        .book { position: relative; height: min(72vh, 40rem); }
+        .book[hidden] { display: none; }
+        .book::before, .book::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: var(--c-surface);
+            border: var(--line) solid var(--c-line);
+            border-radius: var(--radius);
+        }
+        .book::before { transform: translate(12px, 12px); background: var(--pink); }
+        .book::after { transform: translate(6px, 6px); }
+        .page {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            overflow-y: auto;
+            padding: var(--space-7) var(--space-7) var(--space-7) calc(var(--space-7) + 0.75rem);
+            background: var(--c-surface);
+            color: var(--c-text);
+            border: var(--line) solid var(--c-line);
+            border-left-width: 14px;
+            border-radius: var(--radius);
+            backface-visibility: hidden;
+            transition: transform 0.75s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+        .page-front { z-index: 2; }
+        .page:focus-visible { outline: var(--line) solid var(--c-focus); outline-offset: 4px; }
+        .page .cover { height: 100%; display: grid; place-content: center; text-align: center; }
+        .page .cover h1 { font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+        .flip-zone { position: absolute; top: 0; bottom: 0; z-index: 3; width: 14%; cursor: pointer; }
+        .flip-zone-left { left: 0; }
+        .flip-zone-right { right: 0; }
+        .book-empty {
+            display: grid;
+            place-items: center;
+            height: min(72vh, 40rem);
+            padding: var(--space-6);
+            text-align: center;
+            font-weight: 700;
+            border: var(--line) dashed var(--c-line);
+            border-radius: var(--radius);
+        }
+        .book-empty[hidden] { display: none; }
+
+        @media (prefers-reduced-motion: reduce) { .page, .letter { transition: none; } }
+        :root[data-motion="reduce"] .page, :root[data-motion="reduce"] .letter { transition: none; }
+    </style>
+</head>
+
+<body>
+    <!-- stamp:icons -->
+    <svg class="kicon-sprite" width="0" height="0" aria-hidden="true">
+        <symbol overflow="visible" id="k-sparkle" viewBox="0 0 24 24"><path fill="currentColor" vector-effect="non-scaling-stroke" d="m21.45 11.11l-3-1.5l-2.68-1.34l-.03-.03l-1.34-2.68l-1.5-3c-.34-.68-1.45-.68-1.79 0l-1.5 3l-1.34 2.68l-.03.03l-2.68 1.34l-3 1.5c-.34.17-.55.52-.55.89s.21.72.55.89l3 1.5l2.68 1.34l.03.03l1.34 2.68l1.5 3c.17.34.52.55.89.55s.72-.21.89-.55l1.5-3l1.34-2.68l.03-.03l2.68-1.34l3-1.5c.34-.17.55-.52.55-.89s-.21-.72-.55-.89Z"/></symbol>
+        <symbol overflow="visible" id="k-lotus" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M245.83 121.63a15.53 15.53 0 0 0-9.52-7.33a73.6 73.6 0 0 0-22.17-2.22c4-19.85 1-35.55-2-44.86a16.17 16.17 0 0 0-18.8-10.88a85.5 85.5 0 0 0-28.55 12.12a94.6 94.6 0 0 0-27.11-33.25a16.05 16.05 0 0 0-19.26 0a94.6 94.6 0 0 0-27.16 33.25a85.5 85.5 0 0 0-28.55-12.12a16.14 16.14 0 0 0-18.79 10.88c-3 9.31-6 25-2.06 44.86a73.6 73.6 0 0 0-22.17 2.22a15.53 15.53 0 0 0-9.52 7.33a16 16 0 0 0-1.6 12.26c3.39 12.58 13.8 36.49 45.33 55.33S113.13 208 128.05 208s42.67 0 74-18.78c31.53-18.84 41.94-42.75 45.33-55.33a16 16 0 0 0-1.55-12.26"/></symbol>
+        <symbol overflow="visible" id="k-flower" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M210.35 129.36c-.81-.47-1.7-.92-2.62-1.36c.92-.44 1.81-.89 2.62-1.36a40 40 0 1 0-40-69.28c-.81.47-1.65 1-2.48 1.59c.08-1 .13-2 .13-3a40 40 0 0 0-80 0c0 .94 0 1.94.13 3c-.83-.57-1.67-1.12-2.48-1.59a40 40 0 1 0-40 69.28c.81.47 1.7.92 2.62 1.36c-.92.44-1.81.89-2.62 1.36a40 40 0 1 0 40 69.28c.81-.47 1.65-1 2.48-1.59c-.08 1-.13 2-.13 2.95a40 40 0 0 0 80 0c0-.94-.05-1.94-.13-2.95c.83.57 1.67 1.12 2.48 1.59a39.8 39.8 0 0 0 19.94 5.36a40.4 40.4 0 0 0 10.42-1.38a40 40 0 0 0 9.64-73.28Z"/></symbol>
+        <symbol overflow="visible" id="k-heart" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M240 102c0 70-103.79 126.66-108.21 129a8 8 0 0 1-7.58 0C119.79 228.66 16 172 16 102a62.07 62.07 0 0 1 62-62c20.65 0 38.73 8.88 50 23.89C139.27 48.88 157.35 40 178 40a62.07 62.07 0 0 1 62 62"/></symbol>
+    </svg>
+    <!-- /stamp:icons -->
+
+    <div class="pv-bar" role="group" aria-label="Preview: which page to show">
+        <span>Preview v1, page:</span>
+        <div class="segmented">
+            <button type="button" aria-pressed="true" data-pv="index">Tools index</button>
+            <button type="button" aria-pressed="false" data-pv="pangram">Pangram Checker</button>
+            <button type="button" aria-pressed="false" data-pv="placehold">Placehold Creator</button>
+            <button type="button" aria-pressed="false" data-pv="markdown">Markdown Previewer</button>
+        </div>
+    </div>
+
+    <!-- stamp:header nav=portfolio -->
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+        <div class="site-header-inner">
+            <a class="site-logo" href="../../../../index.html" aria-label="Lotus Pond Creative, home">
+                <img class="logo-light" src="../../../../assets/Branding/LPC-horizontal-light.svg" alt="" width="282" height="78">
+                <img class="logo-dark" src="../../../../assets/Branding/LPC-horizontal-dark.svg" alt="" width="282" height="78">
+            </a>
+            <button class="btn btn-secondary nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
+                <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="3" rx="1.5"/><rect x="3.5" y="10.5" width="17" height="3" rx="1.5"/><rect x="3.5" y="16" width="17" height="3" rx="1.5"/></svg>
+                <span data-nav-label>Menu</span>
+            </button>
+            <div class="site-menu" id="site-menu">
+                <nav class="site-nav" aria-label="Main">
+                    <ul class="site-nav-links">
+                        <li><a href="../../../../index.html">Home</a></li>
+                        <li><a href="../../../../about.html">About</a></li>
+                        <li><a href="../../../../portfolio.html" aria-current="page">Portfolio</a></li>
+                        <li><a href="../../../../services.html">Services</a></li>
+                        <li><a href="../../../../contact.html">Contact</a></li>
+                    </ul>
+                </nav>
+                <div class="site-nav-actions">
+                    <div class="a11y" data-a11y>
+                        <button class="a11y-btn" type="button" aria-label="Accessibility settings" aria-expanded="false" aria-controls="a11y-panel" data-a11y-toggle>
+                            <iconify-icon icon="mdi:human" width="28" height="28" aria-hidden="true"></iconify-icon>
+                        </button>
+                        <div class="a11y-panel" id="a11y-panel" role="dialog" aria-labelledby="a11y-title" hidden>
+                            <div class="a11y-head">
+                                <svg class="kicon k-white" aria-hidden="true"><use href="#k-sparkle"/></svg>
+                                <div>
+                                    <h2 id="a11y-title">Make it comfy</h2>
+                                    <p>Accessibility settings, saved on this device.</p>
+                                </div>
+                                <button class="a11y-close" type="button" aria-label="Close accessibility settings" data-a11y-close>
+                                    <iconify-icon icon="mdi:close" width="22" height="22" aria-hidden="true"></iconify-icon>
+                                </button>
+                            </div>
+                            <div class="a11y-body">
+                                <section class="a11y-section">
+                                    <h3>Size</h3>
+                                    <div class="steppers">
+                                        <div class="stepper" role="group" aria-labelledby="a11y-text-label">
+                                            <div class="stepper-label" id="a11y-text-label"><iconify-icon icon="mdi:format-size" width="24" height="24" aria-hidden="true"></iconify-icon>Text</div>
+                                            <div class="stepper-row">
+                                                <button class="step-btn" type="button" data-a11y-step="text" data-dir="-1" aria-label="Smaller text"><iconify-icon icon="mdi:minus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                                <output aria-live="polite" data-a11y-out="text">100%</output>
+                                                <button class="step-btn" type="button" data-a11y-step="text" data-dir="1" aria-label="Bigger text"><iconify-icon icon="mdi:plus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                            </div>
+                                        </div>
+                                        <div class="stepper" role="group" aria-labelledby="a11y-cursor-label">
+                                            <div class="stepper-label" id="a11y-cursor-label"><iconify-icon icon="mdi:cursor-default" width="24" height="24" aria-hidden="true"></iconify-icon>Cursor</div>
+                                            <div class="stepper-row">
+                                                <button class="step-btn" type="button" data-a11y-step="cursor" data-dir="-1" aria-label="Smaller cursor"><iconify-icon icon="mdi:minus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                                <output aria-live="polite" data-a11y-out="cursor">100%</output>
+                                                <button class="step-btn" type="button" data-a11y-step="cursor" data-dir="1" aria-label="Bigger cursor"><iconify-icon icon="mdi:plus" width="22" height="22" aria-hidden="true"></iconify-icon></button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </section>
+                                <fieldset class="a11y-section">
+                                    <legend>Colors</legend>
+                                    <div class="a11y-tiles">
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="" data-note="The Lotus Pond palette." checked><span class="tile-face swatch"><i style="background:#FF6FB1"></i><i style="background:#3FCB82"></i><i style="background:#FFD84D"></i><i style="background:#5CC8E8"></i></span><span class="tile-name">Default</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="deut" data-note="Deuteranopia: for green-weak color blindness."><span class="tile-face swatch"><i style="background:#B08CF4"></i><i style="background:#D6F25A"></i><i style="background:#FE716F"></i><i style="background:#A2F5F0"></i></span><span class="tile-name">Deutan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="prot" data-note="Protanopia: for red-weak color blindness."><span class="tile-face swatch"><i style="background:#BA88F8"></i><i style="background:#E8EC4A"></i><i style="background:#FE7A4F"></i><i style="background:#97F5FA"></i></span><span class="tile-name">Protan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="trit" data-note="Tritanopia: for blue-yellow color blindness."><span class="tile-face swatch"><i style="background:#FF716E"></i><i style="background:#4FE36A"></i><i style="background:#F0CC83"></i><i style="background:#9093FE"></i></span><span class="tile-name">Tritan</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-cv" value="gray" data-note="Grayscale: no color, only shades of gray."><span class="tile-face swatch"><i style="background:#9A9A9A"></i><i style="background:#BDBDBD"></i><i style="background:#E0E0E0"></i><i style="background:#C9C9C9"></i></span><span class="tile-name">Gray</span></label>
+                                    </div>
+                                    <p class="pick-note" aria-live="polite" data-a11y-note>The Lotus Pond palette.</p>
+                                </fieldset>
+                                <fieldset class="a11y-section">
+                                    <legend>Font</legend>
+                                    <div class="a11y-tiles a11y-tiles-4">
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="" checked><span class="tile-face"><span class="font-face" style="font-family: 'Space Grotesk', sans-serif">Aa</span></span><span class="tile-name">Default</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="atkinson"><span class="tile-face"><span class="font-face" style="font-family: 'Atkinson Hyperlegible', sans-serif">Aa</span></span><span class="tile-name" title="Atkinson Hyperlegible">Atkinson</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="lexend"><span class="tile-face"><span class="font-face" style="font-family: 'Lexend', sans-serif">Aa</span></span><span class="tile-name">Lexend</span></label>
+                                        <label class="tile-pick"><input type="radio" name="a11y-font" value="dyslexic"><span class="tile-face"><span class="font-face" style="font-family: 'OpenDyslexic', sans-serif">Aa</span></span><span class="tile-name">Open&shy;Dyslexic</span></label>
+                                    </div>
+                                </fieldset>
+                                <section class="a11y-section">
+                                    <h3>Comfort</h3>
+                                    <div class="a11y-tiles">
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="contrast" data-on="high">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:contrast-circle" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            High contrast
+                                        </button>
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="motion" data-on="reduce">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:motion-pause" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            Reduce motion
+                                        </button>
+                                        <button class="toggle-tile" type="button" aria-pressed="false" data-a11y-toggle-setting="pond" data-on="hide">
+                                            <span class="check" aria-hidden="true"><iconify-icon icon="mdi:check" width="16" height="16"></iconify-icon></span>
+                                            <iconify-icon icon="mdi:waves" width="32" height="32" aria-hidden="true"></iconify-icon>
+                                            Hide the pond
+                                        </button>
+                                    </div>
+                                </section>
+                                <button class="a11y-reset" type="button" data-a11y-reset>
+                                    <iconify-icon icon="mdi:restore" width="20" height="20" aria-hidden="true"></iconify-icon>
+                                    Reset everything
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="theme-toggle">
+                        <button class="theme-switch" type="button" role="switch" aria-checked="false" aria-label="Dark mode" data-theme-switch>
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path fill="none" stroke-width="2.5" d="M12 1.75v2M12 20.25v2M1.75 12h2M20.25 12h2M4.75 4.75l1.4 1.4M17.85 17.85l1.4 1.4M4.75 19.25l1.4-1.4M17.85 6.15l1.4-1.4"/></svg>
+                            <svg class="icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg>
+                            <span class="theme-switch-knob"></span>
+                        </button>
+                    </div>
+                    <a class="btn" href="https://ko-fi.com/lotuspondcreative" target="_blank" rel="noopener noreferrer">Mini-Shop</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- /stamp:header -->
+
+    <main id="main">
+
+        <!-- ================= Index ================= -->
+        <div data-pv-page="index">
+            <header class="page-hero fill-pond pattern-sparkles">
+                <div class="page-hero-card">
+                    <p class="kicker">Built along the way</p>
+                    <h1>Mini Helper Tools</h1>
+                    <p>Small web tools I made while working on this site! They might serve some use to you too!</p>
+                </div>
+            </header>
+            <section class="section">
+                <div class="container">
+                    <h2 class="visually-hidden">The tools</h2>
+                    <ul class="grid tools-grid" style="list-style:none;margin:0;padding:0">
+                        <li>
+                            <a class="card tool-link" href="#" data-goto="placehold">
+                                <span class="badge fill-green" aria-hidden="true"><iconify-icon icon="mdi:image-size-select-large" width="36" height="36"></iconify-icon></span>
+                                <h2>Placehold.co Creator</h2>
+                                <p>Build and preview a placehold.co placeholder image URL, then copy the link or a ready-to-paste <code>&lt;img&gt;</code> tag.</p>
+                                <span class="go">Open it <iconify-icon icon="mdi:arrow-right" width="20" height="20" aria-hidden="true"></iconify-icon></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="card tool-link" href="#" data-goto="pangram">
+                                <span class="badge fill-sun" aria-hidden="true"><iconify-icon icon="mdi:alphabetical-variant" width="36" height="36"></iconify-icon></span>
+                                <h2>Pangram Checker</h2>
+                                <p>Trying to make a pangram for something? This tool helps you find what letters you're missing.</p>
+                                <span class="go">Open it <iconify-icon icon="mdi:arrow-right" width="20" height="20" aria-hidden="true"></iconify-icon></span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="card tool-link" href="#" data-goto="markdown">
+                                <span class="badge fill-pink" aria-hidden="true"><iconify-icon icon="mdi:language-markdown" width="36" height="36"></iconify-icon></span>
+                                <h2>Markdown Previewer</h2>
+                                <p>Open or drag in a .md file and see it rendered live! Serves nicely when you want to open an .md file in a browser!</p>
+                                <span class="go">Open it <iconify-icon icon="mdi:arrow-right" width="20" height="20" aria-hidden="true"></iconify-icon></span>
+                            </a>
+                        </li>
+                    </ul>
+                    <p class="center" style="margin-top:var(--space-7)"><a class="btn btn-secondary" href="#"><iconify-icon icon="mdi:arrow-left" width="20" height="20" aria-hidden="true"></iconify-icon>Back to the portfolio!</a></p>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= Pangram ================= -->
+        <div data-pv-page="pangram" hidden>
+            <header class="page-hero tool-hero fill-sun pattern-pluses">
+                <div class="page-hero-card">
+                    <a class="back-link" href="#" data-goto="index"><iconify-icon icon="mdi:arrow-left" width="18" height="18" aria-hidden="true"></iconify-icon>All helper tools</a>
+                    <h1>Pangram Checker</h1>
+                    <p>Type a line and see which letters of the alphabet it hits.</p>
+                </div>
+            </header>
+            <section class="tool-main">
+                <div class="container pg-layout">
+                    <div class="card">
+                        <div class="field">
+                            <label for="pgInput">Your sentence</label>
+                            <textarea class="input" id="pgInput" rows="3"></textarea>
+                        </div>
+                        <div class="cluster cluster-between">
+                            <span id="pgChars">0 characters</span>
+                            <button class="btn btn-secondary" type="button" id="pgExample">Try an example</button>
+                        </div>
+                    </div>
+
+                    <p class="pg-status" id="pgStatus" role="status">
+                        <iconify-icon id="pgIcon" icon="mdi:pencil" width="28" height="28" aria-hidden="true"></iconify-icon>
+                        <span id="pgText">Start typing to check your sentence!</span>
+                    </p>
+
+                    <div class="card">
+                        <div class="tool-card-head">
+                            <h2>The alphabet</h2>
+                        </div>
+                        <p class="field-help">Used letters turn green with a check. Missing ones stay dashed.</p>
+                        <ul class="letters" id="pgLetters" aria-label="Letters"></ul>
+                        <div class="pg-stats"><span id="pgCount">0 / 26 letters used</span></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= Placehold ================= -->
+        <div data-pv-page="placehold" hidden>
+            <header class="page-hero tool-hero fill-green pattern-stripes">
+                <div class="page-hero-card">
+                    <a class="back-link" href="#" data-goto="index"><iconify-icon icon="mdi:arrow-left" width="18" height="18" aria-hidden="true"></iconify-icon>All helper tools</a>
+                    <h1>Placehold.co Creator</h1>
+                    <p>Quickly build and preview a placehold.co image URL, then copy the link or an &lt;img&gt; tag.</p>
+                </div>
+            </header>
+            <section class="tool-main">
+                <div class="container ph-layout">
+                    <div class="card">
+                        <fieldset>
+                            <legend>Size</legend>
+                            <div class="field-row">
+                                <div class="field"><label for="phW">Width</label><input class="input" type="number" id="phW" value="600" min="1"></div>
+                                <div class="field"><label for="phH">Height</label><input class="input" type="number" id="phH" value="400" min="1"></div>
+                            </div>
+                        </fieldset>
+                        <fieldset>
+                            <legend>Colors</legend>
+                            <label class="check"><input type="checkbox" id="phDefault">Use placehold.co's default colors</label>
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="phBg">Background color</label>
+                                    <div class="color-field">
+                                        <input type="color" id="phBgPick" value="#cccccc" aria-label="Background color picker">
+                                        <input class="input mono" type="text" id="phBg" value="cccccc">
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="phFg">Text color</label>
+                                    <div class="color-field">
+                                        <input type="color" id="phFgPick" value="#333333" aria-label="Text color picker">
+                                        <input class="input mono" type="text" id="phFg" value="333333">
+                                    </div>
+                                </div>
+                            </div>
+                        </fieldset>
+                        <fieldset>
+                            <legend>Text</legend>
+                            <div class="field">
+                                <label for="phText">Custom text (optional)</label>
+                                <input class="input" type="text" id="phText" aria-describedby="phTextHelp">
+                                <span class="field-help" id="phTextHelp">Leave it blank to show the size, like 600 × 400.</span>
+                            </div>
+                            <div class="field-row">
+                                <div class="field">
+                                    <label for="phFont">Font</label>
+                                    <select class="input" id="phFont">
+                                        <option value="">Default</option><option value="lato">Lato</option><option value="lora">Lora</option><option value="montserrat">Montserrat</option><option value="noto-sans">Noto Sans</option><option value="open-sans">Open Sans</option><option value="oswald">Oswald</option><option value="playfair-display">Playfair Display</option><option value="poppins">Poppins</option><option value="pt-sans">PT Sans</option><option value="raleway">Raleway</option><option value="roboto">Roboto</option><option value="source-sans-pro">Source Sans Pro</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="phFormat">Format</label>
+                                    <select class="input" id="phFormat"><option value="">Auto</option><option value="svg">SVG</option><option value="png">PNG</option><option value="jpg">JPG</option><option value="webp">WEBP</option><option value="gif">GIF</option></select>
+                                </div>
+                            </div>
+                        </fieldset>
+                        <fieldset>
+                            <legend>The &lt;img&gt; tag</legend>
+                            <div class="field-row">
+                                <div class="field"><label for="phClass">Class (optional)</label><input class="input mono" type="text" id="phClass" value="img-fluid"></div>
+                                <div class="field"><label for="phId">ID (optional)</label><input class="input mono" type="text" id="phId"></div>
+                            </div>
+                        </fieldset>
+                    </div>
+
+                    <div class="card">
+                        <div class="tool-card-head"><h2>Preview</h2></div>
+                        <div class="ph-frame"><img id="phImg" src="" alt=""></div>
+                        <div class="field">
+                            <label for="phUrl">Image URL</label>
+                            <div class="input-row">
+                                <input class="input mono" type="text" id="phUrl" readonly>
+                                <button class="btn" type="button" data-copy="phUrl"><iconify-icon icon="mdi:content-copy" width="20" height="20" aria-hidden="true"></iconify-icon>Copy</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="phTag">&lt;img&gt; tag</label>
+                            <div class="input-row">
+                                <textarea class="input mono" id="phTag" rows="3" readonly style="min-height:0"></textarea>
+                                <button class="btn" type="button" data-copy="phTag"><iconify-icon icon="mdi:content-copy" width="20" height="20" aria-hidden="true"></iconify-icon>Copy</button>
+                            </div>
+                        </div>
+                        <p class="sr-status" id="phCopyStatus" role="status"></p>
+                    </div>
+
+                    <div class="card ph-presets">
+                        <div class="tool-card-head"><h2>Presets</h2></div>
+                        <p class="field-help">Saved on this device. The last preset you load opens with the tool next time.</p>
+                        <div class="field">
+                            <label for="phPreset">Saved presets</label>
+                            <div class="input-row">
+                                <select class="input" id="phPreset" aria-describedby="phPresetErr"><option value="">Pick a preset</option></select>
+                                <button class="btn btn-highlight" type="button" id="phLoad">Load</button>
+                                <button class="btn btn-danger" type="button" id="phDelete"><iconify-icon icon="mdi:delete" width="20" height="20" aria-hidden="true"></iconify-icon>Delete</button>
+                            </div>
+                            <p class="field-error" id="phPresetErr" hidden><iconify-icon icon="mdi:alert" width="20" height="20" aria-hidden="true"></iconify-icon><span></span></p>
+                        </div>
+                        <div class="field" style="padding-top:var(--space-5);border-top:var(--line) dashed var(--c-line)">
+                            <label for="phName">New preset name</label>
+                            <input class="input" type="text" id="phName" aria-describedby="phSaveErr">
+                        </div>
+                        <fieldset class="preset-fields" id="phFields">
+                            <legend>Fields to save</legend>
+                        </fieldset>
+                        <p class="field-error" id="phSaveErr" hidden><iconify-icon icon="mdi:alert" width="20" height="20" aria-hidden="true"></iconify-icon><span></span></p>
+                        <div><button class="btn" type="button" id="phSave"><iconify-icon icon="mdi:content-save" width="20" height="20" aria-hidden="true"></iconify-icon>Save preset</button></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ================= Markdown ================= -->
+        <div data-pv-page="markdown" hidden>
+            <header class="page-hero tool-hero fill-pink pattern-rings">
+                <div class="page-hero-card">
+                    <a class="back-link" href="#" data-goto="index"><iconify-icon icon="mdi:arrow-left" width="18" height="18" aria-hidden="true"></iconify-icon>All helper tools</a>
+                    <h1>Markdown Previewer</h1>
+                    <p>Load a .md file (or paste text) and see it rendered live, right in the browser.</p>
+                </div>
+            </header>
+            <section class="tool-main">
+                <div class="container">
+                    <div class="md-toolbar">
+                        <input class="visually-hidden" type="file" id="mdFile" accept=".md,.markdown,text/markdown,text/plain" tabindex="-1" aria-hidden="true">
+                        <button class="btn" type="button" id="mdOpen"><iconify-icon icon="mdi:folder-open" width="20" height="20" aria-hidden="true"></iconify-icon>Open .md file</button>
+                        <button class="btn btn-secondary" type="button" id="mdClear"><iconify-icon icon="mdi:eraser" width="20" height="20" aria-hidden="true"></iconify-icon>Clear</button>
+                        <button class="btn btn-secondary" type="button" id="mdSrc" aria-pressed="true"><iconify-icon icon="mdi:code-tags" width="20" height="20" aria-hidden="true"></iconify-icon>Show source</button>
+                        <span class="file-name" id="mdName"></span>
+                        <div class="segmented" role="group" aria-label="View">
+                            <button type="button" aria-pressed="true" id="mdEditView">Edit view</button>
+                            <button type="button" aria-pressed="false" id="mdBookView">Book view</button>
+                        </div>
+                    </div>
+
+                    <div class="md-panes" id="mdPanes">
+                        <div class="card pane md-source">
+                            <label class="pane-label" for="mdText"><iconify-icon icon="mdi:code-tags" width="18" height="18" aria-hidden="true"></iconify-icon>Source</label>
+                            <textarea class="mono" id="mdText" aria-describedby="mdDropHelp"></textarea>
+                        </div>
+                        <div class="card pane">
+                            <h2 class="pane-label" id="mdPrevLabel" style="font-family:var(--font-body)"><iconify-icon icon="mdi:eye" width="18" height="18" aria-hidden="true"></iconify-icon>Preview</h2>
+                            <div class="md-render prose" id="mdRender" tabindex="0" role="region" aria-labelledby="mdPrevLabel"></div>
+                        </div>
+                        <p class="field-help visually-hidden" id="mdDropHelp">Paste markdown here, or drop a .md file on this area.</p>
+                    </div>
+
+                    <div class="book-wrap" id="mdBook" hidden>
+                        <div class="book-nav">
+                            <button class="btn btn-secondary icon-btn" type="button" id="bkPrev" aria-label="Previous page"><iconify-icon icon="mdi:chevron-left" width="28" height="28" aria-hidden="true"></iconify-icon></button>
+                            <div class="field">
+                                <label for="bkJump">Jump to</label>
+                                <select class="input" id="bkJump"></select>
+                            </div>
+                            <span class="page-counter" id="bkCount" aria-live="polite"></span>
+                            <button class="btn btn-secondary icon-btn" type="button" id="bkNext" aria-label="Next page"><iconify-icon icon="mdi:chevron-right" width="28" height="28" aria-hidden="true"></iconify-icon></button>
+                        </div>
+                        <div class="book-viewport">
+                            <div class="book" id="bk" hidden>
+                                <div class="page prose" id="bkBack" aria-hidden="true"></div>
+                                <div class="page page-front prose" id="bkFront" tabindex="0" role="region" aria-label="Book page"></div>
+                                <div class="flip-zone flip-zone-left" id="bkZoneL" aria-hidden="true"></div>
+                                <div class="flip-zone flip-zone-right" id="bkZoneR" aria-hidden="true"></div>
+                            </div>
+                            <div class="book-empty" id="bkEmpty">Open a .md file (or paste text in Edit view) to turn it into a book.</div>
+                        </div>
+                        <p class="field-help">Each top-level heading starts a new page. Arrow keys turn pages too.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- stamp:footer nopond -->
+    <footer class="site-footer" data-site-footer>
+        <div class="container site-footer-inner">
+            <div class="site-footer-logo-card">
+                <img class="site-footer-logo" src="../../../../assets/Branding/LPC-stacked-light.svg" alt="Lotus Pond Creative" width="152" height="170">
+                <img class="site-footer-logo site-footer-logo-hc" src="../../../../assets/Branding/LPC-stacked-dark.svg" alt="Lotus Pond Creative" width="152" height="170">
+            </div>
+            <div class="site-footer-links">
+                <h2 class="site-footer-title">Not sure yet? Let's connect anyways!</h2>
+                <ul class="site-footer-socials">
+                    <li><a class="site-footer-chip" href="https://www.instagram.com/lotuspond.creative"><iconify-icon icon="mdi:instagram" width="24" height="24" aria-hidden="true"></iconify-icon>Instagram</a></li>
+                    <li><a class="site-footer-chip" href="https://www.linkedin.com/in/morgan-harris-51a968281/"><iconify-icon icon="mdi:linkedin" width="24" height="24" aria-hidden="true"></iconify-icon>LinkedIn</a></li>
+                    <li><a class="site-footer-chip" href="https://github.com/sweetlovinglies"><iconify-icon icon="mdi:github" width="24" height="24" aria-hidden="true"></iconify-icon>Github</a></li>
+                    <li><a class="site-footer-chip" href="mailto:LotusPondCreative@gmail.com"><iconify-icon icon="ic:round-mail" width="24" height="24" aria-hidden="true"></iconify-icon>LotusPondCreative@gmail.com</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+    <!-- /stamp:footer -->
+
+    <script>
+        // Preview switcher
+        const pvButtons = document.querySelectorAll('[data-pv]');
+        function showPage(name) {
+            document.querySelectorAll('[data-pv-page]').forEach(p => { p.hidden = p.dataset.pvPage !== name; });
+            pvButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pv === name)));
+            window.scrollTo(0, 0);
+        }
+        pvButtons.forEach(b => b.addEventListener('click', () => showPage(b.dataset.pv)));
+        document.querySelectorAll('[data-goto]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); showPage(a.dataset.goto); }));
+
+        // ---------- Pangram ----------
+        (() => {
+            const abc = 'abcdefghijklmnopqrstuvwxyz'.split('');
+            const input = document.getElementById('pgInput');
+            const status = document.getElementById('pgStatus');
+            const icon = document.getElementById('pgIcon');
+            const text = document.getElementById('pgText');
+            const list = document.getElementById('pgLetters');
+            const count = document.getElementById('pgCount');
+            const chars = document.getElementById('pgChars');
+            const tiles = {};
+            abc.forEach(l => {
+                const li = document.createElement('li');
+                li.className = 'letter';
+                li.innerHTML = `${l}<iconify-icon icon="mdi:check-bold" width="14" height="14" aria-hidden="true"></iconify-icon><span class="visually-hidden"></span>`;
+                list.appendChild(li);
+                tiles[l] = li;
+            });
+            function check() {
+                const present = new Set(input.value.toLowerCase().replace(/[^a-z]/g, ''));
+                abc.forEach(l => {
+                    const on = present.has(l);
+                    tiles[l].classList.toggle('found', on);
+                    tiles[l].querySelector('.visually-hidden').textContent = on ? ', used' : ', missing';
+                });
+                count.textContent = `${present.size} / 26 letters used`;
+                chars.textContent = `${input.value.length} characters`;
+                if (!input.value.trim()) {
+                    status.className = 'pg-status';
+                    icon.setAttribute('icon', 'mdi:pencil');
+                    text.textContent = 'Start typing to check your sentence!';
+                } else if (present.size === 26) {
+                    status.className = 'pg-status is-done';
+                    icon.setAttribute('icon', 'mdi:check-circle');
+                    text.textContent = 'That\'s a full pangram! Every letter is in there!';
+                } else {
+                    const missing = abc.filter(l => !present.has(l));
+                    status.className = 'pg-status is-missing';
+                    icon.setAttribute('icon', 'mdi:alert-circle');
+                    text.textContent = `Missing ${missing.length} letter${missing.length === 1 ? '' : 's'}: ${missing.join(', ').toUpperCase()}`;
+                }
+            }
+            input.addEventListener('input', check);
+            document.getElementById('pgExample').addEventListener('click', () => {
+                input.value = 'The quick brown fox jumps over the lazy dog.';
+                check();
+            });
+            input.value = 'Pack my box with five dozen jugs';
+            check();
+        })();
+
+        // ---------- Placehold ----------
+        (() => {
+            const $ = id => document.getElementById(id);
+            const w = $('phW'), h = $('phH'), def = $('phDefault'), bgP = $('phBgPick'), bg = $('phBg'), fgP = $('phFgPick'), fg = $('phFg');
+            const txt = $('phText'), font = $('phFont'), fmt = $('phFormat'), cls = $('phClass'), idf = $('phId');
+            const img = $('phImg'), url = $('phUrl'), tag = $('phTag');
+            const esc = v => v.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+            function sync(p, t) {
+                p.addEventListener('input', () => { t.value = p.value.slice(1); build(); });
+                t.addEventListener('input', () => { const x = t.value.replace('#', ''); if (/^[0-9a-f]{6}$/i.test(x)) p.value = '#' + x; build(); });
+            }
+            sync(bgP, bg); sync(fgP, fg);
+            def.addEventListener('change', () => { [bgP, bg, fgP, fg].forEach(el => { el.disabled = def.checked; }); build(); });
+            [w, h, txt, font, fmt, cls, idf].forEach(el => el.addEventListener('input', build));
+            function build() {
+                const W = w.value || 600, H = h.value || 400;
+                let path = `${W}x${H}`;
+                if (!def.checked) path += `/${bg.value.replace('#', '') || 'cccccc'}/${fg.value.replace('#', '') || '333333'}`;
+                if (fmt.value) path += `.${fmt.value}`;
+                const q = new URLSearchParams();
+                if (txt.value.trim()) q.set('text', txt.value.trim());
+                if (font.value) q.set('font', font.value);
+                const u = `https://placehold.co/${path}${q.toString() ? '?' + q : ''}`;
+                const alt = txt.value.trim() || `Placeholder image, ${W} by ${H}`;
+                img.src = u; img.alt = `Preview: ${alt}`; url.value = u;
+                let attrs = '';
+                if (cls.value.trim()) attrs += ` class="${esc(cls.value.trim())}"`;
+                if (idf.value.trim()) attrs += ` id="${esc(idf.value.trim())}"`;
+                tag.value = `<img${attrs} src="${u}" alt="${esc(alt)}">`;
+            }
+            const copyStatus = $('phCopyStatus');
+            document.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+                const target = $(btn.dataset.copy);
+                const what = btn.dataset.copy === 'phUrl' ? 'Image URL' : '<img> tag';
+                try { await navigator.clipboard.writeText(target.value); copyStatus.textContent = `${what} copied!`; }
+                catch { target.select(); copyStatus.textContent = `Couldn't copy automatically. ${what} is selected, so press Ctrl+C.`; }
+            }));
+
+            const fields = ['Width', 'Height', 'Default colors toggle', 'Background color', 'Text color', 'Custom text', 'Font', 'Format', 'Class', 'ID'];
+            const box = $('phFields');
+            fields.forEach(f => { const l = document.createElement('label'); l.className = 'check'; l.innerHTML = `<input type="checkbox">${f}`; box.appendChild(l); });
+            function showErr(id, field, msg) {
+                const el = $(id);
+                el.hidden = !msg;
+                el.querySelector('span').textContent = msg || '';
+                if (field) field.setAttribute('aria-invalid', String(!!msg));
+                if (msg && field) field.focus();
+            }
+            $('phSave').addEventListener('click', () => {
+                if (!$('phName').value.trim()) return showErr('phSaveErr', $('phName'), 'Give the preset a name first.');
+                if (!box.querySelector('input:checked')) return showErr('phSaveErr', null, 'Check at least one field to save.');
+                showErr('phSaveErr', $('phName'), '');
+                copyStatus.textContent = '';
+            });
+            ['phLoad', 'phDelete'].forEach(id => $(id).addEventListener('click', () => {
+                showErr('phPresetErr', $('phPreset'), $('phPreset').value ? '' : `Pick a preset to ${id === 'phLoad' ? 'load' : 'delete'} first.`);
+            }));
+            build();
+        })();
+
+        // ---------- Markdown ----------
+        (() => {
+            const $ = id => document.getElementById(id);
+            const src = $('mdText'), out = $('mdRender'), panes = $('mdPanes'), file = $('mdFile'), name = $('mdName');
+            const srcBtn = $('mdSrc'), editBtn = $('mdEditView'), bookBtn = $('mdBookView'), bookWrap = $('mdBook');
+            const bk = $('bk'), empty = $('bkEmpty'), front = $('bkFront'), back = $('bkBack');
+            const prev = $('bkPrev'), next = $('bkNext'), jump = $('bkJump'), counter = $('bkCount');
+            let inBook = false, pages = [], cur = 0, flipping = false;
+            const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
+
+            function render() {
+                out.innerHTML = src.value.trim() ? marked.parse(src.value) : '<p class="drop-hint">Nothing to preview yet. Open a file or start typing!</p>';
+            }
+            function load(f) {
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = () => { src.value = r.result; name.textContent = f.name; render(); if (inBook) rebuild(); };
+                r.readAsText(f);
+            }
+            src.addEventListener('input', render);
+            $('mdOpen').addEventListener('click', () => file.click());
+            file.addEventListener('change', () => load(file.files[0]));
+            $('mdClear').addEventListener('click', () => { src.value = ''; name.textContent = ''; render(); if (inBook) rebuild(); });
+            srcBtn.addEventListener('click', () => {
+                const show = srcBtn.getAttribute('aria-pressed') !== 'true';
+                srcBtn.setAttribute('aria-pressed', String(show));
+                panes.classList.toggle('source-hidden', !show);
+            });
+            ['dragenter', 'dragover'].forEach(ev => panes.addEventListener(ev, e => e.preventDefault()));
+            panes.addEventListener('drop', e => { e.preventDefault(); load(e.dataTransfer.files[0]); });
+
+            function split(md) {
+                const raw = []; let c = null;
+                for (const line of md.split(/\r?\n/)) {
+                    const m = /^#\s+(.*)/.exec(line);
+                    if (m) { if (c) raw.push(c); c = { title: m[1].trim(), lines: [line] }; }
+                    else { if (!c) c = { title: null, lines: [] }; c.lines.push(line); }
+                }
+                if (c) raw.push(c);
+                return raw.map(p => ({ title: p.title, md: p.lines.join('\n').trim().replace(/\n?-{3,}\s*$/, '').trim() })).filter(p => p.md);
+            }
+            const pageHTML = p => p.title === null ? `<div class="cover">${marked.parse(p.md)}</div>` : marked.parse(p.md);
+            function chrome() {
+                counter.textContent = pages.length ? `Page ${cur + 1} of ${pages.length}` : '';
+                prev.disabled = cur <= 0; next.disabled = cur >= pages.length - 1;
+                jump.value = String(cur);
+            }
+            function rebuild() {
+                pages = split(src.value); cur = 0; flipping = false;
+                bk.hidden = !pages.length; empty.hidden = !!pages.length;
+                jump.innerHTML = pages.map((p, i) => `<option value="${i}">${i + 1}. ${(p.title || 'Cover').replace(/</g, '&lt;')}</option>`).join('');
+                if (!pages.length) { prev.disabled = next.disabled = true; counter.textContent = ''; return; }
+                front.style.transition = 'none'; front.style.transform = 'none';
+                front.innerHTML = pageHTML(pages[0]); back.innerHTML = '';
+                requestAnimationFrame(() => { front.style.transition = ''; });
+                chrome();
+            }
+            function flipTo(i) {
+                if (flipping || !pages.length || i < 0 || i >= pages.length || i === cur) return;
+                const fwd = i > cur;
+                const finish = () => {
+                    front.style.transition = 'none'; front.style.transform = 'none';
+                    front.innerHTML = pageHTML(pages[i]); back.innerHTML = ''; front.scrollTop = 0;
+                    void front.offsetWidth; front.style.transition = '';
+                    cur = i; flipping = false; chrome();
+                };
+                if (reduced()) return finish();
+                flipping = true;
+                back.innerHTML = pageHTML(pages[i]);
+                front.style.transformOrigin = fwd ? 'left center' : 'right center';
+                void front.offsetWidth;
+                front.style.transform = fwd ? 'rotateY(-180deg)' : 'rotateY(180deg)';
+                front.addEventListener('transitionend', finish, { once: true });
+            }
+            prev.addEventListener('click', () => flipTo(cur - 1));
+            next.addEventListener('click', () => flipTo(cur + 1));
+            $('bkZoneL').addEventListener('click', () => flipTo(cur - 1));
+            $('bkZoneR').addEventListener('click', () => flipTo(cur + 1));
+            jump.addEventListener('change', () => flipTo(Number(jump.value)));
+            document.addEventListener('keydown', e => {
+                if (!inBook || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+                if (e.key === 'ArrowLeft') flipTo(cur - 1);
+                if (e.key === 'ArrowRight') flipTo(cur + 1);
+            });
+            function setView(book) {
+                inBook = book;
+                panes.hidden = book; bookWrap.hidden = !book;
+                editBtn.setAttribute('aria-pressed', String(!book));
+                bookBtn.setAttribute('aria-pressed', String(book));
+                srcBtn.hidden = book;
+                if (book) rebuild();
+            }
+            editBtn.addEventListener('click', () => setView(false));
+            bookBtn.addEventListener('click', () => setView(true));
+
+            src.value = `A Tiny Field Guide\n\n*to the Lotus Pond*\n\n# Chapter one: Lily pads\n\nLily pads are **great** for sitting on. Here's a list:\n\n- They float\n- They're green\n- Frogs approve\n\n> A pond without lily pads is just a puddle with ambition.\n\n---\n\nUse \`marked.parse()\` to render markdown.\n\n# Chapter two: Koi\n\n## Colors\n\nKoi come in orange, white, black and gold.\n\n\`\`\`js\nconst koi = ['kohaku', 'showa', 'ogon'];\n\`\`\`\n\n# Chapter three: Lotus\n\nThe lotus opens in the morning and closes at night.`;
+            render();
+        })();
+    </script>
+</body>
+
+</html>

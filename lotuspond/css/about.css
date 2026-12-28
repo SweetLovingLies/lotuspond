@@ -1,273 +1,298 @@
+/* About: pink intro block, bento of get-to-know-me cards, skills shelves, sun CTA. */
 
-#displayWrapper {
-    padding: 40px;
-    padding-top: 80px;
-
-    background: var(--SunsetGradient);
+.about-top {
+    overflow-x: clip;
 }
 
-#aboutImg {
+.about-top .block-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-7);
+    align-items: center;
+}
+
+@media (min-width: 56rem) {
+    .about-top .block-inner {
+        grid-template-columns: 3fr 2fr;
+    }
+}
+
+.about-hi {
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 0 var(--space-5);
+    padding: var(--space-4) var(--space-6) var(--space-5);
+    background: var(--white);
+    color: var(--ink);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+    font-size: clamp(3.75rem, 1.5rem + 8vw, 8rem);
+    line-height: 0.92;
+    letter-spacing: var(--ls-display);
+}
+
+.about-hi .l2 {
+    display: block;
+}
+
+.about-hi .punct {
+    display: inline-block;
+    margin-left: 0.05em;
+    padding: 0 0.1em;
+    background: var(--sun);
+    color: var(--ink);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius-sticker);
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: rotate(7deg);
+}
+
+/* The period gets a small tile that hugs the dot and sits on the baseline. */
+.about-hi .punct-dot {
     position: relative;
+    width: 0.38em;
+    height: 0.38em;
     padding: 0;
+    overflow: hidden;
+    color: transparent;
+    vertical-align: baseline;
+    transform: rotate(-6deg);
 }
 
-#headshot {
+.about-hi .punct-dot::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 0.17em;
+    height: 0.17em;
+    margin: auto;
+    background: var(--ink);
+    border-radius: 0.04em;
+}
+
+.about-lead {
+    max-width: 32rem;
+    padding: var(--space-4) var(--space-5);
+    background: var(--white);
+    color: var(--ink);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+    font-size: 1.25rem;
+}
+
+.about-lead p {
+    margin: 0;
+}
+
+.strike {
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+}
+
+.headshot {
+    position: relative;
+    justify-self: center;
     width: 100%;
-    aspect-ratio: 1;
+    max-width: 26rem;
+}
+
+.headshot img {
+    width: 100%;
+    aspect-ratio: 4 / 5;
     object-fit: cover;
-    object-position: top;
-    border-radius: 15px;
-    border: 5px dashed var(--LogoTypeYellow);
+    border: var(--line) solid var(--ink);
+    border-radius: var(--radius);
+    box-shadow: 12px 12px 0 var(--ink);
+    transform: rotate(2deg);
 }
 
-#aboutName {
-    position: relative;
-    justify-content: flex-end;
-}
-
- h1 {
-    color: var(--Pink);
-    font-family: "Fleur De Leah", cursive;
-    font-size: 5rem;
-}
-
-#aboutMain h2{
-    font-size: 3rem;
-    color: var(--Pink);
-}
-
-#arrow {
-    position: absolute;
-    width: 300px;
-    right: -20%;
-    bottom: 40%;
-    transform: rotate(330deg);
-    z-index: 4;
-}
-
-.cloud1 {
-    width: 150px;
-    transform: rotate(350deg);
-}
-
-.cloud2 {
-    position: absolute;
-    z-index: 4;
-    right: -10%;
-    top: -10%;
+.headshot .sticker {
+    top: -2.25rem;
+    right: -2rem;
     transform: rotate(10deg);
-    width: 200px;
+
+    border-radius: 50px;
 }
 
-/* Where I begin to yap */
+/* ~ Get to know me */
 
-#certContainer {
-    background-color: var(--Teal2);
+.bento {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
 }
 
-#DefiningMe{
-    max-width: 80%;
-    filter: drop-shadow(2px 2px 0 var(--Green)) drop-shadow(-2px -2px 0 var(--Pink));
+@media (min-width: 56rem) {
+    .bento {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .bento .b-wide {
+        grid-column: span 2;
+    }
+
+    .bento .b-tall {
+        grid-row: span 2;
+    }
+
+    .bento .b-full {
+        grid-column: 1 / -1;
+    }
 }
 
-/* Skills */
+.bento .card {
+    position: relative;
+    padding: var(--space-6);
+}
 
-.skillsSection {
+.bento .card p {
+    margin: 0;
+}
+
+.bento .kicon {
+    position: absolute;
+    top: -18px;
+    right: 18px;
+}
+
+.bento .b-art {
+    display: grid;
+    place-items: center;
+}
+
+.defining-me {
+    width: 100%;
+    max-width: 20rem;
+    height: auto;
+    filter: drop-shadow(3px 3px 0 var(--ink));
+}
+
+:root[data-theme="dark"] .defining-me {
+    filter: drop-shadow(3px 3px 0 var(--cream));
+}
+
+.b-full p {
+    max-width: none;
+    font-size: 1.25rem;
+}
+
+/* ~ Skills: one shelf per group, sub-skills under each skill with flower separators */
+
+.skills-head {
     display: flex;
-    flex-direction: row;
-    align-items: flex-start;
     flex-wrap: wrap;
-    gap: 15px;
-}
-
-.skillsCategory {
-    flex: 1 1 0;
-    min-width: 220px;
-
-    background-color: white;
-    border-radius: 12px;
-    padding: 15px 18px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-
-    min-height: 230px;
-}
-
-.skillsCategoryTitle {
-    display: inline-block;
-    font-size: 1.1em;
-    margin: 0 0 10px;
-    padding-bottom: 6px;
-    border-bottom: 3px solid var(--Pink);
-}
-
-.skillsCategory:nth-of-type(2) .skillsCategoryTitle {
-    border-bottom-color: var(--Green);
-}
-
-.skillsCategory:nth-of-type(3) .skillsCategoryTitle {
-    border-bottom-color: var(--Teal2);
-}
-
-.skillChips {
-    gap: 8px;
-}
-
-.skillChip {
-    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    flex: 0 0 auto;
-    align-self: flex-start;
-
-    background-color: var(--Green);
-    color: var(--sectionTextColor);
-    font-weight: bold;
-    font-size: 0.85em;
-
-    border-radius: 999px;
-    padding: 6px 12px;
-
-    transition: transform .2s ease, box-shadow .2s ease;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
 }
 
-.skillChip:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+.skills-head h2,
+.skills-head p {
+    margin: 0;
 }
 
-.skillChip iconify-icon {
-    font-size: 1.2em;
+.skills {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+    gap: var(--space-6);
+    align-items: start;
 }
 
-.skillDisclosure {
-    display: inline-block;
-    flex: 0 0 auto;
-    align-self: flex-start;
+.skills .card {
+    gap: 0;
     padding: 0;
-
-    background: var(--Green);
-    border-radius: 15px;
-
-    transition: transform .2s ease, box-shadow .2s ease;
+    overflow: hidden;
 }
 
-.skillDisclosure > summary {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+.skills h3 {
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+    color: var(--ink);
+    border-bottom: var(--line) solid var(--c-line);
+}
 
-    font-weight: bold;
-    font-size: 0.85em;
-
-    padding: 6px 12px;
-
-    cursor: pointer;
+.skills ul {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--space-5);
     list-style: none;
 }
 
-.skillDisclosure > summary::-webkit-details-marker {
-    display: none;
+.skills li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: none;
 }
 
-.skillDisclosure > summary::after {
-    content: "▾";
-    margin-left: 6px;
-    font-size: 0.75em;
+.sk-tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    align-self: flex-start;
+    width: 52px;
+    height: 52px;
+    background: var(--white);
+    color: var(--ink);
+    border: var(--line) solid var(--c-line);
+    border-radius: var(--radius);
+    box-shadow: 3px 3px 0 var(--c-shadow);
+    font-size: 28px;
 }
 
-.skillDisclosure[open] > summary::after {
-    content: "▴";
+.sk-name {
+    display: block;
+    font-weight: 700;
 }
 
-.skillDisclosure:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-}
-
-.skillDisclosure > summary iconify-icon {
-    font-size: 1.2em;
-}
-
-.skillDisclosureContent {
+.sk-sub {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
-    padding: 8px;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    font-size: var(--fs-small);
 }
 
-.skillDisclosureContent .skillChip {
-    background-color: white;
+.sk-flower {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    overflow: visible;
+    color: var(--sun);
+    stroke: var(--ink);
+    stroke-width: 3;
+    stroke-linejoin: round;
+    paint-order: stroke fill;
 }
 
-.skillsMoreNote {
-    text-align: center;
-    font-weight: bold;
-    margin: 10px 0 0;
-    flex-basis: 100%;
+.sk-flower use {
+    vector-effect: non-scaling-stroke;
 }
 
-/* ! Other */
-
-img {
-    user-select: none;
-  pointer-events: none;
+:root[data-theme="dark"] .sk-flower {
+    stroke: var(--cream);
 }
 
-@media (orientation: portrait) {}
-
-@media screen and (max-width: 1440px) {
-    #aboutName h1 {
-        font-size: 9vmin;
-    }
+:root[data-theme="dark"] .about-hi,
+:root[data-theme="dark"] .about-hi .punct,
+:root[data-theme="dark"] .about-lead,
+:root[data-theme="dark"] .headshot img {
+    border-color: var(--cream);
 }
 
-@media screen and (max-width: 768px) {
-
-    .cloud1,
-    .cloud2,
-    #arrow {
-        display: none;
-    }
-
-    #displayWrapper {
-        flex-direction: column-reverse;
-    }
-
-    #aboutName,
-    #aboutImg {
-        width: 100%;
-    }
-
-    #aboutName h1 {
-        margin: 0 auto;
-    }
-
-    #headshot {
-        display: block;
-        width: 70%;
-        height: auto;
-        margin: 0 auto;
-    }
-
-    #aboutMain h2 {
-        text-align: center;
-    }
+:root[data-theme="dark"] .about-hi .punct {
+    box-shadow: 4px 4px 0 var(--cream);
 }
 
+:root[data-theme="dark"] .about-hi,
+:root[data-theme="dark"] .about-lead {
+    box-shadow: var(--shadow) var(--shadow) 0 var(--cream);
+}
 
-@media screen and (max-width: 540px) {
-    #aboutWrapper {
-        padding: 10px;
-        width: 100%;
-    }
-
-    #headshot {
-        width: 100%;
-    }
-
-    #aboutName h1 {
-        font-size: 3.4rem;
-        text-align: center;
-    }
+:root[data-theme="dark"] .headshot img {
+    box-shadow: 12px 12px 0 var(--cream);
 }

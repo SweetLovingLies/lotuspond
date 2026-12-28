@@ -1,0 +1,47 @@
+/* 404: dark in both themes (the page pins data-theme), a night sky of still sparkle stars. */
+
+.nf {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 70svh;
+    margin-top: var(--space-6);
+    padding: var(--space-8) var(--page-gutter);
+    overflow: hidden;
+    border-block: var(--line) solid var(--cream);
+}
+
+.nf .card {
+    position: relative;
+    z-index: 1;
+    align-items: center;
+    max-width: 30rem;
+    text-align: center;
+}
+
+.nf-num {
+    margin: 0;
+    color: var(--pink);
+    font-size: clamp(5rem, 3rem + 10vw, 9rem);
+    line-height: 0.9;
+    letter-spacing: var(--ls-display);
+}
+
+:root[data-contrast="high"] .nf-num {
+    color: var(--c-text);
+}
+
+.nf-sky .kicon {
+    position: absolute;
+    translate: -50% -50%;
+}
+
+/* Outline and shadow scale with the star, so small stars don't turn into blobs. */
+.nf-sky .kicon,
+.nf-sky .kicon use {
+    stroke-width: calc(var(--size) * 0.12);
+}
+
+:root[data-theme="dark"] .nf-sky .kicon {
+    filter: drop-shadow(calc(var(--size) * 0.06) calc(var(--size) * 0.06) 0 var(--cream));
+}

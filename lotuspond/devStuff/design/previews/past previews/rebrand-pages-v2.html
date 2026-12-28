@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rebrand pages v2: section layouts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="../../../../css/tokens.css" rel="stylesheet">
+<link href="../../../../css/base.css" rel="stylesheet">
+<link href="../../../../css/layout.css" rel="stylesheet">
+<link href="../../../../css/components.css" rel="stylesheet">
+<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+<style>
+    html, body { overflow: auto; height: auto; }
+
+    /* ~ Preview frame */
+    .pv-bar {
+        position: sticky;
+        top: 0;
+        z-index: 500;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+        padding: var(--space-3) var(--page-gutter);
+        background: var(--ink);
+        color: var(--cream);
+        font-size: var(--fs-small);
+    }
+    .pv-bar a { color: var(--cream); }
+    .pv-bar .segmented { box-shadow: none; border-color: var(--cream); }
+    .pv-bar .segmented button { min-height: 36px; padding-block: 0; }
+    .pv-page {
+        margin-top: var(--space-9);
+        padding: var(--space-3) var(--page-gutter);
+        background: var(--ink);
+        color: var(--cream);
+        font-weight: 700;
+        scroll-margin-top: 4rem;
+    }
+    .pv-page:first-of-type { margin-top: 0; }
+    .pv-note {
+        max-width: 60rem;
+        margin: var(--space-5) var(--page-gutter);
+        padding: var(--space-3) var(--space-4);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) dashed var(--c-line);
+        border-radius: var(--radius);
+        font-size: var(--fs-small);
+    }
+
+    /* ~ Smaller patterns (proposal): same 3px lines, tighter repeat */
+    .pattern-waves {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cpath d='M-6 12 Q0 7 6 12 T18 12 T30 12' fill='none' stroke='%23111111' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-size: 24px 24px;
+    }
+    .pattern-dots {
+        background-image:
+            radial-gradient(circle at center, var(--ink) 5.5px, transparent 6px),
+            radial-gradient(circle at center, var(--ink) 5.5px, transparent 6px);
+        background-size: 56px 56px;
+        background-position: 0 0, 28px 28px;
+    }
+
+    .card.fill-sun, .card.fill-pond, .card.fill-pink, .card.fill-green { color: var(--ink); }
+    .card.fill-sun { background: var(--sun); }
+    .card.fill-pond { background: var(--pond); }
+    .card.fill-pink { background: var(--pink); }
+    .card.fill-green { background: var(--green); }
+
+    /* ~ Full-width color blocks */
+    .block { border-bottom: var(--line) solid var(--c-line); }
+    .block-pad { padding: var(--space-8) var(--page-gutter); }
+    .block-inner { max-width: var(--page-max); margin-inline: auto; }
+
+    /* ~ Kotonoha-style icons */
+    .kicon {
+        width: var(--size, 40px);
+        height: var(--size, 40px);
+        flex: none;
+        overflow: visible;
+    }
+    .kicon, .kicon use {
+        stroke: var(--ink);
+        stroke-width: 6;
+        stroke-linejoin: round;
+        paint-order: stroke fill;
+        vector-effect: non-scaling-stroke;
+    }
+    .kicon:not(.spin) { filter: drop-shadow(3px 3px 0 var(--ink)); }
+    :root[data-theme="dark"] .kicon,
+    :root[data-theme="dark"] .kicon use { stroke: var(--cream); }
+    :root[data-theme="dark"] .kicon:not(.spin) { filter: drop-shadow(3px 3px 0 var(--cream)); }
+    .k-pink { color: var(--pink); }
+    .k-sun { color: var(--sun); }
+    .k-pond { color: var(--pond); }
+    .k-green { color: var(--green); }
+    .k-white { color: var(--white); }
+
+    /* ~ Page hero */
+    .page-hero {
+        position: relative;
+        overflow: hidden;
+        padding: var(--space-8) var(--page-gutter);
+        border-bottom: var(--line) solid var(--c-line);
+    }
+    .page-hero-card {
+        position: relative;
+        width: fit-content;
+        max-width: 100%;
+        margin-inline: auto;
+        padding: var(--space-6) var(--space-7);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: 10px 10px 0 var(--c-shadow);
+        text-align: center;
+    }
+    .page-hero-card h1 { margin: 0; font-size: var(--fs-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); }
+    .page-hero-card p { margin: var(--space-3) auto 0; }
+    .page-hero-card .kicker { margin: 0 0 var(--space-2); font-weight: 700; }
+
+    /* ~ ABOUT (new layout) */
+    .about-top .block-inner {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-7);
+        align-items: center;
+    }
+    @media (min-width: 56rem) {
+        .about-top .block-inner { grid-template-columns: 3fr 2fr; }
+    }
+    .about-hi {
+        margin: 0 0 var(--space-5);
+        font-size: clamp(3.75rem, 1.5rem + 8vw, 8rem);
+        line-height: 0.92;
+        letter-spacing: var(--ls-display);
+    }
+    .about-hi .l2 { display: block; }
+    .about-hi .punct {
+        display: inline-block;
+        padding: 0 0.1em;
+        margin-left: 0.05em;
+        background: var(--white);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius-sticker);
+        box-shadow: 4px 4px 0 var(--ink);
+        transform: rotate(7deg);
+    }
+    .about-lead {
+        max-width: 32rem;
+        padding: var(--space-4) var(--space-5);
+        background: var(--white);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+        font-size: 1.25rem;
+    }
+    .about-lead p { margin: 0; }
+    .strike { text-decoration: line-through; text-decoration-thickness: 3px; }
+    .headshot { position: relative; max-width: 26rem; width: 100%; justify-self: center; }
+    .headshot img {
+        width: 100%;
+        aspect-ratio: 4 / 5;
+        object-fit: cover;
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: 12px 12px 0 var(--ink);
+        transform: rotate(2deg);
+    }
+    .headshot .sticker { top: -1.25rem; right: -1rem; transform: rotate(10deg); }
+
+    .bento {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+    }
+    @media (min-width: 56rem) {
+        .bento { grid-template-columns: repeat(3, 1fr); }
+        .bento .b-wide { grid-column: span 2; }
+        .bento .b-tall { grid-row: span 2; }
+        .bento .b-full { grid-column: 1 / -1; }
+    }
+    .bento .card { position: relative; padding: var(--space-6); }
+    .bento .card p { margin: 0; }
+    .bento .kicon { position: absolute; top: -18px; right: 18px; }
+    .bento .b-img { justify-content: center; background: var(--white); }
+    .bento .b-img img { width: 100%; }
+    .b-full p { font-size: 1.25rem; max-width: none; }
+
+    .skills { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr)); }
+    .skills .card h3 { margin: 0; }
+    .skills-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-bottom: var(--space-6); }
+    .skills-head h2, .skills-head p { margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-start; }
+    .chip, .chip-group > summary {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        min-height: 40px;
+        padding: 0 var(--space-4);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius-pill);
+        font-weight: 700;
+        font-size: 1rem;
+    }
+    .chip-group > summary {
+        list-style: none;
+        cursor: pointer;
+        box-shadow: 4px 4px 0 var(--c-shadow);
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .chip-group > summary::-webkit-details-marker { display: none; }
+    .chip-group > summary::after { content: "+"; font-size: 1.2rem; line-height: 1; }
+    .chip-group > summary:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--c-shadow); }
+    .chip-group[open] > summary {
+        background: var(--sun);
+        color: var(--ink);
+        transform: translate(4px, 4px);
+        box-shadow: none;
+    }
+    .chip-group[open] > summary::after { content: "\2212"; }
+    .chip-group-body { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); padding-left: var(--space-3); border-left: var(--line) dashed var(--c-line); }
+    .chip-group-body .chip { min-height: 36px; font-size: var(--fs-small); }
+
+    .cta-block { text-align: center; }
+    .cta-block .block-inner { max-width: 40rem; }
+    .cta-block p { margin-inline: auto; }
+    .cta-icons { display: flex; justify-content: center; gap: var(--space-4); margin-bottom: var(--space-5); }
+
+    /* ~ PORTFOLIO */
+    .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-3);
+        margin-top: var(--space-6);
+    }
+    .tabs button {
+        min-height: var(--tap);
+        padding: 0 var(--space-5);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+        font-weight: 700;
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .tabs button:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--c-shadow); }
+    .tabs button[aria-selected="true"] {
+        background: var(--sun);
+        color: var(--ink);
+        transform: translate(var(--shadow), var(--shadow));
+        box-shadow: none;
+    }
+    .pf-sub { margin: var(--space-8) 0 var(--space-5); }
+
+    .window {
+        display: flex;
+        flex-direction: column;
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+        overflow: hidden;
+        text-decoration: none;
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .window:hover { color: var(--c-text); transform: translate(-2px, -2px); box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--c-shadow); }
+    .window-bar {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-2) var(--space-3);
+        background: var(--pond);
+        border-bottom: var(--line) solid var(--c-line);
+    }
+    .window-bar span { width: 16px; height: 16px; border: var(--line) solid var(--ink); border-radius: 50%; }
+    .window-bar span:nth-child(1) { background: var(--pink); }
+    .window-bar span:nth-child(2) { background: var(--sun); }
+    .window-bar span:nth-child(3) { background: var(--green); }
+    .window-shot { height: 16rem; overflow: hidden; background: var(--white); border-bottom: var(--line) solid var(--c-line); }
+    .window-shot img { width: 100%; transition: transform 3s linear; }
+    .window:hover .window-shot img { transform: translateY(calc(-100% + 16rem)); }
+    .window-text { padding: var(--space-4) var(--space-5); }
+    .window-text p { margin: 0 0 var(--space-2); }
+
+    .gallery { columns: 3 14rem; column-gap: var(--space-6); }
+    .gallery a {
+        display: block;
+        break-inside: avoid;
+        margin-bottom: var(--space-6);
+        background: var(--white);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+        overflow: hidden;
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .gallery a:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--c-shadow); }
+    .frame > img, .frame > a > img { background: var(--white); }
+
+    .apps { --grid-min: 15rem; }
+    .app-card { align-items: center; text-align: center; }
+    .app-card .tags { justify-content: center; }
+    .app-card img {
+        width: 96px;
+        height: 96px;
+        background: var(--white);
+        border: var(--line) solid var(--c-line);
+        border-radius: 22px;
+    }
+    .app-card h3 { margin: 0; }
+    .app-card p { margin: 0; font-size: 1rem; }
+    .tag-white { background: var(--white); }
+
+    /* ~ SERVICES: cards capped in height, the middle scrolls */
+    .pkg-scroll {
+        display: flex;
+        align-items: stretch;
+        gap: var(--space-6);
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+    }
+    .pkg-card {
+        flex: 0 0 min(22rem, 85%);
+        max-height: 34rem;
+        padding: 0;
+        gap: 0;
+        overflow: hidden;
+        scroll-snap-align: start;
+    }
+    .pkg-card .pkg-media { border-bottom: var(--line) solid var(--c-line); background: var(--white); }
+    .pkg-card .pkg-media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .pkg-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: var(--space-5) var(--space-5) var(--space-4);
+        scrollbar-width: thin;
+    }
+    .pkg-body:focus-visible { outline-offset: -6px; }
+    .pkg-body h3 { margin: 0 0 var(--space-3); }
+    .pkg-body p { margin: 0 0 var(--space-4); font-size: 1rem; }
+    .pkg-body h4 { margin: 0 0 var(--space-3); font-size: 1rem; font-family: var(--font-body); font-weight: 700; letter-spacing: 0; }
+    .pkg-body .list-sun { margin: 0; font-size: 1rem; }
+    .pkg-foot {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        padding: var(--space-4) var(--space-5) var(--space-5);
+        border-top: var(--line) dashed var(--c-line);
+    }
+    .pkg-foot .btn { align-self: flex-start; }
+    .pkg-facts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+    .pkg-facts div {
+        display: flex;
+        flex-direction: column;
+        padding: var(--space-2) var(--space-3);
+        color: var(--ink);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        font-size: var(--fs-small);
+        font-weight: 500;
+    }
+    .pkg-facts div:nth-child(1) { background: var(--pond); }
+    .pkg-facts div:nth-child(2) { background: var(--sun); }
+    .pkg-facts strong { font-family: var(--font-head); font-weight: 800; font-size: var(--fs-h3); }
+
+    .steps { position: relative; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+    .steps::before {
+        content: "";
+        position: absolute;
+        top: 1.5rem;
+        bottom: 1.5rem;
+        left: 1.5rem;
+        border-left: var(--line) dashed var(--c-line);
+        translate: -50% 0;
+    }
+    .steps li {
+        position: relative;
+        display: flex;
+        gap: var(--space-5);
+        align-items: flex-start;
+        max-width: none;
+        margin-bottom: var(--space-5);
+        counter-increment: step;
+    }
+    .steps li::before {
+        content: counter(step);
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 3rem;
+        height: 3rem;
+        background: var(--sun);
+        color: var(--ink);
+        border: var(--line) solid var(--c-line);
+        border-radius: 50%;
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: var(--fs-h3);
+    }
+    .steps li:nth-child(3n + 2)::before { background: var(--pink); }
+    .steps li:nth-child(3n)::before { background: var(--pond); }
+    .steps .card { flex: 1; }
+    .steps .card p { margin: 0; }
+
+    /* ~ CONTACT */
+    .contact-form { gap: var(--space-5); }
+    .contact-form .btn { align-self: flex-start; }
+    mark { background: var(--sun); color: var(--ink); padding: 0 0.2em; border-radius: 4px; }
+    .duck {
+        position: absolute;
+        bottom: var(--space-3);
+        left: 0;
+        width: 4.5rem;
+        aspect-ratio: 171.42 / 109.61;
+        background: var(--ink);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg%20id%3D%22Layer_2%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20171.42%20109.61%22%3E%20%3Cg%20id%3D%22Layer_2-2%22%20data-name%3D%22Layer_2%22%3E%20%3Cpath%20d%3D%22M112.72%2C59.21l5.9-16.71.24-1.03c-31.5-15.15%2C4.04-65.35%2C29.72-27.84%2C9.84%2C10.39%2C28.91%2C11.12%2C20.94%2C17.58-3.17%2C2.57-18.05%2C1.75-22.92%2C1.32l-.54-.07-.35.41-7.41%2C8.52.21.52c3%2C12.18%2C10.58%2C20.22%2C13.58%2C27.3%2C7.41%2C17.52-3.87%2C34.6-21.24%2C39.69-.45.13-.89.27-1.34.37l-.29.25c-.51%2C0-1.02%2C0-1.52%2C0h-.55c-4.2.48-80.44-.85-84.62-1.52h-.51c-.34.01-.68.02-1.01.03l.02-.2c-.64-.13-1.25-.31-1.88-.5-13.31-3.94-34.94-20.24-39.15-34.51%2C39.76.35%2C67.43-28.99%2C112.72-13.61Z%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E") center / contain no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg%20id%3D%22Layer_2%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20171.42%20109.61%22%3E%20%3Cg%20id%3D%22Layer_2-2%22%20data-name%3D%22Layer_2%22%3E%20%3Cpath%20d%3D%22M112.72%2C59.21l5.9-16.71.24-1.03c-31.5-15.15%2C4.04-65.35%2C29.72-27.84%2C9.84%2C10.39%2C28.91%2C11.12%2C20.94%2C17.58-3.17%2C2.57-18.05%2C1.75-22.92%2C1.32l-.54-.07-.35.41-7.41%2C8.52.21.52c3%2C12.18%2C10.58%2C20.22%2C13.58%2C27.3%2C7.41%2C17.52-3.87%2C34.6-21.24%2C39.69-.45.13-.89.27-1.34.37l-.29.25c-.51%2C0-1.02%2C0-1.52%2C0h-.55c-4.2.48-80.44-.85-84.62-1.52h-.51c-.34.01-.68.02-1.01.03l.02-.2c-.64-.13-1.25-.31-1.88-.5-13.31-3.94-34.94-20.24-39.15-34.51%2C39.76.35%2C67.43-28.99%2C112.72-13.61Z%22%2F%3E%20%3C%2Fg%3E%20%3C%2Fsvg%3E") center / contain no-repeat;
+        animation: duck-swim 60s linear infinite;
+    }
+    @keyframes duck-swim {
+        from { transform: translateX(-6rem); }
+        to { transform: translateX(100vw); }
+    }
+    [data-paused] .duck { animation-play-state: paused; }
+    .page-hero .pause-btn { position: absolute; right: var(--space-4); top: var(--space-4); }
+
+    /* ~ PROJECT PAGE: full width */
+    .proj-banner { border-bottom: var(--line) solid var(--c-line); }
+    .proj-banner img { width: 100%; aspect-ratio: 2000 / 535; object-fit: cover; }
+    .proj-block .split { max-width: var(--page-max); margin-inline: auto; }
+
+    /* ~ 404 */
+    .nf {
+        display: grid;
+        place-items: center;
+        min-height: 30rem;
+        padding: var(--space-8) var(--page-gutter);
+        border-block: var(--line) solid var(--c-line);
+    }
+    .nf .card { align-items: center; text-align: center; max-width: 30rem; }
+    .nf-num {
+        margin: 0;
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: clamp(5rem, 3rem + 10vw, 9rem);
+        line-height: 0.9;
+        letter-spacing: var(--ls-display);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .duck { animation: none; left: var(--space-5); }
+    }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="k-sparkle" viewBox="0 0 24 24"><path fill="currentColor" vector-effect="non-scaling-stroke" d="m21.45 11.11l-3-1.5l-2.68-1.34l-.03-.03l-1.34-2.68l-1.5-3c-.34-.68-1.45-.68-1.79 0l-1.5 3l-1.34 2.68l-.03.03l-2.68 1.34l-3 1.5c-.34.17-.55.52-.55.89s.21.72.55.89l3 1.5l2.68 1.34l.03.03l1.34 2.68l1.5 3c.17.34.52.55.89.55s.72-.21.89-.55l1.5-3l1.34-2.68l.03-.03l2.68-1.34l3-1.5c.34-.17.55-.52.55-.89s-.21-.72-.55-.89Z"/></symbol>
+    <symbol id="k-lotus" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M245.83 121.63a15.53 15.53 0 0 0-9.52-7.33a73.6 73.6 0 0 0-22.17-2.22c4-19.85 1-35.55-2-44.86a16.17 16.17 0 0 0-18.8-10.88a85.5 85.5 0 0 0-28.55 12.12a94.6 94.6 0 0 0-27.11-33.25a16.05 16.05 0 0 0-19.26 0a94.6 94.6 0 0 0-27.16 33.25a85.5 85.5 0 0 0-28.55-12.12a16.14 16.14 0 0 0-18.79 10.88c-3 9.31-6 25-2.06 44.86a73.6 73.6 0 0 0-22.17 2.22a15.53 15.53 0 0 0-9.52 7.33a16 16 0 0 0-1.6 12.26c3.39 12.58 13.8 36.49 45.33 55.33S113.13 208 128.05 208s42.67 0 74-18.78c31.53-18.84 41.94-42.75 45.33-55.33a16 16 0 0 0-1.55-12.26"/></symbol>
+    <symbol id="k-flower" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M210.35 129.36c-.81-.47-1.7-.92-2.62-1.36c.92-.44 1.81-.89 2.62-1.36a40 40 0 1 0-40-69.28c-.81.47-1.65 1-2.48 1.59c.08-1 .13-2 .13-3a40 40 0 0 0-80 0c0 .94 0 1.94.13 3c-.83-.57-1.67-1.12-2.48-1.59a40 40 0 1 0-40 69.28c.81.47 1.7.92 2.62 1.36c-.92.44-1.81.89-2.62 1.36a40 40 0 1 0 40 69.28c.81-.47 1.65-1 2.48-1.59c-.08 1-.13 2-.13 2.95a40 40 0 0 0 80 0c0-.94-.05-1.94-.13-2.95c.83.57 1.67 1.12 2.48 1.59a39.8 39.8 0 0 0 19.94 5.36a40.4 40.4 0 0 0 10.42-1.38a40 40 0 0 0 9.64-73.28Z"/></symbol>
+    <symbol id="k-heart" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M240 102c0 70-103.79 126.66-108.21 129a8 8 0 0 1-7.58 0C119.79 228.66 16 172 16 102a62.07 62.07 0 0 1 62-62c20.65 0 38.73 8.88 50 23.89C139.27 48.88 157.35 40 178 40a62.07 62.07 0 0 1 62 62"/></symbol>
+</svg>
+
+<div class="pv-bar">
+    <strong>Rebrand pages v2</strong>
+    <div class="segmented" role="group" aria-label="Preview theme">
+        <button type="button" data-pv-theme="light" aria-pressed="true">Light</button>
+        <button type="button" data-pv-theme="dark" aria-pressed="false">Dark</button>
+    </div>
+    <a href="#about">About</a>
+    <a href="#portfolio">Portfolio</a>
+    <a href="#services">Services</a>
+    <a href="#contact">Contact</a>
+    <a href="#project">Project page</a>
+    <a href="#nf">404</a>
+</div>
+
+<div class="pv-note">v2. The patterns everywhere are smaller now: the same 3px lines on a tighter repeat (waves every 24px instead of 40, dots stay 11px but spread out to every 56px instead of 34). The guidelines say to keep patterns big, so if you like this size I'll update the design system doc to match.</div>
+
+<!-- ================= ABOUT ================= -->
+<div class="pv-page" id="about">About (new layout)</div>
+<div class="pv-note">Rebuilt from scratch as full-width color blocks. Pink intro: a giant "Hi! I'm Hana." with the first paragraph on a white card beside your tilted headshot (the "Any Pronouns" sticker comes from your own copy). Then the other paragraphs as a bento grid of colored cards with Kotonoha icons, Defining Me in its own tall card. Skills on a green block, call to action on sun.</div>
+
+<section class="block block-pad fill-pink about-top">
+    <div class="block-inner">
+        <div>
+            <h1 class="about-hi">Hi<span class="punct">!</span> <span class="l2">I'm Hana<span class="punct">.</span></span></h1>
+            <div class="about-lead">
+                <p>Hana (Any Pronouns) is the sole owner and employee behind Lotus Pond Creative. She is a <span class="strike">web developer, graphic designer, app developer, 3D modeller, game designer,</span> techical designer as well as a heavy oversharer. She is also terrible at speaking in 3rd person, so she will stop now.</p>
+            </div>
+        </div>
+        <div class="headshot">
+            <img src="../../../../assets/Me/myHeadshot2026.webp" alt="A headshot of Hana Harris">
+            <span class="sticker">Any Pronouns</span>
+        </div>
+    </div>
+</section>
+
+<section class="block block-pad">
+    <div class="block-inner">
+        <h2>Let's get to know each other!</h2>
+        <div class="bento">
+            <div class="card fill-sun b-wide">
+                <svg class="kicon k-white" aria-hidden="true"><use href="#k-sparkle"/></svg>
+                <p>I've been deep into the tech world for the majority of my short life. I started my career making unique websites on <a href="#">Neocities</a> and creating animations in <a href="#">Miku Miku Dance</a>, soon after pivoting to making my own 3D models. Reasonably in 2024, I decided to begin my own design business. This is where I'm at at least 2 years later!</p>
+            </div>
+            <div class="card b-img b-tall">
+                <img src="../../../../assets/decor/Defining%20Me.png" alt="A visual representation of words that define me: Autism, ADHD, LGBTQ, Plural">
+            </div>
+            <div class="card">
+                <svg class="kicon k-pink" aria-hidden="true"><use href="#k-lotus"/></svg>
+                <p>I'm one of those people who wants to be a digital guru of sorts. I've always prided my extensive knowledge of computers and digital products (apps, websites, etc). I may not be able to claim this title yet, but I am always striving towards it!</p>
+            </div>
+            <div class="card fill-pond">
+                <svg class="kicon k-sun" aria-hidden="true"><use href="#k-flower"/></svg>
+                <p>That's the exact reason why there's so many different art forms displayed here. Life is exactly what you make of it, and mine will be made of all kinds of digital art!</p>
+            </div>
+            <div class="card fill-green b-full">
+                <svg class="kicon k-pink" aria-hidden="true"><use href="#k-heart"/></svg>
+                <p>The other half of being a guru is inspiring other people. As such, I strive to inspire people like me to explore the world of digital art, as well as to express themselves as authentically as possible, no matter where that might be. Whether you love maximalist design (like me!) or minimalism, always strive to express your best self!</p>
+            </div>
+        </div>
+        <p class="small" style="margin-top: var(--space-5)">The third paragraph is split across the white and pond cards so the grid balances; the words are unchanged.</p>
+    </div>
+</section>
+
+<section class="block block-pad fill-green">
+    <div class="block-inner">
+        <div class="skills-head">
+            <h2>Skills List</h2>
+            <p><b>And many more are to come! I'm always learning something new!</b></p>
+        </div>
+        <div class="skills">
+            <div class="card">
+                <h3>Languages</h3>
+                <div class="chips">
+                    <span class="chip"><iconify-icon icon="logos:html-5"></iconify-icon>HTML</span>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="logos:css-3"></iconify-icon>CSS</summary>
+                        <div class="chip-group-body"><span class="chip"><iconify-icon icon="logos:bootstrap"></iconify-icon>Bootstrap</span></div>
+                    </details>
+                    <details class="chip-group" open>
+                        <summary><iconify-icon icon="logos:javascript"></iconify-icon>Javascript</summary>
+                        <div class="chip-group-body">
+                            <span class="chip"><iconify-icon icon="logos:react"></iconify-icon>React</span>
+                            <span class="chip"><iconify-icon icon="logos:typescript-icon"></iconify-icon>TypeScript</span>
+                            <span class="chip"><iconify-icon icon="logos:threejs"></iconify-icon>Three.js</span>
+                        </div>
+                    </details>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="logos:swift"></iconify-icon>Swift</summary>
+                        <div class="chip-group-body"><span class="chip">SwiftUI</span><span class="chip">SpriteKit</span><span class="chip">HealthKit</span><span class="chip">RealityKit</span><span class="chip">ARKit</span></div>
+                    </details>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Tools &amp; Software</h3>
+                <div class="chips">
+                    <span class="chip"><iconify-icon icon="logos:blender"></iconify-icon>Blender</span>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="mdi:application-brackets-outline"></iconify-icon>IDEs</summary>
+                        <div class="chip-group-body"><span class="chip"><iconify-icon icon="logos:visual-studio-code"></iconify-icon>VSCode</span><span class="chip"><iconify-icon icon="logos:xcode"></iconify-icon>XCode</span></div>
+                    </details>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="mdi:vector-square"></iconify-icon>Prototypers</summary>
+                        <div class="chip-group-body"><span class="chip"><iconify-icon icon="logos:sketch"></iconify-icon>Sketch</span><span class="chip"><iconify-icon icon="logos:figma"></iconify-icon>Figma</span></div>
+                    </details>
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="logos:adobe-icon"></iconify-icon>Adobe Suite</summary>
+                        <div class="chip-group-body"><span class="chip">Illustrator</span><span class="chip">Photoshop</span><span class="chip">Premiere Pro</span><span class="chip">After Effects</span><span class="chip">Lightroom</span></div>
+                    </details>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Platforms</h3>
+                <div class="chips">
+                    <details class="chip-group">
+                        <summary><iconify-icon icon="logos:apple"></iconify-icon>Apple Platforms</summary>
+                        <div class="chip-group-body"><span class="chip">iOS</span><span class="chip">iPadOS</span><span class="chip">VisionOS</span></div>
+                    </details>
+                    <span class="chip"><iconify-icon icon="devicon-plain:tauri"></iconify-icon>Tauri-Compatible Platforms</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="block block-pad fill-sun cta-block">
+    <div class="block-inner">
+        <div class="cta-icons" aria-hidden="true">
+            <svg class="kicon k-pink" style="--size: 34px"><use href="#k-sparkle"/></svg>
+            <svg class="kicon k-white" style="--size: 46px"><use href="#k-lotus"/></svg>
+            <svg class="kicon k-pond" style="--size: 34px"><use href="#k-sparkle"/></svg>
+        </div>
+        <h2>You've met me! Now I want to meet you!</h2>
+        <p>I'd love to bring this same energy to your next project! Take a look at what I can offer, or jump straight into starting a conversation by hitting contact above!</p>
+        <a class="btn" href="#">See my Services</a>
+    </div>
+</section>
+
+<!-- ================= PORTFOLIO ================= -->
+<div class="pv-page" id="portfolio">Portfolio</div>
+<div class="pv-note">Same as v1, plus a white backing behind every picture so transparent images read in both themes, and the smaller dots.</div>
+
+<header class="page-hero fill-pink pattern-dots">
+    <div class="page-hero-card">
+        <p class="kicker">Just some of...</p>
+        <h1>My Favorite Things</h1>
+        <p>Click the images to zoom in!</p>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Portfolio categories">
+        <button type="button" role="tab" aria-selected="true">Web Design</button>
+        <button type="button" role="tab" aria-selected="false">Digital Design</button>
+        <button type="button" role="tab" aria-selected="false">Brand Design</button>
+        <button type="button" role="tab" aria-selected="false">App Development</button>
+        <button type="button" role="tab" aria-selected="false">3D Modelling</button>
+    </div>
+</header>
+
+<section class="section">
+    <div class="container">
+        <h2 class="pf-sub label" style="margin-top: 0">Web Design panel</h2>
+        <div class="grid grid-2">
+            <a class="window" href="#">
+                <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="window-shot"><img src="../../../../assets/DisplayScreenshots/aiadoru.webp" alt="Aiadoru's Official Website"></div>
+                <div class="window-text">
+                    <p><b>Aiadoru's corner of the internet!</b></p>
+                    <p>Want to know more about her? Check out her page on the 3D Modelling portfolio too!</p>
+                </div>
+            </a>
+            <a class="window" href="#">
+                <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+                <div class="window-shot"><img src="../../../../assets/DisplayScreenshots/IWYR.webp" alt="I Wish You Roses"></div>
+                <div class="window-text">
+                    <p><b>I Wish You Roses</b></p>
+                    <p>(Existing card text.)</p>
+                </div>
+            </a>
+        </div>
+
+        <h2 class="pf-sub label">Digital Design panel</h2>
+        <div class="gallery">
+            <a href="#"><img src="../../../../assets/GDPortfolio/2026/aiadoruStreamSchedule-thumb.webp" alt="Stream schedule"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2026/DolcetTechAd-thumb.webp" alt="DolcetTech ad"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2024/ZephyrEmblem.webp" alt="The Zephyr"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2024/50slogoV2.webp" alt="Diner-style emblem"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2026/ParacosmsPageIWYR-thumb.webp" alt="Paracosms page"></a>
+            <a href="#"><img src="../../../../assets/GDPortfolio/2023/TravelHawk.webp" alt="Travel Hawk logo"></a>
+        </div>
+
+        <h2 class="pf-sub label">Brand Design panel</h2>
+        <div class="grid grid-2">
+            <a class="frame frame-block-sun frame-block" href="#"><img src="../../../../assets/BrandIdentities/HMSDisplayVer-thumb.webp" alt="Harris Mobility Solutions Logo Display!"></a>
+            <a class="frame frame-block" href="#"><img src="../../../../assets/BrandIdentities/DolcetTechBrandStyleGuide-02.png" alt="DolcetTech's mini brand style guide"></a>
+        </div>
+
+        <h2 class="pf-sub label">App Development panel</h2>
+        <h3>Web apps, phone apps, etc!</h3>
+        <p>These are ordered by when they were created! Thanks for visiting!</p>
+        <div class="grid apps">
+            <a class="card app-card" href="#">
+                <ul class="tags"><li class="tag tag-pond">Business</li><li class="tag tag-white">iPhone</li></ul>
+                <img src="../../../../assets/AppPortfolio/everyday/LockIn/LockInIcon.webp" alt="An open lock, the icon for the LockIn! app">
+                <h3>Lock In!</h3>
+                <p>A team-developed focus app tailored to our client's specific needs and interests.</p>
+            </a>
+            <a class="card app-card" href="#">
+                <ul class="tags"><li class="tag tag-pond">Business</li><li class="tag tag-white">iPad</li></ul>
+                <img src="../../../../assets/AppPortfolio/everyday/somori/AppIcon.webp" alt="The somori app icon">
+                <h3>Somori</h3>
+                <p>(Existing description.)</p>
+            </a>
+            <a class="card app-card" href="#">
+                <ul class="tags"><li class="tag">Game</li><li class="tag tag-white">iPhone</li></ul>
+                <img src="../../../../assets/AppPortfolio/games/aethersEdge/AethersEdgeIcon.webp" alt="The Aether's Edge app icon">
+                <h3>Aether's Edge</h3>
+                <p>(Existing description.)</p>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ================= SERVICES ================= -->
+<div class="pv-page" id="services">Services</div>
+<div class="pv-note">Sun bullets now. Each package card stops at a set height: the picture, timeframe, price and button stay put, and the middle (description and list) scrolls inside the card. All three cards end up the same height.</div>
+
+<header class="page-hero fill-green pattern-waves">
+    <div class="page-hero-card">
+        <h1>Service Packages</h1>
+        <p>Let's get you started, shall we?</p>
+    </div>
+</header>
+
+<section class="section">
+    <div class="container stack stack-lg">
+        <div>
+            <h2>Pick your package!</h2>
+            <p>Here are some guidelines as to what I provide! Each package builds on the one before it.</p>
+        </div>
+        <div class="pkg-scroll shadow-room">
+            <article class="card pkg-card">
+                <div class="pkg-media"><img src="../../../../assets/BrandIdentities/DolcetTechBrandStyleGuide-02.png" alt="A mini brand style guide for DolcetTech!"></div>
+                <div class="pkg-body" tabindex="0" aria-label="Peaceful Beginnings details">
+                    <h3>Peaceful Beginnings Branding Package</h3>
+                    <p>For start-ups and small businesses who need the basics to get off the ground! Everything you need at an accessible price.</p>
+                    <h4>What's Included?</h4>
+                    <ul class="list-sun"><li>Mood Board</li><li>1 Brand Concept</li><li>Color Palette</li><li>Main Logo + 1 Variation</li><li>Watermark</li><li>Mini Style Guide</li><li>Typography</li></ul>
+                </div>
+                <div class="pkg-foot">
+                    <div class="pkg-facts"><div>Timeframe<strong>2-3 Weeks</strong></div><div>Investment from<strong>$1300</strong></div></div>
+                    <a class="btn" href="#">I want it!</a>
+                </div>
+            </article>
+            <article class="card pkg-card">
+                <div class="pkg-media"><img src="../../../../assets/decor/mockups/Card.webp" alt="Lotus Pond Creative style business cards!"></div>
+                <div class="pkg-body" tabindex="0" aria-label="Rippled Pond details">
+                    <h3>Rippled Pond Branding Package</h3>
+                    <p>It's time to take your business to the next level! For businesses ready to establish themselves online.</p>
+                    <h4>What's Included?</h4>
+                    <ul class="list-sun"><li>Full Logo Suite</li><li>Sub-marks</li><li>Watermarks</li><li>Color Palette</li><li>Brand Patterns and Textures (Starting at 1 Each)</li><li>Typography</li><li>Complete Style Guide</li><li>1 Business Card Design</li><li>Social Media Profile Graphics Bundle</li></ul>
+                </div>
+                <div class="pkg-foot">
+                    <div class="pkg-facts"><div>Timeframe<strong>4-5 Weeks</strong></div><div>Investment from<strong>$2500</strong></div></div>
+                    <a class="btn" href="#">I want it!</a>
+                </div>
+            </article>
+            <article class="card pkg-card">
+                <div class="pkg-media"><img src="../../../../assets/DisplayScreenshots/IWYR-16x9.webp" alt="The home page of I Wish You Roses, a site Hana built"></div>
+                <div class="pkg-body" tabindex="0" aria-label="Lotus Pond details">
+                    <h3>Lotus Pond Website Package</h3>
+                    <p>Everything in Rippled Pond, plus a custom 1-3 page website.</p>
+                    <h4>What's Included?</h4>
+                    <ul class="list-sun"><li>Everything in Rippled Pond</li><li>1-3 Page Custom Website</li><li>Wix or another builder on request (from $3000)</li></ul>
+                </div>
+                <div class="pkg-foot">
+                    <div class="pkg-facts"><div>Timeframe<strong>5-6 Weeks</strong></div><div>Investment from<strong>$3500</strong></div></div>
+                    <a class="btn" href="#">I want it!</a>
+                </div>
+            </article>
+        </div>
+        <div class="card fill-sun" style="max-width: 40rem">
+            <h3>Not quite the right fit?</h3>
+            <p>Guidelines are meant to be deviated from! If you have any special inquiries or plans, bring them to the table up front so we can discuss them!</p>
+        </div>
+    </div>
+</section>
+
+<hr class="divider-dash container" style="max-width: var(--page-max)">
+
+<section class="section" style="padding-top: 0">
+    <div class="container container-narrow">
+        <h2 class="center">The Design Process</h2>
+        <ol class="steps">
+            <li><div class="card"><p>Post inquiry, We will schedule a chat session to discuss if we would be a suitable match and when I can get you in! I am fine with email correspondance, a Zoom call, or just a normal phone call. I will then send a quote for you to approve! One that is approved, I will send you a contract to sign and an invoice for the 50% non-refundable deposit, and once that has been paid, you are all set!</p></div></li>
+            <li><div class="card"><p>To kick off the project, you will receive my brand questionnaire. This helps answer those pressing questions about your brand direction and inspiration for your brand identity!</p></div></li>
+            <li><div class="card"><p>(Steps 3 to 7 follow the same way.)</p></div></li>
+        </ol>
+    </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<div class="pv-page" id="contact">Contact</div>
+<div class="pv-note">The duck is back to what it did before: an ink silhouette swimming along the bottom of the header, now with a pause button. The rest is unchanged from v1.</div>
+
+<header class="page-hero fill-pond pattern-waves" id="contactHero">
+    <div class="page-hero-card">
+        <h1>Shall We Talk?</h1>
+    </div>
+    <span class="duck" aria-hidden="true"></span>
+    <button class="pause-btn" type="button" aria-pressed="false" aria-label="Pause the duck" data-pv-pause="contactHero">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+    </button>
+</header>
+
+<section class="section">
+    <div class="container split" style="align-items: start">
+        <div class="stack">
+            <div><span class="tag tag-sun">Get in Touch!</span></div>
+            <h2>Our friendship begins here! <small>or by email...</small></h2>
+            <p>It's easy to reach me. Just send a friendly "hello" my way! I love making connections and I can't wake to make one with you.</p>
+        </div>
+        <form class="card contact-form" aria-labelledby="pv-form-h" onsubmit="return false">
+            <h3 id="pv-form-h">Contact Form</h3>
+            <div class="field"><label for="pv-name">Full Name</label><input class="input" id="pv-name" type="text"></div>
+            <div class="field"><label for="pv-email">Email Address</label><input class="input" id="pv-email" type="email"></div>
+            <div class="field"><label for="pv-msg">Message</label><textarea class="input" id="pv-msg"></textarea></div>
+            <button class="btn" type="submit">Submit</button>
+            <p class="small" style="margin: 0">Prefer email? Reach me directly at <a href="#"><mark>lotuspondcreative@gmail.com</mark></a></p>
+        </form>
+    </div>
+</section>
+
+<!-- ================= PROJECT PAGE ================= -->
+<div class="pv-page" id="project">Project page (somori shown)</div>
+<div class="pv-note">Full width: the banner runs edge to edge with no frame or name tag, and the sections alternate between the plain page and full-width color blocks.</div>
+
+<div class="proj-banner">
+    <img src="../../../../assets/AppPortfolio/everyday/somori/2000x535.webp" alt="Somori">
+</div>
+
+<section class="block block-pad proj-block">
+    <div class="split">
+        <div>
+            <h2>Let's take a breather</h2>
+            <p><strong>somori</strong> is a unique application that provides a place to track tasks, but also to diffuse and distract yourself if you are in need of a break. It is designed with neurodivergent people in mind.</p>
+            <p>It started out as a Swift Student Challenge project back in 2024 but became something much bigger than that. It was also the project that lead to most of my growth as a Swift developer.</p>
+        </div>
+        <a class="frame frame-block frame-block-pink" href="#"><img src="../../../../assets/AppPortfolio/everyday/somori/PresentationBackgroudFULL-thumb.webp" alt="A serene background. Click for a caption."></a>
+    </div>
+</section>
+
+<section class="block block-pad proj-block fill-pond">
+    <div class="split split-flip">
+        <div>
+            <h2>UI Design is always the best part</h2>
+            <p>As usual, I like doing the fun stuff first, which is always the UI design. As a frontend developer, this is almost always what I'm thinking about first.</p>
+            <p>I wanted the UI to be game-like and unique, but not too overwhelming. Since I was designing this for an iPad, I had a lot more flexibility and space to work with.</p>
+        </div>
+        <a class="frame frame-block frame-block-sun" href="#"><img src="../../../../assets/AppPortfolio/everyday/somori/SketchSS-thumb.webp" alt="A screenshot of the UI elements. Click for a caption."></a>
+    </div>
+</section>
+
+<section class="block block-pad proj-block">
+    <div class="split">
+        <div>
+            <h2>And then there was the SpriteKit Game</h2>
+            <p>The uniqueness of somori is that there is games built into it. I could have made this app into multiple seperate apps, but the multiple options the user has within it is a part of the core identity of the app.</p>
+            <p>(Rest of the section as now.)</p>
+        </div>
+        <a class="frame frame-block frame-block-green" href="#"><img src="../../../../assets/AppPortfolio/everyday/somori/XCodeScreenshot-thumb.webp" alt="A screenshot of XCode. Click for a caption!"></a>
+    </div>
+</section>
+
+<!-- ================= 404 ================= -->
+<div class="pv-page" id="nf">404</div>
+<div class="pv-note">Unchanged, apart from the smaller dots.</div>
+
+<section class="nf fill-sun pattern-dots">
+    <div class="card">
+        <p class="nf-num">404</p>
+        <p>The requested content could not be found!</p>
+        <a class="btn" href="#">Go Back?</a>
+    </div>
+</section>
+
+<div style="height: 4rem"></div>
+
+<script>
+    const pvRoot = document.documentElement;
+    const pvSet = mode => {
+        pvRoot.dataset.theme = mode;
+        document.querySelectorAll('[data-pv-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pvTheme === mode)));
+    };
+    document.querySelectorAll('[data-pv-theme]').forEach(b => b.addEventListener('click', () => pvSet(b.dataset.pvTheme)));
+    pvSet('light');
+
+    document.querySelectorAll('.tabs [role="tab"]').forEach(t => t.addEventListener('click', () => {
+        t.parentElement.querySelectorAll('[role="tab"]').forEach(o => o.setAttribute('aria-selected', String(o === t)));
+    }));
+
+    document.querySelectorAll('[data-pv-pause]').forEach(btn => {
+        const target = document.getElementById(btn.dataset.pvPause);
+        btn.addEventListener('click', () => {
+            const paused = btn.getAttribute('aria-pressed') !== 'true';
+            btn.setAttribute('aria-pressed', String(paused));
+            target.toggleAttribute('data-paused', paused);
+        });
+    });
+</script>
+</body>
+</html>

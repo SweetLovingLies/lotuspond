@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1000" viewBox="0 0 1400 1000">
+<defs>
+<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0 H0 V28" fill="none" stroke="none" stroke-width="1.5"/></pattern>
+<pattern id="tile" width="200" height="190" patternUnits="userSpaceOnUse" patternTransform="rotate(-6)">
+<g transform="translate(42 44)" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 -24 L24 -12 L0 0 L-24 -12 Z" fill="#FF6FB1"/>
+<path d="M-24 -12 L0 0 V28 L-24 16 Z" fill="#FF6FB1"/>
+<path d="M24 -12 L0 0 V28 L24 16 Z" fill="#FF6FB1"/>
+</g><g transform="translate(140 46)" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<circle r="20" fill="#5CC8E8"/>
+<ellipse cx="-7" cy="-8" rx="6" ry="4" fill="#FFFFFF" stroke="none" transform="rotate(-30 -7 -8)"/>
+</g><g transform="translate(96 118) rotate(-20)">
+<ellipse rx="26" ry="11" fill="none" stroke-width="11" stroke="#111111"/>
+<ellipse rx="26" ry="11" fill="none" stroke-width="6" stroke="#FFD84D"/>
+</g><g transform="translate(168 136)" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M0 -24 L24 -12 L0 0 L-24 -12 Z" fill="#FFFFFF"/>
+<path d="M-24 -12 L0 0 V28 L-24 16 Z" fill="#5CC8E8"/>
+<path d="M24 -12 L0 0 V28 L24 16 Z" fill="#5CC8E8"/>
+</g><g transform="translate(34 150)" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<circle r="20" fill="#FF6FB1"/>
+<ellipse cx="-7" cy="-8" rx="6" ry="4" fill="#FFFFFF" stroke="none" transform="rotate(-30 -7 -8)"/>
+</g><circle cx="98" cy="30" r="4" fill="#FFFFFF" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="184" cy="82" r="4" fill="#FF6FB1" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="130" cy="178" r="4" fill="#FFFFFF" stroke="#111111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+</pattern>
+</defs>
+
+<rect width="100%" height="100%" fill="url(#tile)"/>
+</svg>

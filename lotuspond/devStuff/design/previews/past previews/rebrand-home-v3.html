@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rebrand home v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="../../../../css/tokens.css" rel="stylesheet">
+<link href="../../../../css/base.css" rel="stylesheet">
+<link href="../../../../css/layout.css" rel="stylesheet">
+<link href="../../../../css/components.css" rel="stylesheet">
+<style>
+    html, body { overflow: auto; height: auto; }
+
+    /* ~ Preview frame */
+    .pv-bar {
+        position: sticky;
+        top: 0;
+        z-index: 500;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-4);
+        padding: var(--space-3) var(--page-gutter);
+        background: var(--ink);
+        color: var(--cream);
+        font-size: var(--fs-small);
+    }
+    .pv-bar .segmented { box-shadow: none; border-color: var(--cream); }
+    .pv-bar .segmented button { min-height: 36px; padding-block: 0; }
+    .pv-note {
+        max-width: 60rem;
+        margin: var(--space-4) auto;
+        padding: var(--space-3) var(--space-4);
+        background: var(--c-surface);
+        color: var(--c-text);
+        border: var(--line) dashed var(--c-line);
+        border-radius: var(--radius);
+        font-size: var(--fs-small);
+    }
+
+    /* ~ Full-width color blocks */
+    .block {
+        border-bottom: var(--line) solid var(--c-line);
+    }
+    .block-pad { padding: var(--space-8) var(--page-gutter); }
+
+    /* ~ Kotonoha-style icons: palette fill, ink outline traced on the shape, hard shadow */
+    .kicon {
+        position: absolute;
+        width: var(--size, 44px);
+        height: var(--size, 44px);
+        overflow: visible;
+        pointer-events: none;
+    }
+    .kicon, .kicon use {
+        stroke: var(--ink);
+        stroke-width: 6;
+        stroke-linejoin: round;
+        paint-order: stroke fill;
+        vector-effect: non-scaling-stroke;
+    }
+    .kicon:not(.spin) { filter: drop-shadow(3px 3px 0 var(--ink)); }
+    :root[data-theme="dark"] .kicon,
+    :root[data-theme="dark"] .kicon use { stroke: var(--cream); }
+    :root[data-theme="dark"] .kicon:not(.spin) { filter: drop-shadow(3px 3px 0 var(--cream)); }
+    .k-pink { color: var(--pink); }
+    .k-sun { color: var(--sun); }
+    .k-pond { color: var(--pond); }
+    .k-green { color: var(--green); }
+    .k-white { color: var(--white); }
+    @keyframes spin { to { rotate: 360deg; } }
+    .spin { animation: spin var(--d, 14s) linear infinite; }
+
+    .pause-btn.pv-pause { position: absolute; right: var(--space-4); bottom: var(--space-4); z-index: 5; }
+    [data-paused] .spin,
+    [data-paused] .marquee-track,
+    [data-paused] .tile { animation-play-state: paused !important; }
+
+
+    /* ~ Hero K: Kotonoha-style dashboard, fills the screen below the site header */
+    .hero-k {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-6);
+        min-height: calc(100svh - var(--header-h, 0px));
+        padding: var(--space-6) var(--page-gutter);
+        background: var(--sun);
+        color: var(--ink);
+        border-bottom: var(--line) solid var(--c-line);
+        overflow: hidden;
+    }
+    .hk-title {
+        align-self: center;
+        padding: var(--space-5) var(--space-7);
+        background: var(--white);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+        text-align: center;
+    }
+    .hk-title h1 { margin: 0; }
+    .hk-title .tiles { gap: var(--space-3) var(--space-5); }
+    .hk-title .tile { width: clamp(2.5rem, 1.4rem + 3.2vw, 4.25rem); font-size: clamp(1.6rem, 0.9rem + 2.4vw, 3rem); }
+    .hk-sub { margin: var(--space-4) 0 var(--space-1); }
+    .hk-line { margin: 0 auto; max-width: none; font-weight: 700; font-size: 1.125rem; }
+    .hk-line .kicon { display: inline-block; vertical-align: -4px; margin-left: var(--space-1); }
+
+    .hk-shell {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: var(--space-6);
+        min-height: 0;
+    }
+    @media (min-width: 64rem) {
+        .hk-shell { grid-template-columns: 14rem minmax(0, 1fr) 20rem; }
+    }
+
+    .hk-nav {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        gap: var(--space-5);
+        padding: var(--space-5);
+        background: var(--paper);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+    }
+    @media (min-width: 64rem) {
+        .hk-nav { grid-template-columns: 1fr; }
+    }
+    .hk-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-3);
+        min-height: 6rem;
+        padding: var(--space-3);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: var(--fs-h3);
+        text-decoration: none;
+        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .hk-tab:hover { color: var(--ink); transform: translate(-2px, -2px); box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--ink); }
+    .hk-tab:active { transform: translate(var(--shadow), var(--shadow)); box-shadow: 0 0 0 var(--ink); transition-duration: 0.08s; }
+
+    .hk-window {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: var(--white);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+        overflow: hidden;
+    }
+    .hk-bar { display: flex; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--green); border-bottom: var(--line) solid var(--ink); }
+    .hk-bar span { width: 16px; height: 16px; border: var(--line) solid var(--ink); border-radius: 50%; }
+    .hk-bar span:nth-child(1) { background: var(--pink); }
+    .hk-bar span:nth-child(2) { background: var(--sun); }
+    .hk-bar span:nth-child(3) { background: var(--white); }
+    .hk-window-body { flex: 1; display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 48rem) {
+        .hk-window-body { grid-template-columns: 2fr 3fr; }
+    }
+    .hk-art { position: relative; min-height: 12rem; border-bottom: var(--line) solid var(--ink); }
+    @media (min-width: 48rem) {
+        .hk-art { border-bottom: 0; border-right: var(--line) solid var(--ink); }
+    }
+    .hk-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hk-text { display: flex; flex-direction: column; justify-content: center; padding: var(--space-5) var(--space-6); color: var(--ink); }
+    .hk-text p { margin: 0 0 var(--space-3); font-size: 1.125rem; }
+    .hk-text .btn { align-self: flex-start; margin-top: var(--space-2); }
+
+    .hk-words { display: none; height: auto; contain: size; }
+    @media (min-width: 64rem) {
+        .hk-words {
+            display: flex;
+            gap: 0;
+            background: var(--white);
+            border: var(--line) solid var(--ink);
+            border-radius: var(--radius);
+        }
+    }
+    .hk-words .word-column { border-inline: 0; border-right: var(--line) solid var(--ink); color: var(--ink); }
+    .hk-words .word-column:last-child { border-right: 0; }
+    .hk-words .word-track li { font-size: 1.25rem; padding-inline: var(--space-2); }
+    .hk-words .wc-icon { display: grid; place-items: center; }
+    .hk-words .word-column:nth-child(1) .word-track { animation-duration: 30s; }
+    .hk-words .word-column:nth-child(2) .word-track { animation-duration: 38s; }
+    .hk-words .word-column:nth-child(3) .word-track { animation-duration: 34s; }
+    .hero-k[data-paused] .word-track, .hero-k[data-paused] .float, .hero-k[data-paused] .twinkle { animation-play-state: paused; }
+
+    .float { animation: hk-float 5s ease-in-out infinite; }
+    .twinkle { animation: hk-twinkle 1.8s ease-in-out infinite; }
+    @keyframes hk-float { 50% { translate: 0 -6px; } }
+    @keyframes hk-twinkle { 50% { opacity: 0.4; scale: 0.8; } }
+
+    :root[data-theme="dark"] .hero-k { border-color: var(--cream); }
+    :root[data-theme="dark"][data-dark="a"] .hero-k { background: var(--ground); }
+    :root[data-theme="dark"][data-dark="b"] .hero-k { background: var(--deep-sun); }
+    @media (prefers-reduced-motion: reduce) {
+        .float, .twinkle { animation: none; }
+    }
+
+    /* ~ Hero C (picked) */
+    /* Eye catcher: fills the screen below the site header (--header-h is set on the real site). */
+    .hero-c {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: calc(100svh - var(--header-h, 0px));
+        padding: var(--space-8) var(--page-gutter) 0;
+        background: var(--sun);
+        color: var(--ink);
+        text-align: center;
+        overflow: hidden;
+    }
+    .hero-c h1 { margin: auto 0 var(--space-6); }
+    .hero-c .marquee { margin-top: auto; align-self: stretch; }
+    .tiles {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-5) var(--space-7);
+    }
+    .tile-word { display: flex; gap: clamp(4px, 1vw, 10px); }
+    .tile {
+        display: grid;
+        place-items: center;
+        width: clamp(3rem, 1.6rem + 5vw, 5.75rem);
+        aspect-ratio: 1;
+        background: var(--white);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: clamp(2rem, 1rem + 3.6vw, 4rem);
+        line-height: 1;
+        animation: tile-in 0.5s var(--ease) both;
+        animation-delay: calc(var(--i) * 60ms);
+        transition: transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+    }
+    .tile:hover { transform: translate(-3px, -6px) rotate(-4deg); box-shadow: 9px 12px 0 var(--ink); }
+    .tile:nth-child(4n + 1) { background: var(--pink); }
+    .tile:nth-child(4n + 2) { background: var(--white); }
+    .tile:nth-child(4n + 3) { background: var(--pond); }
+    .tile:nth-child(4n + 4) { background: var(--green); }
+    @keyframes tile-in {
+        from { opacity: 0; transform: translateY(-40px) rotate(-12deg); }
+    }
+    .bubble {
+        position: relative;
+        display: inline-block;
+        margin: 0 0 var(--space-8);
+        padding: var(--space-3) var(--space-5);
+        background: var(--white);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+        font-weight: 700;
+        font-size: 1.25rem;
+    }
+    .bubble::before {
+        content: "";
+        position: absolute;
+        top: -14px;
+        left: 50%;
+        width: 22px;
+        height: 22px;
+        background: var(--white);
+        border-left: var(--line) solid var(--ink);
+        border-top: var(--line) solid var(--ink);
+        transform: translateX(-50%) rotate(45deg);
+    }
+    .marquee {
+        overflow: hidden;
+        margin-inline: calc(-1 * var(--page-gutter));
+        background: var(--pink);
+        border-top: var(--line) solid var(--ink);
+    }
+    .marquee-track {
+        display: flex;
+        width: max-content;
+        margin: 0;
+        padding: var(--space-3) 0;
+        list-style: none;
+        animation: marquee 30s linear infinite;
+    }
+    .marquee-track li {
+        display: flex;
+        align-items: center;
+        gap: var(--space-5);
+        padding-right: var(--space-5);
+        font-family: var(--font-head);
+        font-weight: 800;
+        font-size: var(--fs-h3);
+        color: var(--ink);
+    }
+    .marquee-track li::after {
+        content: "";
+        width: 18px;
+        height: 18px;
+        background: var(--sun);
+        border: var(--line) solid var(--ink);
+        border-radius: 0 100% 0 100%;
+    }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+    .hero-c .pv-pause { bottom: 4.5rem; }
+
+    /* ~ About blurb: green block */
+    /* Text keeps its padding; the art bleeds to the section's top, bottom and right edges. */
+    .about-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+    }
+    .about-text {
+        padding: var(--space-8) var(--page-gutter);
+    }
+    .about-art {
+        aspect-ratio: 16 / 9;
+        border-top: var(--line) solid var(--ink);
+    }
+    .about-art img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    @media (min-width: 56rem) {
+        .about-grid { grid-template-columns: 1fr 1fr; }
+        .about-text {
+            justify-self: center;
+            text-align: center;
+            line-height: 2.1em;
+            max-width: calc(var(--page-max) / 2 + var(--page-gutter));
+        }
+        /* The text sets the section height; the art fills whatever that is. */
+        .about-art {
+            position: relative;
+            aspect-ratio: auto;
+            border-top: 0;
+            border-left: var(--line) solid var(--ink);
+        }
+        .about-art img {
+            position: absolute;
+            inset: 0;
+        }
+    }
+    .about-block p { font-size: 1.25rem; }
+    .wavy { text-decoration: underline wavy var(--ink); text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+    .colorful { white-space: nowrap; }
+    .colorful span {
+        display: inline-block;
+        padding: 0 0.08em;
+        color: var(--ink);
+        border-block: 2px solid var(--ink);
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .colorful span:first-child { border-left: 2px solid var(--ink); border-radius: 4px 0 0 4px; }
+    .colorful span:last-child { border-right: 2px solid var(--ink); border-radius: 0 4px 4px 0; }
+    .colorful span:nth-child(4n + 1) { background: var(--pink); }
+    .colorful span:nth-child(4n + 2) { background: var(--sun); }
+    .colorful span:nth-child(4n + 3) { background: var(--pond); }
+    .colorful span:nth-child(4n + 4) { background: var(--white); }
+
+    /* ~ Section heading bands (old design, new rules) */
+    .band-heading {
+        padding: var(--space-4) var(--page-gutter);
+        text-align: center;
+    }
+    .band-heading h2 { margin: 0; }
+
+    /* ~ Featured cards (old design, new rules) */
+    .featured {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+        gap: var(--space-7) var(--space-6);
+        max-width: 96rem;
+        margin-inline: auto;
+    }
+    .feat-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-5);
+        padding: var(--space-5);
+        color: var(--ink);
+        border: var(--line) solid var(--c-line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
+    }
+    .feat-shot {
+        position: relative;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: var(--white);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+    }
+    .feat-shot img { width: 100%; height: 100%; object-fit: cover; }
+    .feat-shot .scroll-shot { position: absolute; top: 0; left: 0; height: auto; object-fit: initial; transition: transform 20s linear; }
+    .feat-shot:hover .scroll-shot { transform: translateY(calc(-100% + var(--shot-h, 0px))); }
+    .feat-title {
+        position: absolute;
+        top: calc(-1 * var(--space-4));
+        left: 50%;
+        z-index: 2;
+        width: 80%;
+        margin: 0;
+        padding: var(--space-2) var(--space-4);
+        background: var(--white);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: 4px 4px 0 var(--ink);
+        font-family: var(--font-head);
+        font-size: var(--fs-h3);
+        line-height: var(--lh-h3);
+        letter-spacing: var(--ls-h3);
+        text-align: center;
+        transform: translateX(-50%);
+    }
+    .feat-card .btn {
+        align-self: center;
+        background: var(--white);
+        color: var(--ink);
+        border-color: var(--ink);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+    }
+    .feat-card .btn:hover { box-shadow: var(--shadow-lift) var(--shadow-lift) 0 var(--ink); }
+
+    /* ~ Service panels (old design, new rules): edge to edge, box at the bottom */
+    .svc-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        border-bottom: var(--line) solid var(--c-line);
+    }
+    @media (min-width: 56rem) {
+        .svc-row { grid-template-columns: repeat(3, 1fr); }
+        .svc-panel + .svc-panel { border-left: var(--line) solid var(--ink); }
+    }
+    .svc-panel {
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        min-height: 400px;
+        padding: var(--space-6) var(--space-5);
+        color: var(--ink);
+        background-position: center;
+        background-size: 1400px 1000px;
+    }
+    .svc-panel + .svc-panel { border-top: var(--line) solid var(--ink); }
+    @media (min-width: 56rem) {
+        .svc-panel + .svc-panel { border-top: 0; }
+    }
+    .svc-web { background-color: var(--green); background-image: url("home-v2-img/service-web.svg"); }
+    .svc-brand { background-color: var(--pond); background-image: url("home-v2-img/service-brand.svg"); }
+    .svc-3d { background-color: var(--sun); background-image: url("home-v2-img/service-3d.svg"); }
+    .svc-box {
+        max-width: 90%;
+        padding: var(--space-5);
+        background: var(--white);
+        color: var(--ink);
+        border: var(--line) solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
+        text-align: center;
+    }
+    .svc-box h3 { margin-bottom: var(--space-3); }
+    .svc-box p { margin: 0; }
+    .svc-more {
+        display: flex;
+        justify-content: center;
+        padding: var(--space-6) var(--page-gutter);
+        border-bottom: var(--line) solid var(--c-line);
+    }
+
+    /* ~ CTA: full-width block with Kotonoha sparkles */
+    .cta-block {
+        position: relative;
+        overflow: hidden;
+        text-align: center;
+    }
+    .cta-block .inner { position: relative; z-index: 2; max-width: 40rem; margin-inline: auto; }
+    .cta-block p { margin-inline: auto; }
+
+    /* ~ Dark mode. Shared: outlines and hard shadows turn cream; small fills stay. */
+    :root[data-theme="dark"] {
+        --deep-pink: #3A1A2B;
+        --deep-green: #10301F;
+        --deep-sun: #332A0C;
+        --deep-pond: #0E2C36;
+    }
+    :root[data-theme="dark"] .hero-c,
+    :root[data-theme="dark"] .about-block,
+    :root[data-theme="dark"] .cta-block,
+    :root[data-theme="dark"] .svc-panel { color: var(--cream); }
+    :root[data-theme="dark"] .tile,
+    :root[data-theme="dark"] .bubble,
+    :root[data-theme="dark"] .svc-box,
+    :root[data-theme="dark"] .feat-title,
+    :root[data-theme="dark"] .feat-shot,
+    :root[data-theme="dark"] .feat-card .btn { border-color: var(--cream); }
+    :root[data-theme="dark"] .tile { box-shadow: var(--shadow) var(--shadow) 0 var(--cream); }
+    :root[data-theme="dark"] .tile:hover { box-shadow: 9px 12px 0 var(--cream); }
+    :root[data-theme="dark"] .bubble,
+    :root[data-theme="dark"] .svc-box,
+    :root[data-theme="dark"] .feat-card .btn { box-shadow: var(--shadow) var(--shadow) 0 var(--cream); }
+    :root[data-theme="dark"] .feat-title { box-shadow: 4px 4px 0 var(--cream); }
+    :root[data-theme="dark"] .bubble::before { border-color: var(--cream); }
+    :root[data-theme="dark"] .marquee { border-top-color: var(--cream); }
+    :root[data-theme="dark"] .about-art { border-color: var(--cream); }
+    :root[data-theme="dark"] .svc-panel + .svc-panel { border-color: var(--cream); }
+    :root[data-theme="dark"] .colorful span { border-color: var(--cream); }
+    :root[data-theme="dark"] .wavy { text-decoration-color: var(--pink); }
+
+    /* A: big blocks go Panel/Ground */
+    :root[data-theme="dark"][data-dark="a"] .hero-c { background: var(--ground); }
+    :root[data-theme="dark"][data-dark="a"] .about-block { background: var(--panel); }
+    :root[data-theme="dark"][data-dark="a"] .cta-block { background: var(--panel); }
+    :root[data-theme="dark"][data-dark="a"] .svc-panel { background-color: var(--panel); }
+
+    /* B: big blocks and heading bands become deep shades of their own color */
+    :root[data-theme="dark"][data-dark="b"] .hero-c { background: var(--deep-sun); }
+    :root[data-theme="dark"][data-dark="b"] .about-block { background: var(--deep-green); }
+    :root[data-theme="dark"][data-dark="b"] .cta-block { background: var(--deep-pond); }
+    :root[data-theme="dark"][data-dark="b"] .svc-web { background-color: var(--deep-green); }
+    :root[data-theme="dark"][data-dark="b"] .svc-brand { background-color: var(--deep-pond); }
+    :root[data-theme="dark"][data-dark="b"] .svc-3d { background-color: var(--deep-sun); }
+    :root[data-theme="dark"][data-dark="b"] .band-heading.fill-pink { background: var(--deep-pink); color: var(--pink); }
+    :root[data-theme="dark"][data-dark="b"] .band-heading.fill-sun { background: var(--deep-sun); color: var(--sun); }
+    :root[data-theme="dark"][data-dark="b"] .feat-card.fill-pink { background: var(--deep-pink); }
+    :root[data-theme="dark"][data-dark="b"] .feat-card.fill-green { background: var(--deep-green); }
+    :root[data-theme="dark"][data-dark="b"] .feat-card.fill-pond { background: var(--deep-pond); }
+
+    @media (prefers-reduced-motion: reduce) {
+        .marquee-track, .tile, .spin { animation: none; }
+    }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position: absolute" aria-hidden="true">
+    <symbol id="k-sparkle" viewBox="0 0 24 24"><path fill="currentColor" vector-effect="non-scaling-stroke" d="m21.45 11.11l-3-1.5l-2.68-1.34l-.03-.03l-1.34-2.68l-1.5-3c-.34-.68-1.45-.68-1.79 0l-1.5 3l-1.34 2.68l-.03.03l-2.68 1.34l-3 1.5c-.34.17-.55.52-.55.89s.21.72.55.89l3 1.5l2.68 1.34l.03.03l1.34 2.68l1.5 3c.17.34.52.55.89.55s.72-.21.89-.55l1.5-3l1.34-2.68l.03-.03l2.68-1.34l3-1.5c.34-.17.55-.52.55-.89s-.21-.72-.55-.89Z"/></symbol>
+    <symbol id="k-lotus" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M245.83 121.63a15.53 15.53 0 0 0-9.52-7.33a73.6 73.6 0 0 0-22.17-2.22c4-19.85 1-35.55-2-44.86a16.17 16.17 0 0 0-18.8-10.88a85.5 85.5 0 0 0-28.55 12.12a94.6 94.6 0 0 0-27.11-33.25a16.05 16.05 0 0 0-19.26 0a94.6 94.6 0 0 0-27.16 33.25a85.5 85.5 0 0 0-28.55-12.12a16.14 16.14 0 0 0-18.79 10.88c-3 9.31-6 25-2.06 44.86a73.6 73.6 0 0 0-22.17 2.22a15.53 15.53 0 0 0-9.52 7.33a16 16 0 0 0-1.6 12.26c3.39 12.58 13.8 36.49 45.33 55.33S113.13 208 128.05 208s42.67 0 74-18.78c31.53-18.84 41.94-42.75 45.33-55.33a16 16 0 0 0-1.55-12.26"/></symbol>
+    <symbol id="k-flower" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M210.35 129.36c-.81-.47-1.7-.92-2.62-1.36c.92-.44 1.81-.89 2.62-1.36a40 40 0 1 0-40-69.28c-.81.47-1.65 1-2.48 1.59c.08-1 .13-2 .13-3a40 40 0 0 0-80 0c0 .94 0 1.94.13 3c-.83-.57-1.67-1.12-2.48-1.59a40 40 0 1 0-40 69.28c.81.47 1.7.92 2.62 1.36c-.92.44-1.81.89-2.62 1.36a40 40 0 1 0 40 69.28c.81-.47 1.65-1 2.48-1.59c-.08 1-.13 2-.13 2.95a40 40 0 0 0 80 0c0-.94-.05-1.94-.13-2.95c.83.57 1.67 1.12 2.48 1.59a39.8 39.8 0 0 0 19.94 5.36a40.4 40.4 0 0 0 10.42-1.38a40 40 0 0 0 9.64-73.28Z"/></symbol>
+    <symbol id="k-heart" viewBox="0 0 256 256"><path fill="currentColor" vector-effect="non-scaling-stroke" d="M240 102c0 70-103.79 126.66-108.21 129a8 8 0 0 1-7.58 0C119.79 228.66 16 172 16 102a62.07 62.07 0 0 1 62-62c20.65 0 38.73 8.88 50 23.89C139.27 48.88 157.35 40 178 40a62.07 62.07 0 0 1 62 62"/></symbol>
+</svg>
+
+<div class="pv-bar">
+    <strong>Rebrand home v3</strong>
+    <div class="segmented" role="group" aria-label="Preview theme">
+        <button type="button" data-pv-theme="light" aria-pressed="true">Light</button>
+        <button type="button" data-pv-theme="dark" aria-pressed="false">Dark</button>
+    </div>
+    <div class="segmented" role="group" aria-label="Dark style">
+        <button type="button" data-pv-dark="a" aria-pressed="true">Dark A · Dim blocks</button>
+        <button type="button" data-pv-dark="b" aria-pressed="false">Dark B · Deep tints</button>
+    </div>
+</div>
+
+<div class="pv-note">v3: the hero is rebuilt like Kotonoha's home and fills the screen. On top, a floating title card with your letter tiles and the speech line (a sparkle twinkles beside it). Below, three columns: big colored buttons on the left that jump to the sections further down, a window in the middle holding the welcome blurb and the sunrise art (moved up from the green section, word for word, so that section is gone), and the brand's scrolling word columns on the right in place of the old bottom marquee. On narrow screens the buttons go side by side and the word columns hide. The pause button stops the columns, the float and the twinkle.</div>
+
+<!-- Hero: Kotonoha-style dashboard -->
+<section class="hero-k" id="heroC" aria-labelledby="hc-title">
+    <div class="hk-title float">
+        <h1 id="hc-title" aria-label="Hana Harris">
+            <span class="tiles" aria-hidden="true">
+                <span class="tile-word">
+                    <span class="tile" style="--i: 0">H</span><span class="tile" style="--i: 1">a</span><span class="tile" style="--i: 2">n</span><span class="tile" style="--i: 3">a</span>
+                </span>
+                <span class="tile-word">
+                    <span class="tile" style="--i: 5">H</span><span class="tile" style="--i: 6">a</span><span class="tile" style="--i: 7">r</span><span class="tile" style="--i: 8">r</span><span class="tile" style="--i: 9">i</span><span class="tile" style="--i: 10">s</span>
+                </span>
+            </span>
+        </h1>
+        <p class="hk-sub label">Lotus Pond Creative</p>
+        <p class="hk-line">I've been around every corner of the digital design block! <svg class="kicon k-pink twinkle" style="--size: 22px" aria-hidden="true"><use href="#k-sparkle"/></svg></p>
+    </div>
+
+    <div class="hk-shell">
+        <nav class="hk-nav" aria-label="Home page sections">
+            <a class="hk-tab fill-pink" href="#featured"><svg class="kicon k-white" style="--size: 40px" aria-hidden="true"><use href="#k-sparkle"/></svg><span>Lately</span></a>
+            <a class="hk-tab fill-sun" href="#services"><svg class="kicon k-pink" style="--size: 40px" aria-hidden="true"><use href="#k-flower"/></svg><span>Services</span></a>
+            <a class="hk-tab fill-pond" href="#cta"><svg class="kicon k-white" style="--size: 40px" aria-hidden="true"><use href="#k-heart"/></svg><span>Let's Talk</span></a>
+        </nav>
+
+        <div class="hk-window">
+            <div class="hk-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="hk-window-body">
+                <div class="hk-art"><img src="../../../../devStuff/design/art/SunriseFan-brand.svg" alt=""></div>
+                <div class="hk-text">
+                    <p>Hello and welcome! I'm Hana, a black freelance techical designer based in the greater Detroit area!</p>
+            <p>I love working with clients who love <span class="wavy">playful</span> designs and
+                <span class="visually-hidden">colorful expression!</span><span class="colorful" aria-hidden="true"><span aria-hidden="true">c</span><span aria-hidden="true">o</span><span aria-hidden="true">l</span><span aria-hidden="true">o</span><span aria-hidden="true">r</span><span aria-hidden="true">f</span><span aria-hidden="true">u</span><span aria-hidden="true">l</span><span aria-hidden="true">&nbsp;</span><span aria-hidden="true">e</span><span aria-hidden="true">x</span><span aria-hidden="true">p</span><span aria-hidden="true">r</span><span aria-hidden="true">e</span><span aria-hidden="true">s</span><span aria-hidden="true">s</span><span aria-hidden="true">i</span><span aria-hidden="true">o</span><span aria-hidden="true">n</span><span aria-hidden="true">!</span></span></p>
+            <p>I help people like you bring their dream designs to life in an efficient, accessible, and fun manner!</p>
+            <p><b>Take the first step below!</b></p>
+            <a class="btn" href="#">View my Portfolio!</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="word-columns hk-words" aria-hidden="true">
+            <div class="word-column fill-pink"><ul class="word-track"><li>fun</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-sparkle"/></svg></li><li>colorful</li><li>playful</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-sparkle"/></svg></li><li>welcome</li><li>yours</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-sparkle"/></svg></li><li>clear</li><li>accessible</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-sparkle"/></svg></li><li>easy</li><li>fun</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-sparkle"/></svg></li><li>colorful</li><li>playful</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-sparkle"/></svg></li><li>welcome</li><li>yours</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-sparkle"/></svg></li><li>clear</li><li>accessible</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-sparkle"/></svg></li><li>easy</li></ul></div>
+            <div class="word-column fill-pond"><ul class="word-track"><li>welcome</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-lotus"/></svg></li><li>yours</li><li>clear</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-lotus"/></svg></li><li>accessible</li><li>easy</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-lotus"/></svg></li><li>fun</li><li>colorful</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-lotus"/></svg></li><li>playful</li><li>welcome</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-lotus"/></svg></li><li>yours</li><li>clear</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-lotus"/></svg></li><li>accessible</li><li>easy</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-lotus"/></svg></li><li>fun</li><li>colorful</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-lotus"/></svg></li><li>playful</li></ul></div>
+            <div class="word-column fill-green"><ul class="word-track"><li>clear</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-flower"/></svg></li><li>accessible</li><li>easy</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-flower"/></svg></li><li>fun</li><li>colorful</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-flower"/></svg></li><li>playful</li><li>welcome</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-flower"/></svg></li><li>yours</li><li>clear</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-flower"/></svg></li><li>accessible</li><li>easy</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-flower"/></svg></li><li>fun</li><li>colorful</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-flower"/></svg></li><li>playful</li><li>welcome</li><li class="wc-icon"><svg class="kicon k-white" style="--size: 28px"><use href="#k-flower"/></svg></li><li>yours</li></ul></div>
+        </div>
+    </div>
+
+    <button class="pause-btn pv-pause" type="button" aria-pressed="false" aria-label="Pause animation" data-pv-pause="heroC">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+    </button>
+</section>
+
+<!-- Featured -->
+<div class="band-heading block fill-pink" id="featured"><h2>Some cool stuff I'm doing lately!</h2></div>
+<section class="block block-pad">
+    <div class="featured">
+        <article class="feat-card fill-pink">
+            <h3 class="feat-title">Somori</h3>
+            <div class="feat-shot"><img src="../../../../assets/AppPortfolio/everyday/somori/PresentationBackgroudWithText.webp" alt="A decorative image of 'somori' a unique app deisnged to help hard workers take a break when needed."></div>
+            <a class="btn" href="#">See Project Page</a>
+        </article>
+        <article class="feat-card fill-green">
+            <h3 class="feat-title">AGAIN!</h3>
+            <div class="feat-shot"><img src="../../../../assets/AppPortfolio/everyday/AGAIN!/Again!DisplayCaseGraphic.webp" alt="An official graphic for the app AGAIN!"></div>
+            <a class="btn" href="#">See Project Page</a>
+        </article>
+        <article class="feat-card fill-pond">
+            <h3 class="feat-title">I Wish You Roses</h3>
+            <div class="feat-shot"><img class="scroll-shot" src="../../../../assets/DisplayScreenshots/IWYR.webp" alt="Screenshots of many pages of I Wish You Roses, one of Hana's favorite personal projects!"></div>
+            <a class="btn" href="#">See The Site!</a>
+        </article>
+    </div>
+</section>
+
+<!-- Services -->
+<div class="band-heading block fill-sun" id="services"><h2>Here's what I can offer you!</h2></div>
+<section class="svc-row">
+    <div class="svc-panel svc-web">
+        <div class="svc-box">
+            <h3>Website Development</h3>
+            <p>In the age of tech, one of the best ways to find your audience is through a website that defines you and your company! Commission a website today to extend your reach far beyond your competitors.</p>
+        </div>
+    </div>
+    <div class="svc-panel svc-brand">
+        <div class="svc-box">
+            <h3>Brand Design</h3>
+            <p>Let's take a step back. If you're looking for a web designer that can do it all, you've come to the right place! Why outsource when you can get yourself hooked up with a meaningful and eyecatching brand and website from the same person.</p>
+        </div>
+    </div>
+    <div class="svc-panel svc-3d">
+        <div class="svc-box">
+            <h3>3D Art</h3>
+            <p>Or... Maybe you're interested in having a 3D model or art piece made for your project? I'm a believer in utilizing as many mediums as possible to tell a story, so I can help you out with this as well.</p>
+        </div>
+    </div>
+</section>
+<div class="svc-more"><a class="btn btn-highlight" href="#">Find Out More</a></div>
+
+<!-- CTA -->
+<section class="block block-pad fill-pond cta-block" id="cta">
+    <svg class="kicon k-sun spin" style="--size: 52px; top: 18%; left: 9%" aria-hidden="true"><use href="#k-sparkle"/></svg>
+    <svg class="kicon k-pink spin" style="--size: 30px; top: 46%; left: 17%;" aria-hidden="true"><use href="#k-sparkle"/></svg>
+    <svg class="kicon k-white" style="--size: 64px; bottom: 16%; left: 6%; transform: rotate(-12deg)" aria-hidden="true"><use href="#k-lotus"/></svg>
+    <svg class="kicon k-pink" style="--size: 56px; top: 16%; right: 8%; transform: rotate(10deg)" aria-hidden="true"><use href="#k-flower"/></svg>
+    <svg class="kicon k-sun spin" style="--size: 34px; bottom: 22%; right: 15%;" aria-hidden="true"><use href="#k-sparkle"/></svg>
+    <svg class="kicon k-white" style="--size: 38px; bottom: 14%; right: 6%; transform: rotate(-8deg)" aria-hidden="true"><use href="#k-heart"/></svg>
+    <div class="inner">
+        <h2>Ready to bring your vision to life?</h2>
+        <p>Whether you've got a fully fleshed out idea or just a spark of imagination, I'd love to help you turn it into something more tangible! Let's chat about your project and figure out the best way to make it come to life!</p>
+        <a class="btn" href="#">Let's Work Together!</a>
+    </div>
+    <button class="pause-btn pv-pause" type="button" aria-pressed="false" aria-label="Pause animation" data-pv-pause="cta">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>
+    </button>
+</section>
+
+<div class="pv-note">
+    Notes: the sunrise piece is a brand-palette copy (devStuff/design/art/SunriseFan-brand.svg) with no stars or frame; your original is untouched. The service patterns are your three old pattern files recolored to the palette (ink lines, no faint grid, full strength); if you like the direction they need a proper redraw. Sparkles, lotus, flower and heart are the same icons Kotonoha uses (boxicons sparkle, Phosphor flowers and heart) with the ink outline traced on the shape. The sparkles spin slowly; the pause button stops them. Every icon has the ink outline.
+</div>
+<div style="height: 3rem"></div>
+
+<script>
+    const pvHeaderH = () => document.documentElement.style.setProperty("--header-h", document.querySelector(".pv-bar").offsetHeight + "px");
+    pvHeaderH();
+    addEventListener("resize", pvHeaderH);
+    const pvRoot = document.documentElement;
+    const pvSet = mode => {
+        pvRoot.dataset.theme = mode;
+        document.querySelectorAll('[data-pv-theme]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pvTheme === mode)));
+    };
+    document.querySelectorAll('[data-pv-theme]').forEach(b => b.addEventListener('click', () => pvSet(b.dataset.pvTheme)));
+    const pvDark = style => {
+        pvRoot.dataset.dark = style;
+        document.querySelectorAll('[data-pv-dark]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pvDark === style)));
+    };
+    document.querySelectorAll('[data-pv-dark]').forEach(b => b.addEventListener('click', () => {
+        pvDark(b.dataset.pvDark);
+        pvSet('dark');
+    }));
+    pvDark('a');
+    pvSet('light');
+
+    const shotH = () => document.querySelectorAll('.feat-shot').forEach(el => el.style.setProperty('--shot-h', el.clientHeight + 'px'));
+    addEventListener('resize', shotH);
+    shotH();
+
+    document.querySelectorAll('[data-pv-pause]').forEach(btn => {
+        const target = document.getElementById(btn.dataset.pvPause);
+        btn.addEventListener('click', () => {
+            const paused = btn.getAttribute('aria-pressed') !== 'true';
+            btn.setAttribute('aria-pressed', String(paused));
+            btn.setAttribute('aria-label', paused ? 'Play animation' : 'Pause animation');
+            target.toggleAttribute('data-paused', paused);
+        });
+    });
+</script>
+</body>
+</html>

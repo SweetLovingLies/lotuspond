@@ -1,31 +1,36 @@
-.project-hero {
-    background: var(--hero-img) center/cover;
-    height: 500px;
+/* Project pages: full-width banner, then sections that alternate between the plain page
+   and pond blocks, each with a framed picture that opens in the lightbox. */
+
+.proj-banner {
+    margin-top: var(--space-5);
+    border-block: var(--line) solid var(--c-line);
 }
 
-.imgs img {
-    width: 600px;
-    max-height: 500px;
+.proj-banner img {
+    width: 100%;
+    aspect-ratio: 2000 / 535;
+    object-fit: cover;
+}
+
+.proj-block .split {
+    max-width: var(--page-max);
+    margin-inline: auto;
+}
+
+.proj-text > :last-child {
+    margin-bottom: 0;
+}
+
+.proj-media {
+    margin: 0 14px 14px 0;
+}
+
+.proj-media img {
+    max-height: 32rem;
     object-fit: cover;
     object-position: top;
-    border-radius: 10px;
-    border: 3px solid white;
 }
 
-.img-gallery {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 20px;
-}
-
-.img-gallery a {
-    flex: 0 1 280px;
-}
-
-.img-gallery img {
-    width: 100%;
-    border-radius: 10px;
-    border: 3px solid white;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+.proj-gallery {
+    margin-top: var(--space-6);
 }

@@ -1,0 +1,24 @@
+<footer class="site-footer" data-site-footer>
+    <div class="container site-footer-inner">
+        <div class="site-footer-logo-card">
+            <img class="site-footer-logo" src="{{root}}assets/Branding/LPC-stacked-light.svg" alt="Lotus Pond Creative" width="152" height="170">
+            <img class="site-footer-logo site-footer-logo-hc" src="{{root}}assets/Branding/LPC-stacked-dark.svg" alt="Lotus Pond Creative" width="152" height="170">
+        </div>
+        <div class="site-footer-links">
+            <h2 class="site-footer-title">Not sure yet? Let's connect anyways!</h2>
+            <ul class="site-footer-socials">
+                <li><a class="site-footer-chip" href="https://www.instagram.com/lotuspond.creative"><iconify-icon icon="mdi:instagram" width="24" height="24" aria-hidden="true"></iconify-icon>Instagram</a></li>
+                <li><a class="site-footer-chip" href="https://www.linkedin.com/in/morgan-harris-51a968281/"><iconify-icon icon="mdi:linkedin" width="24" height="24" aria-hidden="true"></iconify-icon>LinkedIn</a></li>
+                <li><a class="site-footer-chip" href="https://github.com/sweetlovinglies"><iconify-icon icon="mdi:github" width="24" height="24" aria-hidden="true"></iconify-icon>Github</a></li>
+                <li><a class="site-footer-chip" href="mailto:LotusPondCreative@gmail.com"><iconify-icon icon="ic:round-mail" width="24" height="24" aria-hidden="true"></iconify-icon>LotusPondCreative@gmail.com</a></li>
+            </ul>
+{{#pondhint}}
+            <p class="site-footer-hint">You can move the lotuses by the way! ↓</p>
+{{/pondhint}}
+        </div>
+    </div>
+</footer>
+{{^nopond}}
+<canvas id="LotusPond" aria-hidden="true" data-lotus="{{root}}assets/decor/pond-lotus-light.svg" data-lotus-dark="{{root}}assets/decor/pond-lotus-dark.svg"></canvas>
+<script src="{{root}}js/LotusPond.js" defer></script>
+{{/nopond}}
