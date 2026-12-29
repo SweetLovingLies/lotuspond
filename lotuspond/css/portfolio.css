@@ -43,7 +43,7 @@
     position: relative;
     display: grid;
     place-items: center;
-    padding: var(--space-8) var(--space-4) var(--space-6);
+    padding: var(--space-3) var(--space-3) var(--space-6);
     border-bottom: var(--line) solid var(--c-line);
 }
 
@@ -53,11 +53,17 @@
 .app-tool .app-stage { background: var(--sun); }
 
 .app-stage .tags {
-    position: absolute;
-    top: var(--space-3);
-    left: var(--space-3);
-    right: var(--space-3);
+    width: 100%;
+    min-height: calc(var(--space-8) - var(--space-3));
+    margin: 0;
+    padding: 0 0 var(--space-3);
+    align-content: flex-start;
     justify-content: space-between;
+}
+
+/* OpenDyslexic's wide letters push the second tag to its own line. Every card keeps room for two, so the icons line up. */
+:root[data-font="dyslexic"] .app-stage .tags {
+    min-height: 5.5rem;
 }
 
 .app-stage .tag {

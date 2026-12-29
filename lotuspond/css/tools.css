@@ -53,6 +53,7 @@
     align-items: center;
     gap: var(--space-3);
     min-height: var(--tap);
+    min-width: 0;
     font-weight: 700;
     cursor: pointer;
 }
@@ -157,6 +158,7 @@ select.input { cursor: pointer; }
 
 /* Placehold */
 .ph-layout { display: grid; gap: var(--space-6); }
+.ph-layout > * { min-width: 0; }
 @media (min-width: 60rem) {
     .ph-layout { grid-template-columns: 1fr 1fr; align-items: start; }
     .ph-presets { grid-column: 1 / -1; }
@@ -187,7 +189,7 @@ select.input { cursor: pointer; }
     border-radius: var(--radius);
 }
 .ph-frame img { max-width: 100%; max-height: 24rem; border: var(--line) solid var(--c-line); border-radius: 4px; }
-.preset-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 0 var(--space-5); margin: 0; padding: 0; border: 0; }
+.preset-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr)); gap: 0 var(--space-5); margin: 0; padding: 0; border: 0; }
 .preset-fields legend { font-family: var(--font-body); font-size: 1rem; font-weight: 700; margin-bottom: var(--space-2); }
 .preset-fields .check { font-weight: 500; }
 .btn-danger { background: var(--c-surface); color: var(--c-text); }

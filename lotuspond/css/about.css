@@ -11,6 +11,11 @@
     align-items: center;
 }
 
+.about-top .block-inner > * {
+    min-width: 0;
+    overflow-wrap: break-word;
+}
+
 @media (min-width: 56rem) {
     .about-top .block-inner {
         grid-template-columns: 3fr 2fr;
@@ -21,19 +26,27 @@
     width: fit-content;
     max-width: 100%;
     margin: 0 0 var(--space-5);
-    padding: var(--space-4) var(--space-6) var(--space-5);
+    padding: var(--space-4) min(var(--space-6), 6vw) var(--space-5);
     background: var(--white);
     color: var(--ink);
     border: var(--line) solid var(--ink);
     border-radius: var(--radius);
     box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
-    font-size: clamp(3.75rem, 1.5rem + 8vw, 8rem);
+    font-size: min(clamp(3.75rem, 1.5rem + 8vw, 8rem), var(--cap-hi, 21vw));
     line-height: 0.92;
     letter-spacing: var(--ls-display);
 }
 
+:root[data-font="dyslexic"] .about-hi {
+    --cap-hi: 15vw;
+}
+
 .about-hi .l2 {
     display: block;
+}
+
+.about-hi .keep {
+    white-space: nowrap;
 }
 
 .about-hi .punct {
@@ -110,7 +123,7 @@
 
 .headshot .sticker {
     top: -2.25rem;
-    right: -2rem;
+    right: max(-2rem, -4vw);
     transform: rotate(10deg);
 
     border-radius: 50px;
@@ -202,6 +215,7 @@
 }
 
 .skills .card {
+    container-type: inline-size;
     gap: 0;
     padding: 0;
     overflow: hidden;
@@ -257,6 +271,47 @@
     font-size: var(--fs-small);
 }
 
+/* Too narrow for the icon beside the words (phones with bigger text): it goes on top, all centered. */
+@container (max-width: 17rem) {
+    .skills h3 {
+        text-align: center;
+    }
+
+    .skills li {
+        flex-direction: column;
+        gap: var(--space-2);
+        text-align: center;
+    }
+
+    .sk-tile {
+        align-self: center;
+    }
+
+    .sk-sub {
+        justify-content: center;
+    }
+}
+
+@container (max-width: 19.9rem) {
+    :root[data-font="dyslexic"] .skills h3 {
+        text-align: center;
+    }
+
+    :root[data-font="dyslexic"] .skills li {
+        flex-direction: column;
+        gap: var(--space-2);
+        text-align: center;
+    }
+
+    :root[data-font="dyslexic"] .sk-tile {
+        align-self: center;
+    }
+
+    :root[data-font="dyslexic"] .sk-sub {
+        justify-content: center;
+    }
+}
+
 .sk-flower {
     width: 14px;
     height: 14px;
@@ -278,14 +333,9 @@
 }
 
 :root[data-theme="dark"] .about-hi,
-:root[data-theme="dark"] .about-hi .punct,
 :root[data-theme="dark"] .about-lead,
 :root[data-theme="dark"] .headshot img {
     border-color: var(--cream);
-}
-
-:root[data-theme="dark"] .about-hi .punct {
-    box-shadow: 4px 4px 0 var(--cream);
 }
 
 :root[data-theme="dark"] .about-hi,

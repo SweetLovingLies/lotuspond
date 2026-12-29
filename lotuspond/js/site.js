@@ -250,14 +250,23 @@
     // ~ Footer: slides up when the visitor reaches the bottom, or tabs into it.
     const footer = document.querySelector('[data-site-footer]');
     if (footer) {
-        const setFooterHeight = () => html.style.setProperty('--footer-h', `${footer.offsetHeight}px`);
+        // Over half the screen tall (phones, bigger text): it joins the page and scrolls with it. Sliding in would
+        // mean a long empty stretch first, and its top could end up off screen.
+        // clientHeight, not innerHeight, because it holds still while a phone's address bar comes and goes.
+        const setFooterHeight = () => {
+            footer.classList.toggle('is-tall', footer.offsetHeight > html.clientHeight / 2);
+            html.style.setProperty('--footer-h', `${footer.offsetHeight}px`);
+        };
         const checkFooter = () => {
             const atBottom = window.scrollY + window.innerHeight >= html.scrollHeight - 50;
             footer.classList.toggle('is-visible', atBottom || footer.contains(document.activeElement));
         };
 
         window.addEventListener('scroll', checkFooter, { passive: true });
-        window.addEventListener('resize', checkFooter);
+        window.addEventListener('resize', () => {
+            setFooterHeight();
+            checkFooter();
+        });
         footer.addEventListener('focusin', () => footer.classList.add('is-visible'));
         footer.addEventListener('focusout', () => requestAnimationFrame(checkFooter));
 
@@ -525,6 +534,45 @@
             if (distance > 0) box.style.setProperty('--scroll-time', `${(distance / box.dataset.scrollSpeed).toFixed(2)}s`);
         }));
         scrollShots.forEach(img => shotSizes.observe(img));
+    }
+
+    // ~ Service packages: arrows and a "1 of 3" count above the row, only while some cards are out of view.
+    const pkgScroll = document.querySelector('[data-pkg-scroll]');
+    const pkgNav = document.querySelector('[data-pkg-nav]');
+    if (pkgScroll && pkgNav) {
+        const cards = [...pkgScroll.children];
+        const count = pkgNav.querySelector('[data-pkg-count]');
+        const arrows = [...pkgNav.querySelectorAll('[data-dir]')];
+
+        // Where the row stops for each card. Cards that share the last screenful share a stop.
+        const stops = () => {
+            const max = pkgScroll.scrollWidth - pkgScroll.clientWidth;
+            return [...new Set(cards.map(c => Math.min(max, c.offsetLeft - cards[0].offsetLeft)))];
+        };
+        const nearest = list => list.reduce((best, s, i) =>
+            Math.abs(s - pkgScroll.scrollLeft) < Math.abs(list[best] - pkgScroll.scrollLeft) ? i : best, 0);
+
+        const updatePkgNav = () => {
+            const list = stops();
+            const at = nearest(list);
+            pkgNav.hidden = pkgScroll.scrollWidth - pkgScroll.clientWidth < 2;
+            arrows.forEach(b => b.setAttribute('aria-disabled', String(!(at + Number(b.dataset.dir) in list))));
+            const start = list[at] + cards[0].offsetLeft;
+            const shown = cards.map((c, i) => i + 1).filter((n, i) =>
+                cards[i].offsetLeft >= start - 2 - cards[0].offsetLeft && cards[i].offsetLeft + cards[i].offsetWidth <= start + pkgScroll.clientWidth + 2);
+            const label = `${shown.length > 1 ? `${shown[0]}-${shown.at(-1)}` : shown[0] || at + 1} of ${cards.length}`;
+            if (count.textContent !== label) count.textContent = label;
+        };
+
+        arrows.forEach(b => b.addEventListener('click', () => {
+            const list = stops();
+            const to = list[nearest(list) + Number(b.dataset.dir)];
+            if (to !== undefined) pkgScroll.scrollTo({ left: to, behavior: motionReduced() ? 'instant' : 'smooth' });
+        }));
+        pkgScroll.addEventListener('scroll', updatePkgNav, { passive: true });
+        new ResizeObserver(updatePkgNav).observe(pkgScroll);
+        cards.forEach(c => new ResizeObserver(updatePkgNav).observe(c));
+        updatePkgNav();
     }
 
     if (window.Fancybox) window.Fancybox.bind('[data-fancybox]', {});

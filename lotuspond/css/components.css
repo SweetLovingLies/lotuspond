@@ -224,6 +224,7 @@ textarea.input {
 
 .segmented {
     display: inline-flex;
+    max-width: 100%;
     border: var(--line) solid var(--c-line);
     border-radius: var(--radius);
     box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
@@ -231,8 +232,9 @@ textarea.input {
 }
 
 .segmented button {
+    min-width: 0;
     min-height: var(--tap);
-    padding: var(--space-2) var(--space-5);
+    padding: var(--space-2) min(var(--space-5), 4vw);
     background: var(--c-surface);
     color: var(--c-text);
     border: 0;
@@ -665,7 +667,7 @@ textarea.input {
     width: fit-content;
     max-width: 100%;
     margin-inline: auto;
-    padding: var(--space-6) var(--space-7);
+    padding: var(--space-6) min(var(--space-7), 5vw);
     background: var(--c-surface);
     color: var(--c-text);
     border: var(--line) solid var(--c-line);
@@ -992,6 +994,59 @@ a:focus-visible .scroll-shot-box .scroll-shot {
     background: var(--white);
 }
 
+/* ~ Links that leave the site get mdi:open-in-new after them. Automatic: any http(s) link, except gallery
+   pictures. The icon rides on a non-breaking space, so it stays with the last word. */
+
+a[href^="http"]:not([data-fancybox], .window, .frame > a)::after {
+    content: "\a0";
+    content: "\a0" / " (opens in a new tab)"; /* the words are for screen readers */
+    margin-left: 0.2em;
+    padding-right: 0.75em;
+    letter-spacing: 0;
+    word-spacing: 0;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M14 3v2h3.59l-9.83 9.83l1.41 1.41L19 6.41V10h2V3m-2 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M14 3v2h3.59l-9.83 9.83l1.41 1.41L19 6.41V10h2V3m-2 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Buttons and chips have their own gap. */
+a[href^="http"]:is(.btn, .site-footer-chip)::after {
+    flex: none;
+    width: 1.15em;
+    height: 1.15em;
+    margin: 0;
+    padding: 0;
+}
+
+/* Website cards: at the end of the window's title bar. */
+.window[href^="http"] .window-bar::after {
+    content: "";
+    width: 22px;
+    height: 22px;
+    margin-left: auto;
+    background: var(--ink);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M14 3v2h3.59l-9.83 9.83l1.41 1.41L19 6.41V10h2V3m-2 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M14 3v2h3.59l-9.83 9.83l1.41 1.41L19 6.41V10h2V3m-2 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Pictures: a small tile in the corner. */
+.frame > a[href^="http"]:not([data-fancybox]) {
+    position: relative;
+    display: block;
+}
+
+.frame > a[href^="http"]:not([data-fancybox])::after {
+    content: "";
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    width: 2.5rem;
+    height: 2.5rem;
+    background: #FFFFFF url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23111111' d='M14 3v2h3.59l-9.83 9.83l1.41 1.41L19 6.41V10h2V3m-2 16H5V5h7V3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7h-2z'/%3E%3C/svg%3E") center / 1.5rem no-repeat;
+    border: var(--line) solid #111111;
+    border-radius: var(--radius);
+}
+
 /* ~ Numbered steps on a dashed line */
 
 .steps {
@@ -1043,10 +1098,55 @@ a:focus-visible .scroll-shot-box .scroll-shot {
 
 .steps .card {
     flex: 1;
+    min-width: 0;
 }
 
 .steps .card p {
     margin: 0;
+    overflow-wrap: break-word;
+}
+
+/* Phones, or bigger text on small screens: full-width boxes, the number inside at the top left, and a
+   piece of dashed line joining each box to the next. The container is the steps' parent, since making
+   .steps one would restart its count at every step. */
+:has(> .steps) {
+    container: steps / inline-size;
+}
+
+@container steps (max-width: 36rem) {
+    .steps::before {
+        display: none;
+    }
+
+    .steps li {
+        --join: var(--space-7);
+        display: block;
+        margin-bottom: var(--join);
+    }
+
+    .steps li:last-child {
+        margin-bottom: 0;
+    }
+
+    .steps li::before {
+        position: absolute;
+        top: var(--space-4);
+        left: var(--space-4);
+    }
+
+    .steps li:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        top: calc(100% + var(--shadow));
+        left: 50%;
+        height: calc(var(--join) - var(--shadow));
+        border-left: var(--line) dashed var(--c-line);
+        translate: -50% 0;
+    }
+
+    .steps .card {
+        padding: calc(var(--space-4) + 3rem + var(--space-3)) var(--space-4) var(--space-4);
+    }
 }
 
 /* ~ CTA block */

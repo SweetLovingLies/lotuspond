@@ -34,6 +34,10 @@
     align-items: start;
 }
 
+.contact-split > * {
+    min-width: 0;
+}
+
 .contact-form {
     gap: var(--space-5);
 }
@@ -48,6 +52,7 @@
 
 .prefer-email {
     margin: 0;
+    overflow-wrap: anywhere;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -69,7 +69,9 @@
 .tile {
     display: grid;
     place-items: center;
-    width: clamp(3rem, 1.6rem + 5vw, 5.75rem);
+    /* Six across ("Harris") always fits a phone, whatever the text size; 40px covers the gaps and shadow. */
+    --tile-fit: calc((100vw - 2 * var(--page-gutter) - 40px) / 6);
+    width: min(clamp(3rem, 1.6rem + 5vw, 5.75rem), var(--tile-fit));
     aspect-ratio: 1;
     background: var(--white);
     color: var(--ink);
@@ -78,7 +80,7 @@
     box-shadow: var(--shadow) var(--shadow) 0 var(--ink);
     font-family: var(--font-head);
     font-weight: 800;
-    font-size: clamp(2rem, 1rem + 3.6vw, 4rem);
+    font-size: min(clamp(2rem, 1rem + 3.6vw, 4rem), var(--tile-fit) * 0.67);
     line-height: 1;
     animation: tile-in 0.5s var(--ease) backwards;
     animation-delay: calc(var(--i) * 60ms);
@@ -298,12 +300,19 @@
 }
 
 @media (min-width: 64rem) {
-    .home-k {
-        height: 100svh;
+    .hk-main {
+        container: home / inline-size;
     }
 
+    /* The tabs set the least height the shell can have: when bigger text makes them taller than the
+       screen has room for, the page grows. The panel and columns never add height of their own. */
     .hk-shell {
-        grid-template-columns: 13rem minmax(0, 1fr) 17rem;
+        grid-template-columns: minmax(13rem, min-content) minmax(0, 1fr) 17rem;
+        min-height: auto;
+    }
+
+    .hk-content {
+        container-type: size;
     }
 
     .hk-nav {
@@ -311,23 +320,24 @@
         flex-wrap: nowrap;
         gap: var(--space-5);
         padding: var(--space-5);
-        overflow-y: auto;
     }
 
-    .hk-panel {
-        height: 100%;
+    /* Fills the space, but grows past it when the text is bigger, so .hk-content scrolls instead of clipping. */
+    .hk-panel:not([hidden]) {
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
     }
 
     .hk-frame {
         display: flex;
+        flex: 1 0 auto;
         flex-direction: column;
-        height: 100%;
     }
 
     .hk-frame > section,
     .hk-frame > .svc-row {
-        flex: 1;
-        min-height: 0;
+        flex: 1 0 auto;
     }
 
     .hk-cols {
@@ -341,14 +351,24 @@
     }
 }
 
-@media (min-width: 64rem) and (max-height: 760px) {
-    .home-k {
-        height: auto;
+/* Sized in rem, so this only happens with bigger text: the word columns make room for the panel. */
+@container home (max-width: 54rem) {
+    .hk-shell {
+        grid-template-columns: minmax(13rem, min-content) minmax(0, 1fr);
     }
 
-    .hk-panel,
-    .hk-frame {
-        height: auto;
+    .hk-cols {
+        display: none;
+    }
+}
+
+@media (min-width: 64rem) and (max-height: 760px) {
+    .hk-content {
+        container-type: inline-size;
+    }
+
+    .hk-panel:not([hidden]) {
+        min-height: 0;
     }
 
     .hk-frame > section,
@@ -428,7 +448,8 @@
     display: inline-block;
     padding: 0 0.08em;
     color: var(--ink);
-    border-block: 2px solid var(--ink);
+    border: 0 solid var(--ink);
+    border-block-width: 2px;
     font-weight: 700;
     line-height: 1.2;
 }
@@ -443,6 +464,62 @@
     border-radius: 0 4px 4px 0;
 }
 
+/* Too narrow for one line: the space between the words turns into a line break, and each word gets its own ends. */
+@container (max-width: 20rem) {
+    .about-text {
+        padding: var(--space-5) var(--space-4);
+    }
+
+    .colorful span:nth-child(9) {
+        display: block;
+        height: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+    }
+
+    .colorful span:nth-child(8) {
+        border-right-width: 2px;
+        border-right-style: solid;
+        border-radius: 0 4px 4px 0;
+    }
+
+    .colorful span:nth-child(10) {
+        border-left-width: 2px;
+        border-left-style: solid;
+        border-radius: 4px 0 0 4px;
+    }
+}
+
+/* OpenDyslexic's letters are wider, so it runs out of room sooner. */
+@container (max-width: 27.5rem) {
+    :root[data-font="dyslexic"] .colorful span:nth-child(9) {
+        display: block;
+        height: 0;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+    }
+
+    :root[data-font="dyslexic"] .colorful span:nth-child(8) {
+        border-right-width: 2px;
+        border-right-style: solid;
+        border-radius: 0 4px 4px 0;
+    }
+
+    :root[data-font="dyslexic"] .colorful span:nth-child(10) {
+        border-left-width: 2px;
+        border-left-style: solid;
+        border-radius: 4px 0 0 4px;
+    }
+}
+
+@container (max-width: 16rem) {
+    :root[data-font="dyslexic"] .colorful {
+        font-size: 0.75em;
+    }
+}
+
 .colorful span:nth-child(4n + 1) { background: var(--pink); }
 .colorful span:nth-child(4n + 2) { background: var(--sun); }
 .colorful span:nth-child(4n + 3) { background: var(--pond); }
@@ -450,11 +527,7 @@
 
 /* ~ Lately: featured cards. Only as tall as its cards, not the whole panel. */
 
-#hk-panel-lately,
-#hk-panel-lately .hk-frame {
-    height: auto;
-}
-
+#hk-panel-lately .hk-frame,
 #hk-panel-lately .hk-frame > section {
     flex: none;
 }
@@ -523,7 +596,7 @@
     border: var(--line) solid var(--ink);
     border-radius: var(--radius);
     box-shadow: 4px 4px 0 var(--ink);
-    font-size: 1.125rem;
+    font-size: min(1.125rem, var(--cap-h3) * 0.8);
     text-align: center;
     transform: translateX(-50%);
 }
@@ -594,7 +667,7 @@
 
 .svc-box h3 {
     margin: 0 0 var(--space-2);
-    font-size: 1.25rem;
+    font-size: min(1.25rem, var(--cap-h3) * 0.8);
 }
 
 .svc-box p {

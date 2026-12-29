@@ -29,10 +29,14 @@
     --font-head: "Bricolage Grotesque", "Arial Black", system-ui, sans-serif;
     --font-body: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-    --fs-display: clamp(2.75rem, 1.6rem + 5vw, 4.5rem);
-    --fs-h1: clamp(2.25rem, 1.6rem + 2.8vw, 3rem);
-    --fs-h2: 2rem;
-    --fs-h3: 1.375rem;
+    /* Caps by screen width: on phones, bigger text grows titles only until their longest words fill the line. */
+    --cap-display: 14vw;
+    --cap-title: 11vw;
+    --cap-h3: 8vw;
+    --fs-display: min(clamp(2.75rem, 1.6rem + 5vw, 4.5rem), var(--cap-display));
+    --fs-h1: min(clamp(2.25rem, 1.6rem + 2.8vw, 3rem), var(--cap-title));
+    --fs-h2: min(2rem, var(--cap-title));
+    --fs-h3: min(1.375rem, var(--cap-h3));
     --fs-body: 1.125rem;
     --fs-small: 0.875rem;
     --fs-label: 0.75rem;
@@ -60,11 +64,12 @@
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-3: 0.75rem;
-    --space-4: 1rem;
-    --space-5: 1.5rem;
-    --space-6: 2rem;
-    --space-7: 3rem;
-    --space-8: 4rem;
+    /* The vw caps hold spacing at its normal size on phones, so bigger text grows the words, not the padding. */
+    --space-4: min(1rem, 4.5vw);
+    --space-5: min(1.5rem, 6.7vw);
+    --space-6: min(2rem, 8.9vw);
+    --space-7: min(3rem, 13.4vw);
+    --space-8: min(4rem, 17.8vw);
     --space-9: 6rem;
 
     --measure: 65ch;
