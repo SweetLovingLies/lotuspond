@@ -55,8 +55,14 @@
     <header class="site-header">
         <div class="site-header-inner">
             <a class="site-logo" href="index.html" aria-label="Lotus Pond Creative, home">
-                <img class="logo-light" src="assets/Branding/LPC-horizontal-light.svg" alt="" width="282" height="78">
-                <img class="logo-dark" src="assets/Branding/LPC-horizontal-dark.svg" alt="" width="282" height="78">
+                <span class="logo-wide">
+                    <img class="logo-light" src="assets/Branding/LPC-horizontal-light.svg" alt="" width="282" height="78">
+                    <img class="logo-dark" src="assets/Branding/LPC-horizontal-dark.svg" alt="" width="282" height="78">
+                </span>
+                <span class="logo-tall">
+                    <img class="logo-light" src="assets/Branding/LPC-stacked-light.svg" alt="" width="152" height="170" loading="lazy">
+                    <img class="logo-dark" src="assets/Branding/LPC-stacked-dark.svg" alt="" width="152" height="170" loading="lazy">
+                </span>
             </a>
             <button class="btn btn-secondary nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu" data-nav-toggle>
                 <svg class="icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="3" rx="1.5"/><rect x="3.5" y="10.5" width="17" height="3" rx="1.5"/><rect x="3.5" y="16" width="17" height="3" rx="1.5"/></svg>
@@ -195,7 +201,12 @@
                     <h2>Pick your package!</h2>
                     <p>Here are some guidelines as to what I provide! Each package builds on the one before it.</p>
                 </div>
-                <div class="pkg-scroll shadow-room">
+                <div class="pkg-nav" role="group" aria-label="Browse the packages" data-pkg-nav hidden>
+                    <button class="pause-btn" type="button" aria-label="Previous package" data-dir="-1"><iconify-icon icon="mdi:arrow-left" width="26" height="26" aria-hidden="true"></iconify-icon></button>
+                    <span class="pkg-count" aria-live="polite" data-pkg-count></span>
+                    <button class="pause-btn" type="button" aria-label="Next package" data-dir="1"><iconify-icon icon="mdi:arrow-right" width="26" height="26" aria-hidden="true"></iconify-icon></button>
+                </div>
+                <div class="pkg-scroll shadow-room" data-pkg-scroll>
                     <article class="card pkg-card">
                         <div class="pkg-media"><img src="assets/BrandIdentities/DolcetTechBrandStyleGuide-02.png" alt="A mini brand style guide for DolcetTech!"></div>
                         <h3>Peaceful Beginnings Branding Package</h3>
@@ -310,7 +321,7 @@
             <div class="container container-narrow">
                 <h2 class="center">The Design Process</h2>
                 <ol class="steps">
-                    <li><div class="card"><p>Post inquiry, We will schedule a chat session to discuss if we would be a suitable match and when I can get you in! I am fine with email correspondance, a Zoom call, or just a normal phone call. I will then send a quote for you to approve! One that is approved, I will send you a contract to sign and an invoice for the 50% non-refundable deposit, and once that has been paid, you are all set!</p></div></li>
+                    <li><div class="card"><p>Post inquiry, We will schedule a chat session to discuss if we would be a suitable match and when I can get you in! I am fine with email correspondence, a Zoom call, or just a normal phone call. I will then send a quote for you to approve! One that is approved, I will send you a contract to sign and an invoice for the 50% non-refundable deposit, and once that has been paid, you are all set!</p></div></li>
                     <li><div class="card"><p>To kick off the project, you will receive my brand questionnaire. This helps answer those pressing questions about your brand direction and inspiration for your brand identity!</p></div></li>
                     <li><div class="card"><p>From the information provided by the brand questionnaire, and my own research, I will develop strategy documents and a moodboard. After approval, I will then begin developing and prototyping ideas. </p></div></li>
                     <li><div class="card"><p>I design and present you with a number of brand concepts, based on your package of choice. Each concept will include all of the branding elements of your selected package.</p></div></li>
@@ -345,10 +356,10 @@
             <div class="site-footer-links">
                 <h2 class="site-footer-title">Not sure yet? Let's connect anyways!</h2>
                 <ul class="site-footer-socials">
-                    <li><a class="site-footer-chip" href="https://www.instagram.com/lotuspond.creative"><iconify-icon icon="mdi:instagram" width="24" height="24" aria-hidden="true"></iconify-icon>Instagram</a></li>
-                    <li><a class="site-footer-chip" href="https://www.linkedin.com/in/morgan-harris-51a968281/"><iconify-icon icon="mdi:linkedin" width="24" height="24" aria-hidden="true"></iconify-icon>LinkedIn</a></li>
-                    <li><a class="site-footer-chip" href="https://github.com/sweetlovinglies"><iconify-icon icon="mdi:github" width="24" height="24" aria-hidden="true"></iconify-icon>Github</a></li>
-                    <li><a class="site-footer-chip" href="mailto:LotusPondCreative@gmail.com"><iconify-icon icon="ic:round-mail" width="24" height="24" aria-hidden="true"></iconify-icon>LotusPondCreative@gmail.com</a></li>
+                    <li><a class="site-footer-chip" href="https://www.instagram.com/lotuspond.creative" target="_blank" rel="noopener"><iconify-icon icon="mdi:instagram" width="24" height="24" aria-hidden="true"></iconify-icon>Instagram</a></li>
+                    <li><a class="site-footer-chip" href="https://www.linkedin.com/in/morgan-harris-51a968281/" target="_blank" rel="noopener"><iconify-icon icon="mdi:linkedin" width="24" height="24" aria-hidden="true"></iconify-icon>LinkedIn</a></li>
+                    <li><a class="site-footer-chip" href="https://github.com/sweetlovinglies" target="_blank" rel="noopener"><iconify-icon icon="mdi:github" width="24" height="24" aria-hidden="true"></iconify-icon>Github</a></li>
+                    <li><a class="site-footer-chip" href="mailto:LotusPondCreative@gmail.com"><iconify-icon icon="ic:round-mail" width="24" height="24" aria-hidden="true"></iconify-icon><span>LotusPond<wbr>Creative<wbr>@gmail.com</span></a></li>
                 </ul>
             </div>
         </div>

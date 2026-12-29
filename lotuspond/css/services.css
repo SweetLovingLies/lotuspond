@@ -7,14 +7,61 @@
     gap: var(--space-6);
     overflow-x: auto;
     scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-2);
+}
+
+/* Shown by js/site.js only when the cards don't all fit. */
+.pkg-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+}
+
+.pkg-nav[hidden] {
+    display: none;
+}
+
+.pkg-nav [aria-disabled="true"] {
+    opacity: 0.45;
+    box-shadow: none;
+    cursor: default;
+}
+
+.pkg-count {
+    min-width: 6.5em;
+    padding: var(--space-2) var(--space-4);
+    background: var(--c-surface);
+    color: var(--c-text);
+    border: var(--line) solid var(--c-line);
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    text-align: center;
 }
 
 .pkg-card {
-    flex: 0 0 min(22rem, 85%);
+    --pkg-pad: var(--space-5);
+    flex: 0 0 min(22rem, 100%);
     gap: 0;
     padding: 0;
     overflow: hidden;
     scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+/* Phones: the row runs to the screen's edges and each card fills it, so every swipe lands on one card. */
+@media (max-width: 39.99rem) {
+    .pkg-scroll {
+        --edge: 14px;
+        margin-inline: calc(-1 * var(--page-gutter));
+        padding-inline: var(--edge);
+        scroll-padding-inline: var(--edge);
+    }
+
+    .pkg-card {
+        --pkg-pad: var(--space-4);
+        flex-basis: 100%;
+    }
 }
 
 .pkg-media {
@@ -30,7 +77,7 @@
 
 .pkg-card h3 {
     margin: 0;
-    padding: var(--space-5) var(--space-5) var(--space-4);
+    padding: var(--space-5) var(--pkg-pad) var(--space-4);
 }
 
 .pkg-group {
@@ -43,7 +90,7 @@
     justify-content: space-between;
     gap: var(--space-3);
     min-height: var(--tap);
-    padding: 0 var(--space-5);
+    padding: 0 var(--pkg-pad);
     list-style: none;
     font-weight: 700;
     cursor: pointer;
@@ -86,7 +133,7 @@
 }
 
 .pkg-group-body {
-    padding: var(--space-4) var(--space-5) var(--space-5);
+    padding: var(--space-4) var(--pkg-pad) var(--space-5);
 }
 
 .pkg-group-body p,
@@ -96,7 +143,7 @@
 }
 
 .pkg-foot {
-    padding: var(--space-4) var(--space-5) var(--space-5);
+    padding: var(--space-4) var(--pkg-pad) var(--space-5);
     border-top: var(--line) solid var(--c-line);
 }
 

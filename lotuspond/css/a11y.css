@@ -220,6 +220,18 @@ html {
 :root[data-font="lexend"] { --font-body: "Lexend", system-ui, sans-serif; --font-head: "Lexend", system-ui, sans-serif; }
 :root[data-font="dyslexic"] { --font-body: "OpenDyslexic", system-ui, sans-serif; --font-head: "OpenDyslexic", system-ui, sans-serif; }
 
+/* Wider letters, so titles stop growing sooner on phones. */
+:root[data-font="dyslexic"] { --cap-display: 10vw; --cap-title: 8vw; --cap-h3: 6.4vw; }
+
+/* Long words can outgrow a phone's line in this font, so they break with a hyphen. Short ones never do. */
+@media (max-width: 40rem) {
+    :root[data-font="dyslexic"] main :is(p, li) {
+        -webkit-hyphens: auto;
+        hyphens: auto;
+        hyphenate-limit-chars: 10 4 4;
+    }
+}
+
 :root[data-font] body {
     letter-spacing: 0.02em;
     word-spacing: 0.08em;
@@ -273,10 +285,6 @@ html {
 }
 
 @media (min-width: 64rem) {
-    .site-nav-actions {
-        position: relative;
-    }
-
     .a11y-btn-label {
         display: none;
     }
@@ -285,13 +293,18 @@ html {
         position: absolute;
         inset: calc(100% + var(--space-4)) 0 auto auto;
         z-index: 120;
-        width: min(28rem, calc(100vw - 2 * var(--page-gutter)));
+        width: min(var(--a11y-w, 28rem), calc(100vw - 2 * var(--page-gutter)));
         max-height: calc(100vh - var(--header-h, 6rem) - var(--space-6));
         overflow-y: auto;
         border-radius: var(--radius);
         box-shadow: var(--shadow) var(--shadow) 0 var(--c-shadow);
         transform-origin: top right;
-        transition: opacity 0.22s var(--ease), transform 0.28s var(--ease);
+        transition: opacity 0.22s var(--ease), transform 0.28s var(--ease), width 0.35s ease-in-out;
+    }
+
+    /* OpenDyslexic's letters are much wider: the tile names and stepper rows need the room. */
+    :root[data-font="dyslexic"] .a11y-panel {
+        --a11y-w: 34rem;
     }
 
     .a11y-panel[data-closing] {
@@ -477,6 +490,13 @@ html {
     background: var(--c-page);
     border: var(--line) solid var(--c-line);
     border-radius: var(--radius);
+}
+
+/* Touch screens have no cursor to resize. Goes by touch, not width, so a small or zoomed-in desktop window keeps it. */
+@media (hover: none) and (pointer: coarse) {
+    .stepper[aria-labelledby="a11y-cursor-label"] {
+        display: none;
+    }
 }
 
 .stepper-label {
@@ -687,13 +707,22 @@ html {
         text-align: center;
     }
 
-    /* Tiles never get narrower than their names: the last ones move to another row instead. */
+    /* Tiles never get narrower than their names: the last ones move to another row instead, centered. */
+    .a11y-tiles {
+        justify-content: center;
+    }
+
     .tile-pick {
-        flex-basis: max(3.25rem, (100% - 4 * var(--space-3)) / 5);
+        flex-basis: max(var(--tile-min, 3.25rem), (100% - 4 * var(--space-3)) / 5);
     }
 
     .a11y-tiles-4 .tile-pick {
-        flex-basis: max(3.9rem, (100% - 3 * var(--space-3)) / 4);
+        flex-basis: max(var(--tile-min-4, 3.9rem), (100% - 3 * var(--space-3)) / 4);
+    }
+
+    :root[data-font="dyslexic"] .a11y-panel {
+        --tile-min: 5rem;
+        --tile-min-4: 6rem;
     }
 
     .toggle-tile {
